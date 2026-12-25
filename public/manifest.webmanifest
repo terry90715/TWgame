@@ -5,15 +5,15 @@
     {
       "purpose": "any",
       "sizes": "any",
-      "src": "/icons/icon.svg",
+      "src": "icons/icon.svg",
       "type": "image/svg+xml"
     }
   ],
   "lang": "zh-Hant-TW",
-  "name": "麻豆社 1620s（開發測試版 v0.1）",
+  "name": "麻豆社 1620s（開發測試版 v0.2）",
   "orientation": "portrait",
-  "scope": "/",
+  "scope": ".",
   "short_name": "麻豆社 1620s",
-  "start_url": "/",
+  "start_url": ".",
   "theme_color": "#f3e5c3"
 }
