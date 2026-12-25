@@ -1,0 +1,114 @@
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  /* 溫暖的米黃色古紙背景 */
+  background:
+    radial-gradient(ellipse at 50% 30%, rgba(255, 248, 220, 0.9), rgba(243, 229, 195, 0) 70%),
+    #f3e5c3;
+  color: #5b3a1a;
+  font-family: "Noto Serif TC", "PingFang TC", "Microsoft JhengHei", serif;
+}
+
+.app {
+  min-height: 100dvh;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: calc(24px + env(safe-area-inset-top)) 20px calc(32px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 40px;
+  text-align: center;
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(1.5rem, 7vw, 2rem);
+  line-height: 1.4;
+  letter-spacing: 0.05em;
+}
+
+.resource {
+  position: relative;
+  min-width: 220px;
+  padding: 20px 32px;
+  border: 3px solid #8a5a2b;
+  border-radius: 12px;
+  background: rgba(255, 250, 235, 0.7);
+  box-shadow: 0 4px 0 rgba(138, 90, 43, 0.35);
+}
+
+.resource-label {
+  display: block;
+  font-size: 1rem;
+  letter-spacing: 0.3em;
+}
+
+.resource-value {
+  display: block;
+  margin-top: 6px;
+  font-size: 3rem;
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.float-plus {
+  position: absolute;
+  top: 8px;
+  transform: translateX(-50%);
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #b3541e;
+  pointer-events: none;
+  animation: float-up 0.9s ease-out forwards;
+}
+
+@keyframes float-up {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 10px) scale(0.8);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -48px) scale(1.15);
+  }
+}
+
+.patrol-button {
+  /* 好按的大按鈕：單手操作 */
+  width: min(100%, 340px);
+  min-height: 84px;
+  padding: 20px 24px;
+  border: 3px solid #6e451d;
+  border-radius: 16px;
+  background: #c98a3d;
+  color: #fff8e7;
+  font-family: inherit;
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  cursor: pointer;
+  box-shadow: 0 6px 0 #6e451d;
+  touch-action: manipulation;
+  user-select: none;
+}
+
+.patrol-button:active {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 #6e451d;
+}
