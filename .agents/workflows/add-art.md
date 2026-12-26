@@ -1,17 +1,17 @@
 ---
-description: 一條龍新增或替換像素美術（呼叫 Gemini 生圖 → 去背裁切 → 更新 manifest → 接進遊戲 → 瀏覽器驗收）
+description: 一條龍新增或替換台灣田野手繪筆記風美術（呼叫 Gemini 生圖 → 去背裁切 → 更新 manifest → 接進遊戲 → 瀏覽器驗收）
 ---
 
 # 工作流：/add-art
 
-當使用者要求新增建築、角色、動物或重畫現有素材時，依序執行：
+當使用者要求新增建築、角色、載具、動物或重畫現有素材時，依序執行：
 
 1. **確認規格**（`02-art-director`）：
-   - 決定物件英文 ID（例如 `field_hut`）、分類（`building` 或 `character`）、建議顯示寬度 `displayW` 與錨點 `anchorY`。
+   - 決定物件英文 ID（例如 `bamboo_raft`）、分類（`building`、`character` 或 `vehicle`）、建議顯示寬度 `displayW` 與錨點 `anchorY`。
 2. **呼叫 Gemini 生圖**（`02-art-director`）：
    - 執行：
      ```bash
-     python3 pipeline/generate_art.py --id <物件ID> --category <building|character> --prompt "<詳細英文像素描述>"
+     python3 pipeline/generate_art.py --id <物件ID> --category <building|character|vehicle> --prompt "<詳細英文手繪描述>"
      ```
    - 確認產出原圖位於 `assets/raw/<物件ID>.png`。
 3. **自動去背、裁切與登記清單**（`02-art-director`）：

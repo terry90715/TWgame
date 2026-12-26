@@ -70,10 +70,10 @@ def crop_and_resize(im: Image.Image, max_dim: int) -> Image.Image:
 
 
 def main():
-    parser = argparse.ArgumentParser(description="去背裁切像素精靈圖並自動更新 manifest.json")
-    parser.add_argument("--input", required=True, help="輸入原圖路徑，例如 assets/raw/field_hut.png")
-    parser.add_argument("--id", required=True, help="精靈圖 ID，例如 field_hut")
-    parser.add_argument("--category", choices=["building", "character"], default="building")
+    parser = argparse.ArgumentParser(description="去背裁切台灣田野手繪風精靈圖並自動更新 manifest.json")
+    parser.add_argument("--input", required=True, help="輸入原圖路徑，例如 assets/raw/bamboo_raft.png")
+    parser.add_argument("--id", required=True, help="精靈圖 ID，例如 bamboo_raft")
+    parser.add_argument("--category", choices=["building", "character", "vehicle", "prop"], default="building")
     parser.add_argument("--max-dim", type=int, default=None, help="儲存圖片最大邊長（px）")
     parser.add_argument("--display-w", type=int, default=None, help="遊戲內預設顯示寬度")
     parser.add_argument("--anchor-x", type=float, default=0.5)
@@ -81,9 +81,13 @@ def main():
     parser.add_argument("--tolerance", type=int, default=28, help="去背色差容忍度")
     args = parser.parse_args()
 
-    max_dim = args.max_dim or (200 if args.category == "building" else 96)
-    display_w = args.display_w or (108 if args.category == "building" else 42)
-    anchor_y = args.anchor_y if args.anchor_y is not None else (0.82 if args.category == "building" else 0.92)
+    default_max_dim = {"building": 360, "character": 160, "vehicle": 220, "prop": 240}
+    default_display_w = {"building": 120, "character": 44, "vehicle": 76, "prop": 80}
+    default_anchor_y = {"building": 0.82, "character": 0.92, "vehicle": 0.78, "prop": 0.85}
+
+    max_dim = args.max_dim or default_max_dim[args.category]
+    display_w = args.display_w or default_display_w[args.category]
+    anchor_y = args.anchor_y if args.anchor_y is not None else default_anchor_y[args.category]
 
     im = Image.open(args.input)
     im = remove_edge_background(im, tolerance=args.tolerance)

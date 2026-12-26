@@ -1,28 +1,48 @@
 {
-  "style": "warm_isometric_pixel_1620s_siraya",
-  "outlineColor": "#3B281E",
+  "style": "taiwan_field_notebook_1620s_siraya",
+  "styleName": "台灣田野手繪筆記風",
+  "rendering": {
+    "imageSmoothingEnabled": true,
+    "imageSmoothingQuality": "high",
+    "note": "手繪鋼筆淡彩風格需開啟平滑縮放反鋸齒，已取消原像素風關閉反鋸齒規定"
+  },
+  "artDirection": {
+    "backgroundFeel": "米白紙本大量留白，輕盈透氣的台灣田野速寫筆記質感",
+    "linework": "粗細變化的鋼筆黑墨線（#1E1B18），輔以細緻手繪排線呈現竹編與茅草肌理",
+    "coloring": "局部低飽和淡彩水彩點綴，留白自然暈開，避免滿版高飽和填色",
+    "proportions": "2.5D 等角寫實考據建築搭配 Q 版比例小角色與動物",
+    "watercraftNote": "1620 年代西拉雅人不善遠洋大船，水上探索載具以台灣淺海竹筏為主（取代木板小舟）"
+  },
+  "outlineColor": "#1E1B18",
   "palette": {
-    "grassBase": "#8DB654",
-    "grassLight": "#A7C967",
-    "grassDark": "#6D9342",
-    "dirtPath": "#D4B684",
-    "dirtEdge": "#B99663",
-    "sandShore": "#E5CFA3",
-    "waterShallow": "#8AC7C8",
-    "waterDeep": "#4E9BB0",
-    "waterFoam": "#EAF6F6",
-    "bambooDark": "#4A6E35",
-    "thatchGold": "#E0B96B"
+    "paperBg": "#F5F1E6",
+    "paperMargin": "#FAF7F0",
+    "inkBlack": "#1E1B18",
+    "inkMuted": "#5E564C",
+    "grassWash": "#B8C99A",
+    "grassAccent": "#8EA674",
+    "bambooWash": "#7F9B67",
+    "thatchWash": "#DFC68E",
+    "earthWash": "#CBB692",
+    "dirtPath": "#D8C8AE",
+    "sandShore": "#E5D8BF",
+    "waterShallow": "#B8D6D8",
+    "waterDeep": "#8DB6C2",
+    "waterFoam": "#F5F9F8",
+    "sirayaRed": "#B84A39",
+    "overlayLine": "#B8533A"
   },
   "ui": {
-    "panelBg": "rgba(248, 240, 220, 0.95)",
-    "panelBorder": "#6E4A2E",
-    "panelShadow": "#3B281E",
-    "textPrimary": "#3B281E",
-    "textAccent": "#A84A28",
-    "buttonBg": "#FFF8E7",
-    "buttonActiveBg": "#E8C98A",
-    "badgeBg": "#6E4A2E",
-    "badgeText": "#FFF8E7"
+    "panelBg": "rgba(250, 247, 240, 0.95)",
+    "panelBorder": "#1E1B18",
+    "panelShadow": "rgba(30, 27, 24, 0.16)",
+    "textPrimary": "#1E1B18",
+    "textMuted": "#5E564C",
+    "textAccent": "#B84A39",
+    "buttonBg": "#FAF7F0",
+    "buttonActiveBg": "#B84A39",
+    "buttonActiveText": "#FAF7F0",
+    "badgeBg": "#1E1B18",
+    "badgeText": "#FAF7F0"
   }
 }

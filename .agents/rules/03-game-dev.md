@@ -13,6 +13,6 @@
 5. **嚴禁**出現低對比文字或手機直立（360px 寬）畫面破版、HUD 裁切。
 
 ## 開發規範
-- 強制關閉 Canvas 反鋸齒（`ctx.imageSmoothingEnabled = false`），維持正確 Y-sorting 深度排序。
+- 開啟 Canvas 平滑反鋸齒（`ctx.imageSmoothingEnabled = true`、`ctx.imageSmoothingQuality = 'high'`），完整保留手繪鋼筆線條細節（已取消原像素風關閉反鋸齒強制規定），並維持正確 Y-sorting 深度排序。
 - UI 配色與地形色票必須與 `soul/art-style.json` 一致。
 - 所有遊戲事件與文本優先從 `data/events.json` 動態讀取，維持資料與程式分離。
