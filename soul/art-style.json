@@ -1,0 +1,28 @@
+{
+  "style": "warm_isometric_pixel_1620s_siraya",
+  "outlineColor": "#3B281E",
+  "palette": {
+    "grassBase": "#8DB654",
+    "grassLight": "#A7C967",
+    "grassDark": "#6D9342",
+    "dirtPath": "#D4B684",
+    "dirtEdge": "#B99663",
+    "sandShore": "#E5CFA3",
+    "waterShallow": "#8AC7C8",
+    "waterDeep": "#4E9BB0",
+    "waterFoam": "#EAF6F6",
+    "bambooDark": "#4A6E35",
+    "thatchGold": "#E0B96B"
+  },
+  "ui": {
+    "panelBg": "rgba(248, 240, 220, 0.95)",
+    "panelBorder": "#6E4A2E",
+    "panelShadow": "#3B281E",
+    "textPrimary": "#3B281E",
+    "textAccent": "#A84A28",
+    "buttonBg": "#FFF8E7",
+    "buttonActiveBg": "#E8C98A",
+    "badgeBg": "#6E4A2E",
+    "badgeText": "#FFF8E7"
+  }
+}

@@ -1,3 +1,5 @@
-node_modules
-dist
-*.local
+.env
+__pycache__/
+*.pyc
+assets/raw/
+.DS_Store

@@ -1,0 +1,83 @@
+{
+  "version": "0.1",
+  "events": [
+    {
+      "id": "evt_bird_omen",
+      "title": "出獵前的鳥占",
+      "trigger": {
+        "minYear": 1,
+        "minMoon": 2
+      },
+      "description": "麻達正準備帶著黑土狗前往倒風內海北岸草原捕鹿，忽聞竹林深處傳來急促鳥鳴。",
+      "historyNote": "西拉雅人出草或狩獵前必聽鳥聲卜吉凶，吉兆方才前行。",
+      "choices": [
+        {
+          "label": "依循鳥占暫緩出獵，改為修整器械",
+          "effect": {
+            "hides": 15
+          },
+          "resultText": "族人避開了沼澤泥濘，順手整理出不少備用鹿皮。"
+        },
+        {
+          "label": "憑藉麻達腳力強行圍捕鹿群",
+          "effect": {
+            "hides": 45
+          },
+          "resultText": "黑土狗成功將梅花鹿逼入竹林死角，滿載而歸！"
+        }
+      ]
+    },
+    {
+      "id": "evt_typhoon_grass",
+      "title": "春觀颱風草",
+      "trigger": {
+        "minYear": 1,
+        "minMoon": 4
+      },
+      "description": "尪姨在公廨外發現今年新生的颱風草葉片上竟有兩道摺節，族人議論紛紛。",
+      "historyNote": "文獻記載西拉雅人春天以颱風草驗風信，草無節則全年無颱，每多一節主颱風一次。",
+      "choices": [
+        {
+          "label": "投入鹿皮加固禾間與主屋茅頂",
+          "effect": {
+            "hides": -30
+          },
+          "resultText": "未雨綢繆加固竹架，聚落安然度過夏秋風雨。"
+        },
+        {
+          "label": "請尪姨於公廨作向祈福",
+          "effect": {
+            "hides": 20
+          },
+          "resultText": "族人心神大定，士氣高昂，順帶收穫祭祀分享的獵物。"
+        }
+      ]
+    },
+    {
+      "id": "evt_nuyts_search_1629",
+      "title": "荷蘭長官搜捕唐人海盜",
+      "trigger": {
+        "minYear": 2,
+        "minMoon": 5
+      },
+      "description": "駐台長官訥茨率領荷蘭士兵前來麻豆社搜捕唐人海盜，卻只在倒風內海尋獲空船。長老議會請你決定如何應對。",
+      "historyNote": "1629 年訥茨搜捕唐人海盜無功而返，成為麻豆社事件的導火線。",
+      "choices": [
+        {
+          "label": "端出姑待酒設宴款待，暗中護送唐人商船離去",
+          "effect": {
+            "hides": 60
+          },
+          "resultText": "唐人商幫感念麻豆社相助，私下回贈大批物資與鹿皮貿易紅利。"
+        },
+        {
+          "label": "與荷蘭人嚴正交涉土地年租問題",
+          "effect": {
+            "hides": 35
+          },
+          "resultText": "雖未立即取得年租，卻贏得目加溜灣社盟友的敬重與贈禮。"
+        }
+      ]
+    }
+  ]
+}
