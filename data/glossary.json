@@ -262,6 +262,23 @@
         "concept": "竹林圍繞的聚落簡圖",
         "artPromptHint": "tiny diagrammatic sketch of thatched Siraya houses encircled by bamboo grove and betel palms, fountain-pen ink and soft green wash"
       }
+    },
+    {
+      "id": "deer_pit",
+      "term": "覆草鹿窟",
+      "aliases": ["覆草鹿窟", "覆草獵鹿窟", "獵鹿窟"],
+      "category": "器物與日常",
+      "phase": 1,
+      "unlockSource": "map_easter_egg",
+      "summary": "西拉雅獵人在荒野挖出土坑並以乾草掩蓋，夜裡潛伏其中模仿鹿鳴，吸引梅花鹿靠近的傳統伏擊獵法。",
+      "landmarkHint": "麻豆社東側草地邊緣（覆草獵鹿窟彩蛋）",
+      "illustration": {
+        "status": "planned",
+        "spriteId": "gloss_deer_pit",
+        "src": null,
+        "concept": "蓋著乾草束的淺土坑與遠處探頭的梅花鹿",
+        "artPromptHint": "shallow hand-dug earthen pit covered with dry grass bundles in tall meadow with a curious Formosan sika deer peeking from afar, fine fountain-pen ink and pale straw-green wash"
+      }
     }
   ]
 }
