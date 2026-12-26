@@ -1,0 +1,267 @@
+{
+  "version": "1.0",
+  "styleReference": "assets/reference/style_guide.png",
+  "unlockRule": {
+    "trigger": "tap_underlined_term_in_dialogue",
+    "lockedDisplay": "question_mark_sketch_box",
+    "note": "對話出現詞彙時自動加上手繪虛線底線，點擊即彈出輕量手繪田野便條並永久收錄至田野辭典分頁"
+  },
+  "entries": [
+    {
+      "id": "mada",
+      "term": "麻達",
+      "aliases": ["麻達"],
+      "category": "人物與稱謂",
+      "phase": 1,
+      "summary": "西拉雅族未婚青年，善於奔跑，負責狩獵與跨社傳訊。",
+      "landmarkHint": "麻豆社、蕭壠社",
+      "illustration": {
+        "status": "planned",
+        "spriteId": "gloss_mada",
+        "src": null,
+        "concept": "奔跑中的青年剪影",
+        "artPromptHint": "running Siraya young man silhouette with feather headpiece in fountain-pen ink sketch and pale wash"
+      }
+    },
+    {
+      "id": "zadu",
+      "term": "匝肚",
+      "aliases": ["匝肚"],
+      "category": "器物與日常",
+      "phase": 1,
+      "summary": "西拉雅青年緊束於腰間的布帶或藤箍，讓身形輕盈結實、利於奔馳。",
+      "landmarkHint": "麻豆社、蕭壠社",
+      "illustration": {
+        "status": "planned",
+        "spriteId": "gloss_zadu",
+        "src": null,
+        "concept": "紅白黑紋路束腰帶",
+        "artPromptHint": "Siraya woven waist sash with red white black geometric cross-stitch pattern, pen ink and light watercolor"
+      }
+    },
+    {
+      "id": "gourd",
+      "term": "鹿脂小葫蘆（壺廬）",
+      "aliases": ["鹿脂小葫蘆", "壺廬", "小葫蘆"],
+      "category": "器物與日常",
+      "phase": 1,
+      "summary": "老熟葫蘆挖空加蓋，塗抹鹿油摩擦至紅亮防水；涉水傳訊時頂在頭上不浸濕。",
+      "landmarkHint": "麻豆社公廨、灣裏溪渡口",
+      "illustration": {
+        "status": "planned",
+        "spriteId": "gloss_gourd",
+        "src": null,
+        "concept": "紅棕色繫繩小葫蘆",
+        "artPromptHint": "small reddish-brown waxed bottle gourd with lid and hemp cord, hand-drawn ink sketch with warm ochre wash"
+      }
+    },
+    {
+      "id": "gongxie",
+      "term": "公廨",
+      "aliases": ["公廨", "社寮"],
+      "category": "信仰與習俗",
+      "phase": 1,
+      "summary": "又稱社寮，部落公共集會與祭祀廳堂，三面編竹、正面敞開。",
+      "landmarkHint": "麻豆社、目加溜灣社",
+      "illustration": {
+        "status": "planned",
+        "spriteId": "gloss_gongxie",
+        "src": null,
+        "concept": "敞開式茅草屋簷與酒甕鹿角",
+        "artPromptHint": "open-front thatched bamboo Siraya meeting hall eaves with deer antlers and earthenware jars, field-sketch style"
+      }
+    },
+    {
+      "id": "wangyi",
+      "term": "尪姨",
+      "aliases": ["尪姨"],
+      "category": "信仰與習俗",
+      "phase": 1,
+      "summary": "西拉雅女性祭司，專職祭祀、溝通神靈與施作向術。",
+      "landmarkHint": "麻豆社公廨",
+      "illustration": {
+        "status": "planned",
+        "spriteId": "gloss_wangyi",
+        "src": null,
+        "concept": "手持青草束與陶罐的長輩女性",
+        "artPromptHint": "elderly Siraya female priestess holding a bundle of green herbs and ceremonial clay pot, delicate ink and light wash"
+      }
+    },
+    {
+      "id": "typhoon_grass",
+      "term": "颱風草",
+      "aliases": ["颱風草"],
+      "category": "信仰與習俗",
+      "phase": 1,
+      "summary": "春天觀測葉片折痕節數占卜全年颱風次數的植物。",
+      "landmarkHint": "麻豆社公廨",
+      "illustration": {
+        "status": "planned",
+        "spriteId": "gloss_typhoon_grass",
+        "src": null,
+        "concept": "帶兩道橫向折痕的綠葉",
+        "artPromptHint": "botanical field sketch of a palm-grass leaf with two distinct horizontal crease folds, black ink and pale sage wash"
+      }
+    },
+    {
+      "id": "salt_deer_trade",
+      "term": "鹽鹿貿易",
+      "aliases": ["鹽鹿貿易"],
+      "category": "地理與經濟",
+      "phase": 1,
+      "summary": "1620s 華商與西拉雅族以物易物，用鹿皮鹿脯換布匹與醃漬用食鹽。",
+      "landmarkHint": "麻豆港（水堀頭）",
+      "illustration": {
+        "status": "planned",
+        "spriteId": "gloss_salt_deer_trade",
+        "src": null,
+        "concept": "梅花鹿皮與粗陶鹽甕",
+        "artPromptHint": "spotted Formosan sika deer hide beside a rustic stoneware salt jar, pen ink sketch with muted brown wash"
+      }
+    },
+    {
+      "id": "saguyi",
+      "term": "薩鼓宜",
+      "aliases": ["薩鼓宜"],
+      "category": "器物與日常",
+      "phase": 1,
+      "summary": "戴在手臂上的金屬環飾，麻達奔跑時會碰撞發出清脆鈴聲。",
+      "landmarkHint": "蕭壠社",
+      "illustration": {
+        "status": "planned",
+        "spriteId": "gloss_saguyi",
+        "src": null,
+        "concept": "串在一起的金屬環",
+        "artPromptHint": "linked set of small iron armlet rings worn by Siraya runners, fine black ink hatching with subtle cool grey wash"
+      }
+    },
+    {
+      "id": "douzou",
+      "term": "鬥走",
+      "aliases": ["鬥走"],
+      "category": "信仰與習俗",
+      "phase": 1,
+      "summary": "西拉雅族盛行的賽跑習俗，展現體能與鄰社切磋。",
+      "landmarkHint": "蕭壠社",
+      "illustration": {
+        "status": "planned",
+        "spriteId": "gloss_douzou",
+        "src": null,
+        "concept": "踩在虛線跑道上的赤足",
+        "artPromptHint": "bare runner feet striding lightly along a hand-drawn dotted dirt track, fountain-pen ink and warm sand wash"
+      }
+    },
+    {
+      "id": "gudai_wine",
+      "term": "姑待酒",
+      "aliases": ["姑待酒", "姑待"],
+      "category": "器物與日常",
+      "phase": 1,
+      "summary": "西拉雅傳統口嚼米酒，微酸帶甜，常摻水招待親友。",
+      "landmarkHint": "目加溜灣社",
+      "illustration": {
+        "status": "planned",
+        "spriteId": "gloss_gudai_wine",
+        "src": null,
+        "concept": "粗陶酒甕與竹筒杯",
+        "artPromptHint": "rustic clay fermentation wine jar with a bamboo drinking cup beside it, ink sketch with warm earthen wash"
+      }
+    },
+    {
+      "id": "han_headman",
+      "term": "唐人頭人（鬍鬚仔）",
+      "aliases": ["唐人頭人", "鬍鬚仔"],
+      "category": "人物與稱謂",
+      "phase": 1,
+      "summary": "早於荷蘭人來台、常駐部落貿易的華人領袖，史載曾與部落結盟。",
+      "landmarkHint": "麻豆港、目加溜灣社",
+      "illustration": {
+        "status": "planned",
+        "spriteId": "gloss_han_headman",
+        "src": null,
+        "concept": "戴斗笠留長鬍的商旅",
+        "artPromptHint": "17th-century Ming Chinese coastal merchant headman with bamboo conical hat and long beard, pen ink and muted indigo wash"
+      }
+    },
+    {
+      "id": "red_hair_fort",
+      "term": "紅毛人／紅磚城",
+      "aliases": ["紅毛人", "紅磚城"],
+      "category": "人物與稱謂",
+      "phase": 2,
+      "summary": "當時對荷蘭人與大員沙洲上熱蘭遮城的稱呼。",
+      "landmarkHint": "第二階段・目加溜灣社與南方傳聞",
+      "illustration": {
+        "status": "planned",
+        "spriteId": "gloss_red_hair_fort",
+        "src": null,
+        "concept": "遠方帆船與紅磚碉堡",
+        "artPromptHint": "distant 17th-century Dutch East India sailing ship and coastal red-brick bastion fort on sandbar, fine ink and muted brick-red wash"
+      }
+    },
+    {
+      "id": "fishing_weir",
+      "term": "竹滬（魚柵）",
+      "aliases": ["竹滬", "魚柵"],
+      "category": "地理與經濟",
+      "phase": 1,
+      "summary": "在淺海或溪口插設成排竹柵，利用潮汐攔魚的設施。",
+      "landmarkHint": "茅港尾溪口、麻豆溪",
+      "illustration": {
+        "status": "planned",
+        "spriteId": "gloss_fishing_weir",
+        "src": null,
+        "concept": "水面弧形竹樁",
+        "artPromptHint": "curved row of woven bamboo tidal fishing weir stakes standing in shallow lagoon water, black ink and pale blue-green wash"
+      }
+    },
+    {
+      "id": "ba_rial",
+      "term": "贌價／里爾",
+      "aliases": ["贌價", "里爾", "出贌"],
+      "category": "地理與經濟",
+      "phase": 1,
+      "summary": "「贌」為承租漁場或港道經營權；「里爾」為 17 世紀東亞通用銀幣單位。",
+      "landmarkHint": "茅港尾溪口、麻豆港",
+      "illustration": {
+        "status": "planned",
+        "spriteId": "gloss_ba_rial",
+        "src": null,
+        "concept": "銀幣與竹魚簍",
+        "artPromptHint": "hand-struck 17th-century Spanish silver real coins next to a woven bamboo fish creel basket, ink sketch and subtle warm wash"
+      }
+    },
+    {
+      "id": "dafeng_lagoon",
+      "term": "倒風內海",
+      "aliases": ["倒風內海"],
+      "category": "地理與經濟",
+      "phase": 1,
+      "summary": "17 世紀台南麻豆、佳里、下營一帶的遼闊潟湖，日後淤積成陸地與魚塭。",
+      "landmarkHint": "麻豆港、茅港尾溪口",
+      "illustration": {
+        "status": "planned",
+        "spriteId": "gloss_dafeng_lagoon",
+        "src": null,
+        "concept": "古今海岸線與白鷺鷥",
+        "artPromptHint": "miniature field-notebook sketch of lagoon shoreline with dotted shoreline shift line and a white egret, ink and soft lagoon wash"
+      }
+    },
+    {
+      "id": "she",
+      "term": "社",
+      "aliases": ["麻豆社", "蕭壠社", "目加溜灣社", "新港社", "四大社"],
+      "category": "地理與經濟",
+      "phase": 1,
+      "summary": "17 世紀對平埔族村落的稱呼，如麻豆社、蕭壠社、目加溜灣社。",
+      "landmarkHint": "麻豆社與各鄰社",
+      "illustration": {
+        "status": "planned",
+        "spriteId": "gloss_she",
+        "src": null,
+        "concept": "竹林圍繞的聚落簡圖",
+        "artPromptHint": "tiny diagrammatic sketch of thatched Siraya houses encircled by bamboo grove and betel palms, fountain-pen ink and soft green wash"
+      }
+    }
+  ]
+}
