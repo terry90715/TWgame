@@ -42,9 +42,15 @@
 | :--- | :--- |
 | `.agents/rules/` | 5 個代理角色的職責、權限邊界與嚴格禁止清單 |
 | `.agents/workflows/` | 三大標準工作流（`discuss`、`add-art`、`build-and-qa`） |
-| `pipeline/` | 自動呼叫 Gemini 生圖 (`generate_art.py`) 與去背裁切更新清單 (`process_art.py`) |
+| `pipeline/` | 自動呼叫生圖 (`generate_art.py`)、單圖去背裁切 (`process_art.py`) 與多格拼盤切圖 (`slice_sheet.py`) |
 | `soul/` | 遊戲靈魂庫（世界觀、西拉雅文化轉譯、核心玩法、鎖定色票） |
 | `references/` | 1620 年代西拉雅、倒風內海與麻豆社事件史料庫 |
-| `data/` | 遊戲事件與文本資料（JSON 驅動） |
+| `data/` | 遊戲世界、地標與田野辭典資料（JSON 驅動） |
 | `assets/` | 基準風格圖、裁切後正式 PNG 精靈圖與 `manifest.json` |
 | `.github/workflows/deploy.yml` | 推送後自動部署至 GitHub Pages |
+
+### 多格拼盤切圖一行用法（`pipeline/slice_sheet.py`）
+```bash
+python3 pipeline/slice_sheet.py --input assets/raw/dict_sheet_1.png --cols 3 --rows 2 --mode grid --category icon --ids dict_zadu,dict_gourd,dict_typhoon_grass,dict_salt_deer_trade,dict_saguyi,dict_douzou
+```
+（會自動去背、保留安全邊距、輸出至 `assets/sprites/<id>.png`、更新 `assets/manifest.json`，並產出 `assets/raw/<原檔名>_preview.png` 棋盤格目檢預覽圖。）

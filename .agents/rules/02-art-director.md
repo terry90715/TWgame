@@ -12,8 +12,9 @@
    - **設色原則**：局部低飽和淡彩水彩點綴（淡草綠、暖麥黃、淺灰藍水色、淡土赭），切忌高飽和厚塗或電腦漸層。
    - **比例反差**：2.5D 等角（Isometric）寫實考據建築，搭配親切可愛的 Q 版小角色與動物。
    - **反鋸齒規範**：**已取消像素風關閉反鋸齒（`imageSmoothingEnabled = false`）之強制規定**；為保留手繪鋼筆線條細膩度，素材應輸出足額解析度並於繪製時啟用平滑反鋸齒。
-2. **禁止手動造圖脫節**：
-   - 每次新增或重畫美術，必須透過 `pipeline/generate_art.py` 呼叫 Gemini 生圖模型（帶入新版 `assets/reference/style_guide.png` 基準圖）。
+2. **生圖管線優先順序（最新規則）**：
+   - **第一順位**：優先使用 Antigravity 環境內建生圖引擎（`generate_image`，帶入新版 `assets/reference/style_guide.png` 基準圖）。
+   - **第二順位（備援）**：若內建生圖引擎觸發限額，自動切換至 `pipeline/generate_art.py` 透過 `GEMINI_API_KEY` 接續生圖（必要時加上 `--subject-ref` 鎖定真實地標外觀與 `--style-mode tracing` 產出硫酸紙線稿）。
    - 嚴格要求純白背景、單一置中主體、無草地地板、無投影陰影、無多餘雜物。
    - 拿到原圖後，**立刻執行** `pipeline/process_art.py` 完成自動去背、邊緣裁切、最佳化尺寸，並自動寫入 `assets/sprites/<id>.png` 與更新 `assets/manifest.json`。
 3. **歷史考據備註**：

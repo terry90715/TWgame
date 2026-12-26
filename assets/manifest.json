@@ -5,32 +5,26 @@
     "main_house": {
       "src": "assets/sprites/main_house.png",
       "anchorX": 0.5,
-      "anchorY": 0.8,
-      "displayW": 116
+      "anchorY": 0.82,
+      "displayW": 126
     },
     "gongxie": {
       "src": "assets/sprites/gongxie.png",
       "anchorX": 0.5,
-      "anchorY": 0.8,
-      "displayW": 130
+      "anchorY": 0.82,
+      "displayW": 142
     },
     "granary": {
       "src": "assets/sprites/granary.png",
       "anchorX": 0.5,
-      "anchorY": 0.86,
-      "displayW": 84
-    },
-    "deer_rack": {
-      "src": "assets/sprites/deer_rack.png",
-      "anchorX": 0.5,
-      "anchorY": 0.84,
-      "displayW": 78
+      "anchorY": 0.88,
+      "displayW": 96
     },
     "hunter": {
       "src": "assets/sprites/hunter.png",
       "anchorX": 0.5,
       "anchorY": 0.92,
-      "displayW": 42
+      "displayW": 44
     },
     "dog": {
       "src": "assets/sprites/dog.png",
@@ -42,13 +36,103 @@
       "src": "assets/sprites/villager_f.png",
       "anchorX": 0.5,
       "anchorY": 0.92,
-      "displayW": 38
+      "displayW": 34
     },
     "deer": {
       "src": "assets/sprites/deer.png",
       "anchorX": 0.5,
-      "anchorY": 0.92,
+      "anchorY": 0.9,
       "displayW": 46
+    },
+    "mada_raft": {
+      "src": "assets/sprites/mada_raft.png",
+      "anchorX": 0.5,
+      "anchorY": 0.8,
+      "displayW": 94
+    },
+    "hunter_drink": {
+      "src": "assets/sprites/hunter_drink.png",
+      "anchorX": 0.5,
+      "anchorY": 0.92,
+      "displayW": 44
+    },
+    "hunter_scratch": {
+      "src": "assets/sprites/hunter_scratch.png",
+      "anchorX": 0.5,
+      "anchorY": 0.92,
+      "displayW": 44
+    },
+    "dog_sit": {
+      "src": "assets/sprites/dog_sit.png",
+      "anchorX": 0.5,
+      "anchorY": 0.9,
+      "displayW": 30
+    },
+    "villager_f2": {
+      "src": "assets/sprites/villager_f2.png",
+      "anchorX": 0.5,
+      "anchorY": 0.92,
+      "displayW": 34
+    },
+    "betel_trees": {
+      "src": "assets/sprites/betel_trees.png",
+      "anchorX": 0.5,
+      "anchorY": 0.9,
+      "displayW": 94
+    },
+    "coastal_tree": {
+      "src": "assets/sprites/coastal_tree.png",
+      "anchorX": 0.5,
+      "anchorY": 0.88,
+      "displayW": 68
+    },
+    "egret": {
+      "src": "assets/sprites/egret.png",
+      "anchorX": 0.5,
+      "anchorY": 0.92,
+      "displayW": 32
+    },
+    "bamboo_grove": {
+      "src": "assets/sprites/bamboo_grove.png",
+      "anchorX": 0.5,
+      "anchorY": 0.9,
+      "displayW": 84
+    },
+    "dict_zadu": {
+      "src": "assets/sprites/dict_zadu.png",
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "displayW": 96
+    },
+    "dict_gourd": {
+      "src": "assets/sprites/dict_gourd.png",
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "displayW": 96
+    },
+    "dict_typhoon_grass": {
+      "src": "assets/sprites/dict_typhoon_grass.png",
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "displayW": 96
+    },
+    "dict_salt_deer_trade": {
+      "src": "assets/sprites/dict_salt_deer_trade.png",
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "displayW": 96
+    },
+    "dict_saguyi": {
+      "src": "assets/sprites/dict_saguyi.png",
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "displayW": 96
+    },
+    "dict_douzou": {
+      "src": "assets/sprites/dict_douzou.png",
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "displayW": 96
     }
   }
 }
