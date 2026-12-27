@@ -8,11 +8,12 @@
 <style>
   :root {
     --paper: #F4EFE2;
-    --paper-card: rgba(251, 248, 241, 0.96);
+    --paper-card: #FBF8F1;
+    --paper-soft: rgba(251, 248, 241, 0.95);
     --ink: #1E1B18;
     --ink-muted: #5E564C;
     --siraya-red: #B84A39;
-    --blueprint: #1D3E63;
+    --slate-line: #2C3F52;
   }
   * {
     box-sizing: border-box;
@@ -20,7 +21,6 @@
     -webkit-touch-callout: none;
     user-select: none;
   }
-  /* Fix iOS Safari / Chrome permanent zoom lock bug */
   html, body {
     position: fixed;
     inset: 0;
@@ -53,64 +53,64 @@
   }
 
   .siraya-trim {
-    height: 7px; width: 100%;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='7' viewBox='0 0 18 7'%3E%3Crect width='18' height='7' fill='%23B84A39'/%3E%3Cpolygon points='9,0.7 13.5,3.5 9,6.3 4.5,3.5' fill='%23FAF7F0'/%3E%3Cpolygon points='9,2 11.4,3.5 9,5 6.6,3.5' fill='%231E1B18'/%3E%3Cline x1='0' y1='3.5' x2='3.5' y2='3.5' stroke='%23FAF7F0' stroke-width='0.9'/%3E%3Cline x1='14.5' y1='3.5' x2='18' y2='3.5' stroke='%23FAF7F0' stroke-width='0.9'/%3E%3C/svg%3E");
+    height: 6px; width: 100%;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='6' viewBox='0 0 18 6'%3E%3Crect width='18' height='6' fill='%23B84A39'/%3E%3Cpolygon points='9,0.6 13.4,3 9,5.4 4.6,3' fill='%23FAF7F0'/%3E%3Cpolygon points='9,1.7 11.2,3 9,4.3 6.8,3' fill='%231E1B18'/%3E%3Cline x1='0' y1='3' x2='3.6' y2='3' stroke='%23FAF7F0' stroke-width='0.8'/%3E%3Cline x1='14.4' y1='3' x2='18' y2='3' stroke='%23FAF7F0' stroke-width='0.8'/%3E%3C/svg%3E");
     background-repeat: repeat-x;
-    background-size: 18px 7px;
+    background-size: 18px 6px;
   }
 
-  /* Top Field-Notebook Header */
+  /* Compact Top Field-Notebook Header */
   #hud-top {
-    position: absolute; top: 10px; left: 10px; right: 10px;
-    background: var(--paper-card);
+    position: absolute; top: 8px; left: 10px; right: 10px;
+    background: var(--paper-soft);
     border: 2px solid var(--ink);
     border-radius: 12px;
-    box-shadow: 0 3px 0 rgba(30, 27, 24, 0.14);
+    box-shadow: 0 3px 0 rgba(30, 27, 24, 0.12);
     overflow: hidden;
-    z-index: 12;
+    z-index: 14;
   }
   .hud-inner {
-    padding: 7px 11px 6px;
+    padding: 6px 10px 5px;
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
   }
   .title-block { display: flex; flex-direction: column; min-width: 0; }
-  .title-text { font-weight: 900; font-size: 15px; letter-spacing: 0.3px; white-space: nowrap; }
-  .loc-text { font-size: 11px; font-weight: 600; color: var(--ink-muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .title-text { font-weight: 900; font-size: 14.5px; letter-spacing: 0.3px; white-space: nowrap; }
+  .loc-text { font-size: 11px; font-weight: 600; color: var(--ink-muted); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .status-pill {
-    padding: 4px 10px; border-radius: 999px;
+    padding: 3.5px 9px; border-radius: 999px;
     font-size: 11px; font-weight: 800; white-space: nowrap; flex-shrink: 0;
     border: 1.5px solid var(--ink);
     background: #EFE8D8; color: var(--ink);
     transition: all 0.2s;
   }
-  .status-pill.tracing-on { background: var(--blueprint); color: #FAF7F0; border-color: var(--blueprint); }
-  .status-pill.phase2 { background: #3B5978; color: #FAF7F0; }
+  .status-pill.tracing-on { background: var(--slate-line); color: #FAF7F0; border-color: var(--slate-line); }
+  .status-pill.phase2 { background: #465C73; color: #FAF7F0; }
 
-  /* Single-Line Quest Bar (never wraps awkwardly into orphan 2 chars) */
+  /* Readable Quest Bar (clear spacing below top HUD, zero awkward orphan wrapping) */
   #quest-pill {
-    position: absolute; top: 74px; left: 10px; right: 62px;
-    background: rgba(251, 248, 241, 0.94);
+    position: absolute; top: 68px; left: 10px; right: 62px;
+    background: rgba(251, 248, 241, 0.95);
     border: 1.4px dashed var(--ink-muted);
-    border-radius: 999px;
-    padding: 5px 11px;
-    font-size: 11px; font-weight: 700; color: var(--ink);
+    border-radius: 12px;
+    padding: 6px 11px;
+    font-size: 12px; font-weight: 700; line-height: 1.35; color: var(--ink);
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    z-index: 11; cursor: pointer;
+    z-index: 12; cursor: pointer;
     display: none;
-    box-shadow: 0 2px 6px rgba(30, 27, 24, 0.08);
+    box-shadow: 0 2px 8px rgba(30, 27, 24, 0.1);
   }
   #quest-pill.show { display: block; }
   #quest-pill strong { color: var(--siraya-red); }
 
-  /* Right Controls (Compass + Zoom) */
+  /* Right Controls (generous clearance below top Siraya trim) */
   #map-controls {
     position: absolute; right: 10px; top: 74px;
-    display: flex; flex-direction: column; align-items: center; gap: 6px;
-    z-index: 12;
+    display: flex; flex-direction: column; align-items: center; gap: 7px;
+    z-index: 14;
   }
   .ctrl-btn {
     width: 38px; height: 38px;
-    background: var(--paper-card);
+    background: var(--paper-soft);
     border: 1.8px solid var(--ink);
     border-radius: 10px;
     box-shadow: 0 2px 0 rgba(30, 27, 24, 0.14);
@@ -122,30 +122,30 @@
   .ctrl-btn:active { transform: translateY(1.5px); box-shadow: none; }
   #btn-compass { border-radius: 50%; width: 40px; height: 40px; }
 
-  /* Non-overlapping Toast & Landmark Unlock Banner (sits cleanly above bottom dock) */
+  /* Toast Banner (cleanly hidden whenever dialogue/modal opens — zero ghosting!) */
   #toast {
-    position: absolute; left: 14px; right: 14px; bottom: 82px;
-    background: rgba(30, 27, 24, 0.93); color: #FAF7F0;
+    position: absolute; left: 14px; right: 14px; bottom: 72px;
+    background: rgba(30, 27, 24, 0.94); color: #FAF7F0;
     padding: 8px 14px; border-radius: 12px;
     font-size: 12px; font-weight: 700; text-align: center;
-    opacity: 0; pointer-events: none;
+    opacity: 0; visibility: hidden; pointer-events: none;
     transform: translateY(8px);
-    transition: opacity 0.22s, transform 0.22s;
-    z-index: 22;
+    transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s;
+    z-index: 20;
     box-shadow: 0 5px 14px rgba(30, 27, 24, 0.22);
   }
-  #toast.show { opacity: 1; transform: translateY(0); }
-  #toast.clickable { pointer-events: auto; cursor: pointer; background: var(--blueprint); }
+  #toast.show { opacity: 1; visibility: visible; transform: translateY(0); }
+  #toast.clickable { pointer-events: auto; cursor: pointer; background: var(--slate-line); }
 
-  /* Floating Single-Layer NPC Dialogue Bubble */
+  /* Solid Opaque Single-Layer NPC Dialogue Card */
   #dialogue-box {
-    position: absolute; left: 10px; right: 10px; bottom: 82px;
+    position: absolute; left: 10px; right: 10px; bottom: 72px;
     background: var(--paper-card);
     border: 2px solid var(--ink);
     border-radius: 14px;
-    box-shadow: 0 6px 20px rgba(30, 27, 24, 0.18);
+    box-shadow: 0 8px 24px rgba(30, 27, 24, 0.2);
     padding: 11px 13px;
-    z-index: 24;
+    z-index: 28;
     display: none;
   }
   #dialogue-box.show { display: block; animation: popUp 0.16s ease-out; }
@@ -159,7 +159,7 @@
   }
   .dlg-speaker-wrap { display: flex; align-items: center; gap: 8px; }
   .dlg-avatar {
-    width: 34px; height: 34px; border-radius: 50%;
+    width: 36px; height: 36px; border-radius: 50%;
     background: #EFE8D8; border: 1.5px solid var(--ink);
     display: flex; align-items: center; justify-content: center;
     overflow: hidden; flex-shrink: 0;
@@ -167,7 +167,7 @@
   .dlg-avatar img { width: 92%; height: 92%; object-fit: contain; }
   .dlg-speaker { font-weight: 800; font-size: 13.5px; color: var(--ink); }
   .dlg-tag {
-    font-size: 10px; font-weight: 700;
+    font-size: 10.5px; font-weight: 700;
     background: #EAE2D0; color: var(--ink-muted);
     padding: 2px 7px; border-radius: 999px; white-space: nowrap;
   }
@@ -181,7 +181,7 @@
     border-bottom: 1.8px dashed var(--siraya-red);
     cursor: pointer; display: inline;
   }
-  .gloss-link.unlocked { color: var(--blueprint); border-bottom-color: var(--blueprint); }
+  .gloss-link.unlocked { color: var(--slate-line); border-bottom-color: var(--slate-line); }
   .dlg-actions {
     display: flex; align-items: center; justify-content: flex-end; gap: 7px; flex-wrap: wrap;
   }
@@ -191,16 +191,16 @@
     background: #FAF7F0; color: var(--ink); cursor: pointer;
   }
   .btn-paper.primary { background: var(--siraya-red); color: #FAF7F0; }
-  .btn-paper.accent { background: var(--blueprint); color: #FAF7F0; }
+  .btn-paper.accent { background: var(--slate-line); color: #FAF7F0; }
   .btn-paper:active { transform: translateY(1px); }
 
   /* Douzou Mini-Race Bar */
   #douzou-bar {
-    position: absolute; left: 12px; right: 12px; bottom: 82px;
+    position: absolute; left: 12px; right: 12px; bottom: 72px;
     background: var(--paper-card);
     border: 2px solid var(--ink);
     border-radius: 14px; padding: 12px;
-    z-index: 26; display: none; text-align: center;
+    z-index: 30; display: none; text-align: center;
     box-shadow: 0 6px 20px rgba(30,27,24,0.2);
   }
   #douzou-bar.show { display: block; }
@@ -210,17 +210,17 @@
     margin: 8px 0 10px; overflow: hidden;
   }
   .race-fill { height: 100%; background: var(--siraya-red); width: 0%; transition: width 0.08s linear; }
-  .race-rival { position: absolute; top: 0; bottom: 0; width: 5px; background: var(--blueprint); left: 0%; }
+  .race-rival { position: absolute; top: 0; bottom: 0; width: 5px; background: var(--slate-line); left: 0%; }
 
-  /* Single-Layer Field Glossary Sticky Note (never overlaps dialogue box!) */
+  /* Single-Layer Field Glossary Sticky Note */
   #gloss-note {
-    position: absolute; left: 12px; right: 12px; bottom: 82px;
+    position: absolute; left: 12px; right: 12px; bottom: 72px;
     background: #FCF9F2;
     border: 2px solid var(--ink);
     border-radius: 14px;
     box-shadow: 0 10px 28px rgba(30, 27, 24, 0.24);
     padding: 13px 14px;
-    z-index: 30;
+    z-index: 34;
     display: none;
   }
   #gloss-note.show { display: block; animation: popUp 0.16s ease-out; }
@@ -243,39 +243,39 @@
   }
   .gn-desc { font-size: 13px; line-height: 1.6; color: var(--ink); margin: 9px 0; }
   .gn-foot { display: flex; align-items: center; justify-content: space-between; }
-  .gn-saved { font-size: 11px; font-weight: 700; color: var(--blueprint); }
+  .gn-saved { font-size: 11px; font-weight: 700; color: var(--slate-line); }
 
-  /* Bottom Minimal 2-Button Dock */
+  /* Trim Bottom 2-Button Dock */
   #hud-bottom {
-    position: absolute; bottom: 10px; left: 10px; right: 10px;
-    background: var(--paper-card);
+    position: absolute; bottom: 8px; left: 10px; right: 10px;
+    background: var(--paper-soft);
     border: 2px solid var(--ink);
     border-radius: 14px;
-    box-shadow: 0 3px 0 rgba(30, 27, 24, 0.16);
+    box-shadow: 0 3px 0 rgba(30, 27, 24, 0.15);
     overflow: hidden;
-    z-index: 15;
+    z-index: 16;
   }
   .dock-grid {
     display: grid; grid-template-columns: 1fr 1.25fr; gap: 8px;
-    padding: 8px 10px;
+    padding: 6px 9px;
   }
   .dock-btn {
     border: 1.8px solid var(--ink); border-radius: 10px;
-    padding: 8px 10px;
+    padding: 7px 10px;
     background: #FAF7F0; color: var(--ink);
     font-size: 13px; font-weight: 800;
     display: flex; align-items: center; justify-content: center; gap: 6px;
     cursor: pointer; transition: all 0.16s;
   }
-  .dock-btn.active { background: var(--blueprint); color: #FAF7F0; border-color: var(--blueprint); }
+  .dock-btn.active { background: var(--slate-line); color: #FAF7F0; border-color: var(--slate-line); }
   .dock-btn:active { transform: translateY(1px); }
-  .dock-sub { font-size: 11px; font-weight: 700; opacity: 0.85; }
+  .dock-sub { font-size: 11px; font-weight: 700; opacity: 0.88; }
 
   /* Two-Tab Chronicle Modal (倒風見聞錄) */
   #chronicle-modal {
     position: absolute; inset: 0;
     background: rgba(30, 27, 24, 0.48);
-    z-index: 40;
+    z-index: 42;
     display: none; align-items: flex-end; justify-content: center;
     padding: 12px;
   }
@@ -323,7 +323,7 @@
   }
   .lm-card.locked {
     border-style: dashed; border-color: #9A8F7E;
-    background: #F7F4EC; opacity: 0.85; cursor: default;
+    background: #F7F4EC; opacity: 0.88; cursor: default;
   }
   .lm-thumb {
     height: 76px; background: #FAF7F0; border: 1px solid #DDD4C1;
@@ -358,8 +358,8 @@
     overflow-y: auto;
   }
   .flip-front {
-    background: linear-gradient(180deg, #F3F6FA 0%, #EAF0F6 100%);
-    border-color: var(--blueprint);
+    background: linear-gradient(180deg, #F7F5EE 0%, #EFECE2 100%);
+    border-color: var(--slate-line);
   }
   .flip-back {
     background: #F8F4E9;
@@ -369,12 +369,12 @@
     display: inline-block; font-size: 10px; font-weight: 800;
     padding: 2px 8px; border-radius: 999px;
   }
-  .face-badge.mod { background: var(--blueprint); color: #FAF7F0; }
+  .face-badge.mod { background: var(--slate-line); color: #FAF7F0; }
   .face-badge.anc { background: var(--siraya-red); color: #FAF7F0; }
   .face-art {
     height: 136px; margin: 7px 0;
-    border: 1.4px dashed rgba(29, 62, 99, 0.4);
-    border-radius: 10px; background: rgba(255,255,255,0.72);
+    border: 1.4px dashed rgba(44, 63, 82, 0.35);
+    border-radius: 10px; background: rgba(255,255,255,0.75);
     display: flex; align-items: center; justify-content: center;
     padding: 6px; overflow: hidden;
   }
@@ -393,7 +393,7 @@
     font-size: 11.5px; line-height: 1.5; color: var(--ink);
   }
 
-  /* Smart Field Glossary Layout (Unlocked + Next Clues + Collapsible Drawer) */
+  /* Smart Field Glossary Layout */
   .gloss-sec-title {
     font-size: 12px; font-weight: 800; color: var(--ink-muted);
     margin: 4px 0 8px; display: flex; align-items: center; justify-content: space-between;
@@ -430,11 +430,11 @@
     margin-bottom: 10px;
   }
 
-  /* Story Event Overlay (Phase 2 Transition / Deer Pit — Single Layer!) */
+  /* Story Event Modal */
   #story-modal {
     position: absolute; inset: 0;
     background: rgba(30, 27, 24, 0.5);
-    z-index: 45; display: none; align-items: center; justify-content: center;
+    z-index: 48; display: none; align-items: center; justify-content: center;
     padding: 20px;
   }
   #story-modal.show { display: flex; }
@@ -538,7 +538,7 @@
           <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
         </svg>
         <span>倒風見聞錄</span>
-        <span class="dock-sub" id="chronicle-count">1/6</span>
+        <span class="dock-sub" id="chronicle-count">0/6</span>
       </button>
     </div>
   </div>
@@ -554,7 +554,7 @@
         </div>
       </div>
       <div class="modal-tabs">
-        <button class="tab-btn active" id="tab-postcards">地標明信片 (1/6)</button>
+        <button class="tab-btn active" id="tab-postcards">地標明信片 (0/6)</button>
         <button class="tab-btn" id="tab-glossary">田野辭典 (0/17)</button>
       </div>
       <div class="modal-body" id="chronicle-body"></div>
@@ -591,10 +591,13 @@ document.addEventListener('touchend', e => {
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
 
-const STORAGE_KEY = 'madou_1620s_fieldbook_v2';
+const STORAGE_KEY = 'madou_1620s_fieldbook_v3';
+const URL_PARAMS = new URLSearchParams(window.location.search);
+const DEBUG_UNLOCK_ALL = URL_PARAMS.get('debug') === '1';
+
 const TW = 72;
 const TH = 36;
-let GRID = 22;
+let GRID = 84;
 
 let MANIFEST = null;
 let WORLD = null;
@@ -602,9 +605,12 @@ let GLOSSARY = null;
 const sprites = {};
 let assetsReady = false;
 
-// Terrain: 0=meadow/paper, 1=crop_field, 2=sand_shore, 3=water_shallow, 4=water_deep
-let terrain = [];
-let shorelineLoops = []; // Smoothed organic shoreline polylines
+// Continuous Water Scalar Field + Marching Squares Exact Shoreline
+let waterGrid = [];          // [GRID+1][GRID+1], value in [0..1], >= 0.50 is exact water
+let shorelineChains = [];    // Exact iso=0.50 polylines in grid coords
+let cropPatches = [];
+let vellumPattern = null;
+
 const staticObjects = [];
 const wildlife = [];
 const waterRipples = [];
@@ -613,14 +619,22 @@ const inkSparkles = [];
 
 let viewW = 390, viewH = 844;
 let dpr = Math.min(window.devicePixelRatio || 1, 2);
-const cam = { x: 0, y: 0, targetX: 0, targetY: 0, zoom: 0.96, targetZoom: 0.96, manualPan: false };
+const cam = {
+  x: 0, y: 0, targetX: 0, targetY: 0,
+  zoom: 1.0, targetZoom: 1.0,
+  safeOffsetY: 0, targetSafeOffsetY: 0,
+  manualPan: false
+};
 
 const player = {
-  gx: 12.2, gy: 10.4,
+  gx: 43.2, gy: 38.2,
   path: [],
   dir: 1,
-  speed: 2.9,
+  speed: 7.4,
   inWater: false,
+  raftTransition: 0,
+  lastRaftToastTime: -99,
+  hasMoved: false,
   moving: false,
   walkPhase: 0,
   walkFrameIdx: 0,
@@ -631,7 +645,7 @@ const player = {
 };
 
 const dog = {
-  gx: 11.6, gy: 10.7,
+  gx: 42.3, gy: 38.7,
   dir: 1,
   moving: false,
   walkPhase: 0,
@@ -641,7 +655,7 @@ const dog = {
 function defaultState() {
   return {
     phase: 1,
-    unlockedLandmarks: ['madou_village'],
+    unlockedLandmarks: [],
     interviewedLandmarks: [],
     unlockedGlossary: [],
     acceptedQuests: [],
@@ -652,7 +666,7 @@ function defaultState() {
 }
 let state = defaultState();
 
-// UI State (Strict Single-Layer Popup Discipline!)
+// Strict Single-Layer UI State
 let tracingMode = false;
 let tracingAlpha = 0;
 let activeNpc = null;
@@ -668,370 +682,532 @@ let racePlayerProg = 0;
 let raceRivalProg = 0;
 let toastAction = null;
 
-// Three-Tier Line-Weight Engineering Blueprint SVGs (Single Deep Blueprint Blue #1D3E63 + Alpha!)
-// Tier 1 Outer Contour: stroke-width="2.2" opacity="0.92"
-// Tier 2 Structure:     stroke-width="1.2" opacity="0.72"
-// Tier 3 Fine Details:  stroke-width="0.65" opacity="0.48"
+// Postcard Front Monochrome Vellum Architectural Sketches (#2C3F52)
 const MODERN_SVGS = {
-  modern_madou: `<svg viewBox="0 0 280 148" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#1D3E63" stroke-linecap="round" stroke-linejoin="round">
-    <!-- 總爺糖廠紅樓（雙層拱廊斜頂洋樓） -->
+  modern_madou: `<svg viewBox="0 0 280 148" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#2C3F52" stroke-linecap="round" stroke-linejoin="round">
     <g transform="translate(10,16)">
-      <path d="M8 44 L62 18 L116 44 V92 H8 Z" fill="rgba(29,62,99,0.05)" stroke-width="2.2" stroke-opacity="0.92"/>
-      <line x1="8" y1="44" x2="116" y2="44" stroke-width="1.2" stroke-opacity="0.78"/>
-      <line x1="12" y1="67" x2="112" y2="67" stroke-width="1.2" stroke-opacity="0.72"/>
-      <path d="M18 92 V74 A8 8 0 0 1 34 74 V92 M44 92 V74 A8 8 0 0 1 60 74 V92 M70 92 V74 A8 8 0 0 1 86 74 V92 M94 92 V74 A7 7 0 0 1 108 74 V92" stroke-width="1.2" stroke-opacity="0.78"/>
-      <path d="M20 67 V51 A6 6 0 0 1 32 51 V67 M46 67 V51 A6 6 0 0 1 58 51 V67 M72 67 V51 A6 6 0 0 1 84 51 V67 M95 67 V51 A6 6 0 0 1 107 51 V67" stroke-width="1.0" stroke-opacity="0.65"/>
-      <path d="M24 38 L62 21 L100 38 M38 32 L62 21 L86 32 M14 44 L110 44" stroke-width="0.65" stroke-opacity="0.45"/>
-      <text x="62" y="106" text-anchor="middle" font-size="9" fill="#1D3E63" stroke="none" font-weight="800">總爺糖廠・紅樓</text>
+      <path d="M8 44 L62 18 L116 44 V92 H8 Z" fill="rgba(44,63,82,0.05)" stroke-width="2" stroke-opacity="0.9"/>
+      <line x1="8" y1="44" x2="116" y2="44" stroke-width="1.2" stroke-opacity="0.75"/>
+      <line x1="12" y1="67" x2="112" y2="67" stroke-width="1.1" stroke-opacity="0.7"/>
+      <path d="M18 92 V74 A8 8 0 0 1 34 74 V92 M44 92 V74 A8 8 0 0 1 60 74 V92 M70 92 V74 A8 8 0 0 1 86 74 V92 M94 92 V74 A7 7 0 0 1 108 74 V92" stroke-width="1.1" stroke-opacity="0.78"/>
+      <path d="M20 67 V51 A6 6 0 0 1 32 51 V67 M46 67 V51 A6 6 0 0 1 58 51 V67 M72 67 V51 A6 6 0 0 1 84 51 V67 M95 67 V51 A6 6 0 0 1 107 51 V67" stroke-width="0.95" stroke-opacity="0.65"/>
+      <text x="62" y="106" text-anchor="middle" font-size="9" fill="#2C3F52" stroke="none" font-weight="800">總爺藝文中心・紅樓</text>
     </g>
-    <!-- 國道1號麻豆交流道 -->
-    <g transform="translate(142,10)">
-      <path d="M4 46 Q56 40 124 30" stroke-width="2.2" stroke-opacity="0.92"/>
-      <path d="M6 53 Q58 47 126 37" stroke-width="1.2" stroke-opacity="0.72"/>
-      <path d="M62 8 L56 76" stroke-width="2.0" stroke-opacity="0.9"/>
-      <path d="M68 8 L62 76" stroke-width="1.1" stroke-opacity="0.7"/>
-      <path d="M38 43 C24 22 54 14 59 32 M86 38 C100 58 70 68 64 50" stroke-width="1.1" stroke-dasharray="3 2" stroke-opacity="0.68"/>
-      <rect x="86" y="8" width="36" height="16" rx="3" fill="rgba(29,62,99,0.08)" stroke-width="1.2" stroke-opacity="0.8"/>
-      <text x="104" y="19" text-anchor="middle" font-size="8" fill="#1D3E63" stroke="none" font-weight="800">國1麻豆</text>
-    </g>
-    <!-- 麻豆碗粿與文旦 -->
-    <g transform="translate(152,92)">
-      <path d="M6 15 Q24 33 42 15 Z" fill="rgba(29,62,99,0.06)" stroke-width="2.0" stroke-opacity="0.92"/>
-      <ellipse cx="24" cy="15" rx="18" ry="5" fill="rgba(29,62,99,0.09)" stroke-width="1.2" stroke-opacity="0.8"/>
-      <line x1="30" y1="13" x2="44" y2="2" stroke-width="1.4" stroke-opacity="0.85"/>
-      <path d="M12 20 Q24 26 36 20" stroke-width="0.65" stroke-opacity="0.48"/>
-      <path d="M74 28 C64 21 67 8 78 5 C89 8 92 21 82 28 Z" fill="rgba(29,62,99,0.06)" stroke-width="1.8" stroke-opacity="0.9"/>
-      <path d="M78 5 Q85 1 90 4" stroke-width="1.1" stroke-opacity="0.75"/>
-      <path d="M74 12 Q78 18 76 24" stroke-width="0.65" stroke-opacity="0.45"/>
-      <text x="50" y="42" text-anchor="middle" font-size="9" fill="#1D3E63" stroke="none" font-weight="800">麻豆碗粿・文旦</text>
+    <g transform="translate(142,14)">
+      <path d="M4 44 Q56 38 124 28" stroke-width="2" stroke-opacity="0.88"/>
+      <path d="M6 51 Q58 45 126 35" stroke-width="1.1" stroke-opacity="0.7"/>
+      <path d="M62 8 L56 76" stroke-width="1.8" stroke-opacity="0.88"/>
+      <path d="M68 8 L62 76" stroke-width="1.0" stroke-opacity="0.68"/>
+      <path d="M38 41 C24 20 54 12 59 30 M86 36 C100 56 70 66 64 48" stroke-width="1.1" stroke-dasharray="3 2" stroke-opacity="0.68"/>
+      <rect x="86" y="8" width="36" height="16" rx="3" fill="rgba(44,63,82,0.07)" stroke-width="1.1" stroke-opacity="0.8"/>
+      <text x="104" y="19" text-anchor="middle" font-size="8" fill="#2C3F52" stroke="none" font-weight="800">國1麻豆</text>
+      <text x="64" y="96" text-anchor="middle" font-size="9" fill="#2C3F52" stroke="none" font-weight="800">麻豆交流道・文旦街區</text>
     </g>
   </svg>`,
-
-  modern_harbor: `<svg viewBox="0 0 280 148" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#1D3E63" stroke-linecap="round" stroke-linejoin="round">
-    <!-- 倒風內海故事館（傾斜波紋立面） -->
+  modern_harbor: `<svg viewBox="0 0 280 148" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#2C3F52" stroke-linecap="round" stroke-linejoin="round">
     <g transform="translate(16,18)">
-      <polygon points="22,20 128,8 116,84 10,84" fill="rgba(29,62,99,0.06)" stroke-width="2.2" stroke-opacity="0.92"/>
-      <path d="M18 32 Q46 25 72 32 T124 25 M16 47 Q44 40 70 47 T122 40 M14 62 Q42 55 68 62 T120 55" stroke-width="1.1" stroke-opacity="0.68"/>
-      <rect x="48" y="58" width="28" height="26" stroke-width="1.4" stroke-opacity="0.82"/>
-      <line x1="62" y1="58" x2="62" y2="84" stroke-width="0.65" stroke-opacity="0.5"/>
-      <line x1="6" y1="84" x2="126" y2="84" stroke-width="0.65" stroke-opacity="0.45"/>
-      <text x="66" y="100" text-anchor="middle" font-size="9.5" fill="#1D3E63" stroke="none" font-weight="800">倒風內海故事館</text>
+      <polygon points="22,20 128,8 116,84 10,84" fill="rgba(44,63,82,0.05)" stroke-width="2" stroke-opacity="0.9"/>
+      <path d="M18 32 Q46 25 72 32 T124 25 M16 47 Q44 40 70 47 T122 40 M14 62 Q42 55 68 62 T120 55" stroke-width="1.1" stroke-opacity="0.65"/>
+      <rect x="48" y="58" width="28" height="26" stroke-width="1.3" stroke-opacity="0.8"/>
+      <text x="66" y="100" text-anchor="middle" font-size="9.5" fill="#2C3F52" stroke="none" font-weight="800">倒風內海故事館</text>
     </g>
-    <!-- 水堀頭三合土古碼頭斜坡道 -->
     <g transform="translate(158,30)">
-      <polygon points="14,18 92,10 106,72 4,66" fill="rgba(29,62,99,0.05)" stroke-width="2.0" stroke-opacity="0.9"/>
-      <line x1="22" y1="26" x2="88" y2="20" stroke-width="1.1" stroke-opacity="0.72"/>
-      <line x1="18" y1="39" x2="94" y2="34" stroke-width="1.1" stroke-opacity="0.72"/>
-      <line x1="12" y1="52" x2="100" y2="48" stroke-width="1.1" stroke-opacity="0.72"/>
-      <path d="M16 78 Q54 72 94 78 M24 84 Q56 80 86 84" stroke-width="0.65" stroke-opacity="0.48"/>
-      <text x="55" y="96" text-anchor="middle" font-size="9" fill="#1D3E63" stroke="none" font-weight="800">水堀頭三合土古碼頭</text>
+      <polygon points="14,18 92,10 106,72 4,66" fill="rgba(44,63,82,0.05)" stroke-width="1.8" stroke-opacity="0.88"/>
+      <line x1="22" y1="26" x2="88" y2="20" stroke-width="1.0" stroke-opacity="0.7"/>
+      <line x1="18" y1="39" x2="94" y2="34" stroke-width="1.0" stroke-opacity="0.7"/>
+      <line x1="12" y1="52" x2="100" y2="48" stroke-width="1.0" stroke-opacity="0.7"/>
+      <text x="55" y="96" text-anchor="middle" font-size="9" fill="#2C3F52" stroke="none" font-weight="800">水堀頭三合土古碼頭</text>
     </g>
   </svg>`,
-
-  modern_jiali: `<svg viewBox="0 0 280 148" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#1D3E63" stroke-linecap="round" stroke-linejoin="round">
-    <!-- 佳里金唐殿（三川殿燕尾重簷） -->
+  modern_jiali: `<svg viewBox="0 0 280 148" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#2C3F52" stroke-linecap="round" stroke-linejoin="round">
     <g transform="translate(12,18)">
-      <path d="M6 48 Q28 40 42 22 H92 Q106 40 128 48 Z" fill="rgba(29,62,99,0.06)" stroke-width="2.2" stroke-opacity="0.92"/>
-      <path d="M24 22 Q67 6 110 22" stroke-width="1.8" stroke-opacity="0.88"/>
-      <rect x="18" y="48" width="98" height="42" fill="rgba(29,62,99,0.04)" stroke-width="1.8" stroke-opacity="0.88"/>
-      <line x1="42" y1="48" x2="42" y2="90" stroke-width="1.2" stroke-opacity="0.74"/><line x1="92" y1="48" x2="92" y2="90" stroke-width="1.2" stroke-opacity="0.74"/>
-      <rect x="54" y="60" width="26" height="30" stroke-width="1.3" stroke-opacity="0.8"/>
-      <path d="M26 38 H108 M34 30 H100 M67 60 V90" stroke-width="0.65" stroke-opacity="0.48"/>
-      <text x="67" y="106" text-anchor="middle" font-size="9.5" fill="#1D3E63" stroke="none" font-weight="800">佳里・金唐殿</text>
+      <path d="M6 48 Q28 40 42 22 H92 Q106 40 128 48 Z" fill="rgba(44,63,82,0.05)" stroke-width="2" stroke-opacity="0.9"/>
+      <path d="M24 22 Q67 6 110 22" stroke-width="1.6" stroke-opacity="0.85"/>
+      <rect x="18" y="48" width="98" height="42" stroke-width="1.6" stroke-opacity="0.85"/>
+      <rect x="54" y="60" width="26" height="30" stroke-width="1.2" stroke-opacity="0.78"/>
+      <text x="67" y="106" text-anchor="middle" font-size="9.5" fill="#2C3F52" stroke="none" font-weight="800">佳里・金唐殿</text>
     </g>
-    <!-- 蕭壠文化園區（連棟糖廠倉庫＋五分車道） -->
     <g transform="translate(152,32)">
-      <path d="M4 38 L30 16 L56 38 L82 16 L108 38 V76 H4 Z" fill="rgba(29,62,99,0.05)" stroke-width="2.1" stroke-opacity="0.92"/>
-      <line x1="56" y1="38" x2="56" y2="76" stroke-width="1.2" stroke-opacity="0.76"/>
-      <rect x="18" y="50" width="22" height="26" stroke-width="1.2" stroke-opacity="0.76"/>
-      <rect x="70" y="50" width="22" height="26" stroke-width="1.2" stroke-opacity="0.76"/>
-      <path d="M12 38 V76 M44 38 V76 M64 38 V76 M96 38 V76" stroke-width="0.65" stroke-opacity="0.45"/>
-      <line x1="0" y1="84" x2="112" y2="84" stroke-width="1.2" stroke-dasharray="5 3" stroke-opacity="0.7"/>
-      <text x="56" y="98" text-anchor="middle" font-size="9" fill="#1D3E63" stroke="none" font-weight="800">蕭壠文化園區倉庫</text>
+      <path d="M4 38 L30 16 L56 38 L82 16 L108 38 V76 H4 Z" fill="rgba(44,63,82,0.05)" stroke-width="1.9" stroke-opacity="0.88"/>
+      <line x1="56" y1="38" x2="56" y2="76" stroke-width="1.1" stroke-opacity="0.72"/>
+      <rect x="18" y="50" width="22" height="26" stroke-width="1.1" stroke-opacity="0.72"/>
+      <rect x="70" y="50" width="22" height="26" stroke-width="1.1" stroke-opacity="0.72"/>
+      <line x1="0" y1="84" x2="112" y2="84" stroke-width="1.1" stroke-dasharray="5 3" stroke-opacity="0.68"/>
+      <text x="56" y="98" text-anchor="middle" font-size="9" fill="#2C3F52" stroke="none" font-weight="800">蕭壠文化園區倉庫</text>
     </g>
   </svg>`,
-
-  modern_river: `<svg viewBox="0 0 280 148" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#1D3E63" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M10 104 Q92 84 156 64 T270 42" stroke-width="1.8" stroke-dasharray="6 3" stroke-opacity="0.82"/>
-    <path d="M10 116 Q92 96 156 76 T270 54" stroke-width="1.1" stroke-opacity="0.65"/>
-    <path d="M18 70 Q124 54 262 78" stroke-width="2.4" stroke-opacity="0.92"/>
-    <path d="M18 75 Q124 59 262 83" stroke-width="1.0" stroke-opacity="0.68"/>
-    <line x1="66" y1="66" x2="66" y2="98" stroke-width="2.0" stroke-opacity="0.88"/>
-    <line x1="138" y1="64" x2="138" y2="98" stroke-width="2.0" stroke-opacity="0.88"/>
-    <line x1="210" y1="72" x2="210" y2="104" stroke-width="2.0" stroke-opacity="0.88"/>
-    <path d="M24 98 Q82 94 140 100 T256 106" stroke-width="0.65" stroke-opacity="0.45"/>
-    <g transform="translate(94,84)">
-      <circle cx="8" cy="14" r="6" stroke-width="1.4" stroke-opacity="0.88"/><circle cx="26" cy="14" r="6" stroke-width="1.4" stroke-opacity="0.88"/>
-      <path d="M8 14 L15 6 L24 6 L26 14 M15 6 L17 14 L8 14" stroke-width="1.2" stroke-opacity="0.8"/>
-    </g>
-    <text x="140" y="132" text-anchor="middle" font-size="9.5" fill="#1D3E63" stroke="none" font-weight="800">草坡河堤自行車道・跨溪水泥大橋</text>
+  modern_river: `<svg viewBox="0 0 280 148" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#2C3F52" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M10 104 Q92 84 156 64 T270 42" stroke-width="1.7" stroke-dasharray="6 3" stroke-opacity="0.8"/>
+    <path d="M10 116 Q92 96 156 76 T270 54" stroke-width="1.0" stroke-opacity="0.62"/>
+    <path d="M18 70 Q124 54 262 78" stroke-width="2.2" stroke-opacity="0.9"/>
+    <path d="M18 75 Q124 59 262 83" stroke-width="1.0" stroke-opacity="0.65"/>
+    <line x1="66" y1="66" x2="66" y2="98" stroke-width="1.8" stroke-opacity="0.85"/>
+    <line x1="138" y1="64" x2="138" y2="98" stroke-width="1.8" stroke-opacity="0.85"/>
+    <line x1="210" y1="72" x2="210" y2="104" stroke-width="1.8" stroke-opacity="0.85"/>
+    <text x="140" y="132" text-anchor="middle" font-size="9.5" fill="#2C3F52" stroke="none" font-weight="800">草坡河堤自行車道・跨溪大橋</text>
   </svg>`,
-
-  modern_shanhua: `<svg viewBox="0 0 280 148" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#1D3E63" stroke-linecap="round" stroke-linejoin="round">
-    <!-- 南科台積 Fab 18 工程藍圖 -->
-    <g transform="translate(12,20)">
-      <rect x="6" y="34" width="144" height="52" fill="rgba(29,62,99,0.06)" stroke-width="2.2" stroke-opacity="0.92"/>
-      <rect x="18" y="14" width="12" height="20" stroke-width="1.4" stroke-opacity="0.84"/>
-      <rect x="36" y="10" width="12" height="24" stroke-width="1.4" stroke-opacity="0.84"/>
-      <rect x="54" y="14" width="12" height="20" stroke-width="1.4" stroke-opacity="0.84"/>
-      <rect x="86" y="20" width="52" height="14" fill="rgba(29,62,99,0.09)" stroke-width="1.3" stroke-opacity="0.8"/>
-      <line x1="6" y1="50" x2="150" y2="50" stroke-width="1.2" stroke-opacity="0.72"/>
-      <line x1="6" y1="66" x2="150" y2="66" stroke-width="1.2" stroke-opacity="0.72"/>
-      <path d="M26 34 V86 M52 34 V86 M78 34 V86 M104 34 V86 M130 34 V86" stroke-width="0.65" stroke-opacity="0.45"/>
-      <text x="78" y="102" text-anchor="middle" font-size="9.5" fill="#1D3E63" stroke="none" font-weight="800">南科台積電 Fab 18</text>
+  modern_shanhua: `<svg viewBox="0 0 280 148" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#2C3F52" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(12,24)">
+      <rect x="6" y="28" width="146" height="50" fill="rgba(44,63,82,0.05)" stroke-width="2" stroke-opacity="0.9"/>
+      <line x1="6" y1="45" x2="152" y2="45" stroke-width="1.1" stroke-opacity="0.7"/>
+      <line x1="6" y1="62" x2="152" y2="62" stroke-width="1.1" stroke-opacity="0.7"/>
+      <path d="M30 28 V78 M60 28 V78 M90 28 V78 M120 28 V78" stroke-width="0.7" stroke-opacity="0.45"/>
+      <text x="79" y="96" text-anchor="middle" font-size="9.5" fill="#2C3F52" stroke="none" font-weight="800">南科園區・目加溜灣大道</text>
     </g>
-    <!-- 善化啤酒廠大台灣啤酒瓶 -->
-    <g transform="translate(186,12)">
-      <path d="M26 8 H38 V28 L47 44 V96 H17 V44 L26 28 Z" fill="rgba(29,62,99,0.07)" stroke-width="2.1" stroke-opacity="0.92"/>
-      <rect x="20" y="54" width="24" height="22" stroke-width="1.2" stroke-opacity="0.76"/>
-      <line x1="26" y1="14" x2="38" y2="14" stroke-width="0.65" stroke-opacity="0.5"/>
-      <text x="32" y="68" text-anchor="middle" font-size="7.5" fill="#1D3E63" stroke="none" font-weight="800">台啤</text>
-      <text x="32" y="112" text-anchor="middle" font-size="9.5" fill="#1D3E63" stroke="none" font-weight="800">善化啤酒廠</text>
+    <g transform="translate(178,24)">
+      <path d="M10 34 L46 14 L82 34 V78 H10 Z" fill="rgba(44,63,82,0.05)" stroke-width="1.9" stroke-opacity="0.88"/>
+      <rect x="34" y="48" width="24" height="30" stroke-width="1.1" stroke-opacity="0.75"/>
+      <text x="46" y="96" text-anchor="middle" font-size="9.5" fill="#2C3F52" stroke="none" font-weight="800">善化啤酒廠</text>
     </g>
   </svg>`,
-
-  modern_xiaying_xuejia: `<svg viewBox="0 0 280 148" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#1D3E63" stroke-linecap="round" stroke-linejoin="round">
-    <!-- 學甲慈濟宮・茅港尾天后宮 -->
+  modern_xiaying_xuejia: `<svg viewBox="0 0 280 148" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#2C3F52" stroke-linecap="round" stroke-linejoin="round">
     <g transform="translate(12,18)">
-      <path d="M6 44 Q26 36 40 20 H86 Q100 36 120 44 Z" fill="rgba(29,62,99,0.06)" stroke-width="2.1" stroke-opacity="0.92"/>
-      <path d="M24 20 Q63 6 102 20" stroke-width="1.6" stroke-opacity="0.86"/>
-      <rect x="18" y="44" width="90" height="40" fill="rgba(29,62,99,0.04)" stroke-width="1.6" stroke-opacity="0.86"/>
-      <rect x="50" y="56" width="26" height="28" stroke-width="1.2" stroke-opacity="0.76"/>
-      <path d="M30 34 H96 M63 56 V84" stroke-width="0.65" stroke-opacity="0.46"/>
-      <text x="63" y="100" text-anchor="middle" font-size="9" fill="#1D3E63" stroke="none" font-weight="800">學甲慈濟宮・茅港尾天后宮</text>
+      <path d="M6 44 Q26 36 40 20 H86 Q100 36 120 44 Z" fill="rgba(44,63,82,0.05)" stroke-width="2" stroke-opacity="0.9"/>
+      <path d="M24 20 Q63 6 102 20" stroke-width="1.5" stroke-opacity="0.85"/>
+      <rect x="18" y="44" width="90" height="40" stroke-width="1.5" stroke-opacity="0.85"/>
+      <rect x="50" y="56" width="26" height="28" stroke-width="1.1" stroke-opacity="0.75"/>
+      <text x="63" y="100" text-anchor="middle" font-size="9" fill="#2C3F52" stroke="none" font-weight="800">學甲慈濟宮・茅港尾天后宮</text>
     </g>
-    <!-- 魚塭與架高漁電共生光電板 -->
     <g transform="translate(148,26)">
-      <polygon points="8,36 56,16 112,36 64,56" fill="rgba(29,62,99,0.05)" stroke-width="1.6" stroke-opacity="0.82"/>
-      <polygon points="18,64 66,44 114,64 66,84" fill="rgba(29,62,99,0.1)" stroke-width="2.0" stroke-opacity="0.92"/>
-      <path d="M34 57 L82 77 M50 51 L98 71 M42 71 L90 51" stroke-width="0.75" stroke-opacity="0.56"/>
-      <text x="60" y="98" text-anchor="middle" font-size="9" fill="#1D3E63" stroke="none" font-weight="800">魚塭水車・漁電共生光電板</text>
+      <polygon points="8,36 56,16 112,36 64,56" fill="rgba(44,63,82,0.05)" stroke-width="1.5" stroke-opacity="0.8"/>
+      <polygon points="18,64 66,44 114,64 66,84" fill="rgba(44,63,82,0.09)" stroke-width="1.8" stroke-opacity="0.9"/>
+      <path d="M34 57 L82 77 M50 51 L98 71 M42 71 L90 51" stroke-width="0.75" stroke-opacity="0.55"/>
+      <text x="60" y="98" text-anchor="middle" font-size="9" fill="#2C3F52" stroke="none" font-weight="800">昔日內海 → 魚塭濕地</text>
     </g>
   </svg>`
 };
 
 function loadState() {
+  if (DEBUG_UNLOCK_ALL) {
+    state = {
+      phase: 2,
+      unlockedLandmarks: WORLD ? WORLD.landmarks.map(l => l.id) : [],
+      interviewedLandmarks: WORLD ? WORLD.landmarks.map(l => l.id) : [],
+      unlockedGlossary: GLOSSARY ? GLOSSARY.entries.map(e => e.id) : [],
+      acceptedQuests: [],
+      completedQuests: WORLD ? WORLD.quests.map(q => q.id) : [],
+      deerPitFound: true,
+      shipsSeen: true
+    };
+    return;
+  }
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) state = { ...defaultState(), ...JSON.parse(raw) };
   } catch (e) {}
 }
 function saveState() {
+  if (DEBUG_UNLOCK_ALL) return;
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
 }
 
-// Exact Isometric Projection (zero click offset)
+// ============================================================
+// ISOMETRIC PROJECTION & CAMERA BOUNDS (ZERO WHITE DEAD ZONE!)
+// ============================================================
+function gridToWorld(gx, gy) {
+  return {
+    wx: (gx - gy) * (TW / 2),
+    wy: (gx + gy) * (TH / 2)
+  };
+}
 function gridToScreen(gx, gy) {
-  const wx = (gx - gy) * (TW / 2);
-  const wy = (gx + gy) * (TH / 2);
+  const { wx, wy } = gridToWorld(gx, gy);
   return {
     x: viewW / 2 + (wx + cam.x) * cam.zoom,
-    y: viewH * 0.45 + (wy + cam.y) * cam.zoom
+    y: viewH * 0.46 + (wy + cam.y) * cam.zoom + cam.safeOffsetY
   };
 }
 function screenToGrid(sx, sy) {
   const wx = (sx - viewW / 2) / cam.zoom - cam.x;
-  const wy = (sy - viewH * 0.45) / cam.zoom - cam.y;
+  const wy = (sy - viewH * 0.46 - cam.safeOffsetY) / cam.zoom - cam.y;
   return {
     gx: (wx / (TW / 2) + wy / (TH / 2)) / 2,
     gy: (wy / (TH / 2) - wx / (TW / 2)) / 2
   };
 }
+
+// Keep camera smoothly clamped inside the painted 84x84 world so empty void never enters viewport
+function clampCameraTarget(tx, ty) {
+  // World center gx=42, gy=42 => wx=0, wy=42*36=1512
+  const minWx = -1260, maxWx = 960;
+  const minWy = 540, maxWy = 2420;
+  const clampedWx = Math.max(minWx, Math.min(maxWx, -tx));
+  const clampedWy = Math.max(minWy, Math.min(maxWy, -ty));
+  return { x: -clampedWx, y: -clampedWy };
+}
+
 function centerCameraOn(gx, gy, instant = false) {
-  const wx = (gx - gy) * (TW / 2);
-  const wy = (gx + gy) * (TH / 2);
-  cam.targetX = -wx;
-  cam.targetY = -wy;
+  const { wx, wy } = gridToWorld(gx, gy);
+  const c = clampCameraTarget(-wx, -wy);
+  cam.targetX = c.x;
+  cam.targetY = c.y;
   if (instant) { cam.x = cam.targetX; cam.y = cam.targetY; }
 }
 
-// Build Rich, Lush, Spacious 22x22 Dafeng Lagoon Map
+// ============================================================
+// UNIFIED HEIGHT-BASED SPRITE DIMENSIONS (ZERO GIANT NPC / SHRINKING RAFT!)
+// ============================================================
+function getSpriteDims(spriteKey, scale = 1) {
+  const info = MANIFEST && MANIFEST.sprites[spriteKey];
+  const img = sprites[spriteKey];
+  if (!info || !img || !img.complete || img.naturalWidth === 0) return null;
+  let w, h;
+  if (info.displayH) {
+    h = info.displayH * scale;
+    w = h * (img.naturalWidth / img.naturalHeight);
+  } else {
+    w = (info.displayW || 44) * scale;
+    h = w * (img.naturalHeight / img.naturalWidth);
+  }
+  return {
+    w, h,
+    ax: info.anchorX ?? 0.5,
+    ay: info.anchorY ?? 0.88
+  };
+}
+
+// ============================================================
+// CONTINUOUS 1620s DAFENG LAGOON WATER FIELD + MARCHING SQUARES (84x84)
+// 100% Exact Alignment between Rendered Coastline & Bamboo Raft!
+// ============================================================
+function smoothstep(edge0, edge1, x) {
+  const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
+  return t * t * (3 - 2 * t);
+}
+
+function distToSegment(px, py, ax, ay, bx, by) {
+  const vx = bx - ax, vy = by - ay;
+  const wx = px - ax, wy = py - ay;
+  const c1 = vx * wx + vy * wy;
+  if (c1 <= 0) return Math.hypot(px - ax, py - ay);
+  const c2 = vx * vx + vy * vy;
+  if (c2 <= c1) return Math.hypot(px - bx, py - by);
+  const b = c1 / c2;
+  return Math.hypot(px - (ax + b * vx), py - (ay + b * vy));
+}
+
+function polylineDist(px, py, pts) {
+  let best = 9999;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const d = distToSegment(px, py, pts[i][0], pts[i][1], pts[i+1][0], pts[i+1][1]);
+    if (d < best) best = d;
+  }
+  return best;
+}
+
+// Evaluate continuous water scalar [0..1] in compass space (u = gx - gy [E+], v = gx + gy [S+])
+// >= 0.50 is EXACTLY water; 0.28..0.50 is sandy shore; < 0.28 is grassland
+function evalWaterField(gx, gy) {
+  const u = gx - gy; // East positive, West negative
+  const v = gx + gy; // South positive, North negative
+  const wobble = Math.sin(u * 0.22 + v * 0.14) * 1.45 + Math.cos(u * 0.13 - v * 0.19) * 1.1;
+
+  let w = 0;
+
+  // 1. Open Taiwan Strait (Far West beyond western offshore barrier sandbar, u < -29)
+  const openSea = smoothstep(-27.5, -31.5, u + wobble * 0.7);
+  w = Math.max(w, openSea);
+
+  // 2. Vast Dafeng Lagoon (倒風內海 — NW to North to West of Madou!)
+  const lagEastBound = 5.5 + (v < 46 ? (46 - v) * 0.45 : -(v - 46) * 0.62) + wobble * 1.05;
+  const lagSouthBound = (u < -4) ? (73.5 + Math.sin(u * 0.2) * 2.2) : (59.5 - (u + 4) * 0.48);
+  const lagInEast = smoothstep(lagEastBound + 2.8, lagEastBound - 2.0, u);
+  const lagInSouth = smoothstep(lagSouthBound + 2.8, lagSouthBound - 2.0, v);
+  const lagInWest = smoothstep(-28.5, -24.2, u + wobble * 0.6);
+  const lagoon = Math.min(lagInEast, lagInSouth, lagInWest);
+  w = Math.max(w, lagoon * 0.96);
+
+  // Tidal inlet mouth breaking the western sandbar around v ∈ [69, 77]
+  const inletDist = Math.abs(v - 73.0 + Math.sin(u * 0.22) * 1.1);
+  const inlet = smoothstep(4.2, 1.8, inletDist) * smoothstep(-20.0, -25.5, u);
+  w = Math.max(w, inlet * 0.95);
+
+  // 3. Madou Harbor Cove (麻豆港／水堀頭: north-northwest inlet beside (u=+1, v=58))
+  const harborDist = Math.hypot((u - (-2.0)) * 0.85, (v - 56.2) * 0.95);
+  w = Math.max(w, smoothstep(5.4, 2.4, harborDist) * 0.92);
+
+  // 4. Madou Creek (麻豆溪／今急水溪 — north of Madou flowing west into Dafeng Lagoon)
+  const madouCreekPts = [[40, 56], [26, 59], [16, 61.5], [7, 60.5], [-1.5, 57.5]];
+  const dMadouCreek = polylineDist(u, v, madouCreekPts);
+  w = Math.max(w, smoothstep(2.9, 1.25, dMadouCreek) * 0.91);
+
+  // 5. Maogangwei Creek Estuary (茅港尾溪口 — northeast shore bay & tributary)
+  const maoCreekPts = [[34, 24], [22, 31], [12.5, 36.5], [4.5, 39.0]];
+  const dMaoCreek = polylineDist(u, v, maoCreekPts);
+  w = Math.max(w, smoothstep(3.4, 1.5, dMaoCreek) * 0.92);
+
+  // 6. Wanli Creek (灣裏溪／今將軍溪中游古道 — winding across South/SW between Madou/Sialong & Bakaloan!)
+  const wanliPts = [[40, 94], [24, 100], [11, 103], [3.0, 104.5], [-9, 106], [-22, 108], [-38, 111]];
+  const dWanli = polylineDist(u, v, wanliPts);
+  w = Math.max(w, smoothstep(3.6, 1.65, dWanli) * 0.93);
+
+  // 7. Western Barrier Sandbar (外海沙洲屏障: elongated sandy island shielding the lagoon)
+  const sandbarNorth = [[-27.2, 24], [-26.4, 46], [-26.8, 65]];
+  const sandbarSouth = [[-27.0, 81], [-27.8, 98]];
+  const dBar = Math.min(polylineDist(u, v, sandbarNorth), polylineDist(u, v, sandbarSouth));
+  if (dBar < 2.8) {
+    const dryPush = smoothstep(2.8, 1.0, dBar);
+    w = Math.min(w, 0.56 - dryPush * 0.44);
+  }
+
+  // 8. Protect Dry Village Highlands (guarantee all 6 settlements & NPCs stand solidly on dry land!)
+  const dryHighlands = [
+    [43.0, 37.0, 7.2], // 麻豆社
+    [48.2, 32.0, 3.8], // 東側覆草鹿窟草地
+    [30.6, 29.6, 2.2], // 麻豆港碼頭陸岸（唐人漁商）
+    [34.0, 50.0, 6.2], // 蕭壠社
+    [52.0, 48.8, 2.3], // 灣裏溪北岸渡口（獵人站立岸地）
+    [66.5, 57.5, 6.8], // 目加溜灣社
+    [25.4, 12.2, 3.0]  // 茅港尾溪口北岸（漁人岸地）
+  ];
+  for (const [cx, cy, r] of dryHighlands) {
+    const d = Math.hypot(gx - cx, gy - cy);
+    if (d < r) {
+      const landPush = smoothstep(r, r * 0.52, d);
+      w *= (1 - landPush);
+    }
+  }
+
+  return Math.max(0, Math.min(1, w));
+}
+
+function sampleWaterField(gx, gy) {
+  const x = Math.max(0, Math.min(GRID - 0.001, gx));
+  const y = Math.max(0, Math.min(GRID - 0.001, gy));
+  const ix = Math.floor(x), iy = Math.floor(y);
+  const fx = x - ix, fy = y - iy;
+  const v00 = waterGrid[iy][ix];
+  const v10 = waterGrid[iy][ix + 1];
+  const v01 = waterGrid[iy + 1][ix];
+  const v11 = waterGrid[iy + 1][ix + 1];
+  return (v00 * (1 - fx) + v10 * fx) * (1 - fy) + (v01 * (1 - fx) + v11 * fx) * fy;
+}
+
+// Marching Squares on waterGrid at iso = 0.50 -> exact sub-pixel shoreline chains!
+function buildMarchingSquaresShoreline(iso = 0.5) {
+  const segs = [];
+  const interp = (v1, v2) => {
+    const d = v2 - v1;
+    return Math.abs(d) < 1e-6 ? 0.5 : Math.max(0.02, Math.min(0.98, (iso - v1) / d));
+  };
+
+  for (let y = 0; y < GRID; y++) {
+    for (let x = 0; x < GRID; x++) {
+      const tl = waterGrid[y][x];
+      const tr = waterGrid[y][x + 1];
+      const br = waterGrid[y + 1][x + 1];
+      const bl = waterGrid[y + 1][x];
+      const idx = (tl >= iso ? 8 : 0) | (tr >= iso ? 4 : 0) | (br >= iso ? 2 : 0) | (bl >= iso ? 1 : 0);
+      if (idx === 0 || idx === 15) continue;
+
+      const top    = [x + interp(tl, tr), y];
+      const right  = [x + 1, y + interp(tr, br)];
+      const bottom = [x + interp(bl, br), y + 1];
+      const left   = [x, y + interp(tl, bl)];
+
+      switch (idx) {
+        case 1:  segs.push([left, bottom]); break;
+        case 2:  segs.push([bottom, right]); break;
+        case 3:  segs.push([left, right]); break;
+        case 4:  segs.push([top, right]); break;
+        case 5:  segs.push([left, top], [bottom, right]); break;
+        case 6:  segs.push([top, bottom]); break;
+        case 7:  segs.push([left, top]); break;
+        case 8:  segs.push([top, left]); break;
+        case 9:  segs.push([top, bottom]); break;
+        case 10: segs.push([top, right], [left, bottom]); break;
+        case 11: segs.push([top, right]); break;
+        case 12: segs.push([right, left]); break;
+        case 13: segs.push([bottom, right]); break;
+        case 14: segs.push([left, bottom]); break;
+      }
+    }
+  }
+
+  const keyOf = p => `${Math.round(p[0]*100)},${Math.round(p[1]*100)}`;
+  const adj = new Map();
+  segs.forEach((s, i) => {
+    const k0 = keyOf(s[0]), k1 = keyOf(s[1]);
+    if (!adj.has(k0)) adj.set(k0, []);
+    if (!adj.has(k1)) adj.set(k1, []);
+    adj.get(k0).push({ idx: i, to: s[1] });
+    adj.get(k1).push({ idx: i, to: s[0] });
+  });
+
+  const used = new Uint8Array(segs.length);
+  shorelineChains = [];
+  for (let i = 0; i < segs.length; i++) {
+    if (used[i]) continue;
+    used[i] = 1;
+    const chain = [segs[i][0], segs[i][1]];
+    let cur = segs[i][1];
+    while (true) {
+      const nexts = adj.get(keyOf(cur)) || [];
+      let picked = null;
+      for (const n of nexts) {
+        if (!used[n.idx]) { used[n.idx] = 1; picked = n.to; break; }
+      }
+      if (!picked) break;
+      chain.push(picked);
+      cur = picked;
+    }
+    cur = segs[i][0];
+    while (true) {
+      const nexts = adj.get(keyOf(cur)) || [];
+      let picked = null;
+      for (const n of nexts) {
+        if (!used[n.idx]) { used[n.idx] = 1; picked = n.to; break; }
+      }
+      if (!picked) break;
+      chain.unshift(picked);
+      cur = picked;
+    }
+    if (chain.length >= 3) shorelineChains.push(chain);
+  }
+}
+
+function buildVellumTexture() {
+  const off = document.createElement('canvas');
+  off.width = 96; off.height = 96;
+  const octx = off.getContext('2d');
+  octx.clearRect(0, 0, 96, 96);
+  for (let i = 0; i < 65; i++) {
+    const x = (i * 37) % 96;
+    const y = (i * 61) % 96;
+    const len = 5 + (i % 9);
+    const ang = ((i * 53) % 180) * Math.PI / 180;
+    octx.strokeStyle = (i % 2 === 0) ? 'rgba(130, 118, 98, 0.06)' : 'rgba(255, 255, 255, 0.16)';
+    octx.lineWidth = 0.7;
+    octx.beginPath();
+    octx.moveTo(x, y);
+    octx.lineTo(x + Math.cos(ang) * len, y + Math.sin(ang) * len);
+    octx.stroke();
+  }
+  vellumPattern = ctx.createPattern(off, 'repeat');
+}
+
 function buildWorldMap() {
-  terrain = Array.from({ length: GRID }, () => Array(GRID).fill(0));
+  waterGrid = Array.from({ length: GRID + 1 }, (_, y) =>
+    Array.from({ length: GRID + 1 }, (_, x) => evalWaterField(x, y))
+  );
+  buildMarchingSquaresShoreline(0.50);
 
-  for (let y = 0; y < GRID; y++) {
-    for (let x = 0; x < GRID; x++) {
-      // 1. Open Dafeng Lagoon in Northwest / West (今學甲區 & 西方水域)
-      const inLagoon =
-        (x <= 6 && y <= 11) ||
-        (x <= 7 && y >= 4 && y <= 9) ||
-        (x <= 3 && y <= 19) ||
-        (x === 7 && y >= 5 && y <= 7);
-      // 2. Madou Harbor cove (麻豆港／水堀頭)
-      const inHarbor = (x >= 7 && x <= 8 && y >= 6 && y <= 8);
-      // 3. Maogangwei Estuary (茅港尾溪口)
-      const inMaogangwei = (y <= 4 && x >= 5 && x <= 8) || (y === 2 && x === 9);
-      // 4. Madou Creek separating Madou & Sialong
-      const inMadouCreek = (x === 8 && y >= 9 && y <= 11) || (x === 9 && y >= 11 && y <= 12);
-      // 5. Wanli Creek (灣裏溪) winding south of Madou, north of Bakaloan
-      const s = x + y;
-      const inWanli = (s >= 27 && s <= 29 && x >= 4 && x <= 20) || (x <= 4 && y >= 18);
-
-      if (inLagoon || inHarbor || inMaogangwei || inMadouCreek || inWanli) {
-        const isDeep = (x <= 4 && y >= 3 && y <= 17) || (s === 28 && x >= 7 && x <= 19);
-        terrain[y][x] = isDeep ? 4 : 3;
-      }
-    }
-  }
-
-  // Keep spacious dry village grounds
-  const dryZones = [
-    [12.4, 9.8, 2.7],  // 麻豆社
-    [16.2, 8.6, 1.8],  // 東側覆草鹿窟草地
-    [6.4, 15.2, 2.3],  // 蕭壠社
-    [17.4, 17.6, 2.5], // 目加溜灣社
-    [10.2, 3.6, 1.5]   // 茅港尾北岸
+  // Golden-straw upland rice / sugarcane crop patches around settlements
+  cropPatches = [
+    [46.5, 34.0], [47.8, 35.0], [45.0, 40.8], [41.5, 41.2],
+    [32.2, 51.8], [33.6, 53.0], [36.2, 52.0],
+    [64.0, 59.5], [68.2, 55.2], [69.0, 60.2],
+    [28.0, 14.5], [29.5, 15.5], [40.0, 44.5], [48.5, 43.0]
   ];
-  for (const [cx, cy, r] of dryZones) {
-    for (let y = 0; y < GRID; y++) {
-      for (let x = 0; x < GRID; x++) {
-        if (Math.hypot(x - cx, y - cy) <= r) terrain[y][x] = 0;
-      }
-    }
-  }
 
-  // Upland rice & sugarcane crop patches around settlements
-  const cropCoords = [
-    [14.5, 7.5], [15.2, 8.0], [14.0, 12.2], [11.2, 12.6],
-    [4.6, 16.5], [5.4, 17.2], [15.0, 19.2], [19.4, 16.0]
-  ];
-  for (const [cx, cy] of cropCoords) {
-    const ix = Math.round(cx), iy = Math.round(cy);
-    if (ix >= 0 && iy >= 0 && ix < GRID && iy < GRID && terrain[iy][ix] === 0) {
-      terrain[iy][ix] = 1;
-    }
-  }
-
-  // Sandy shore border tiles
-  for (let y = 0; y < GRID; y++) {
-    for (let x = 0; x < GRID; x++) {
-      if (terrain[y][x] === 0) {
-        for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) {
-          const nx = x + dx, ny = y + dy;
-          if (nx >= 0 && ny >= 0 && nx < GRID && ny < GRID && terrain[ny][nx] >= 3) {
-            terrain[y][x] = 2;
-            break;
-          }
-        }
-      }
-    }
-  }
-
-  // Build continuous organic shoreline segments (marching-style edge chaining!)
-  buildShorelineContours();
-
-  // Distinct, Spaced-Out Village Layouts (ZERO overlapping roofs + rich vegetation density!)
+  // Spacious, Distinct, Zero-Overlap Settlements + Dense Thorny Bamboo & Betel Groves!
   staticObjects.length = 0;
   staticObjects.push(
-    // 1. 麻豆社（大社中心：三建築拉開 >3 格，環植大片莿竹林與檳榔樹）
-    { type: 'main_house',   gx: 10.6, gy: 8.2, scale: 0.96 },
-    { type: 'gongxie',      gx: 14.0, gy: 9.2, scale: 0.98 },
-    { type: 'granary',      gx: 10.6, gy: 11.6, scale: 0.92 },
-    { type: 'bamboo_grove', gx: 12.4, gy: 6.4, scale: 1.05 },
-    { type: 'bamboo_grove', gx: 14.4, gy: 6.8, scale: 0.96 },
-    { type: 'bamboo_grove', gx: 15.8, gy: 7.4, scale: 0.92 },
-    { type: 'betel_trees',  gx: 15.4, gy: 10.8, scale: 0.98 },
-    { type: 'betel_trees',  gx: 13.0, gy: 7.4, scale: 0.88 },
-    { type: 'betel_trees',  gx: 12.2, gy: 12.6, scale: 0.85 },
+    // 1. 麻豆社（中偏東高地：三棟代表建築寬敞拉開，長老在公廨前廣場、環植大片莿竹與檳榔）
+    { type: 'main_house',   gx: 39.6, gy: 35.2, scale: 1.0 },
+    { type: 'gongxie',      gx: 45.2, gy: 35.0, scale: 1.02 },
+    { type: 'granary',      gx: 40.0, gy: 39.8, scale: 0.96 },
+    { type: 'bamboo_grove', gx: 38.6, gy: 32.2, scale: 1.04 },
+    { type: 'bamboo_grove', gx: 41.4, gy: 31.8, scale: 0.98 },
+    { type: 'bamboo_grove', gx: 44.2, gy: 31.8, scale: 1.02 },
+    { type: 'bamboo_grove', gx: 47.4, gy: 31.4, scale: 0.96 },
+    { type: 'bamboo_grove', gx: 49.0, gy: 35.4, scale: 0.98 },
+    { type: 'bamboo_grove', gx: 47.2, gy: 40.4, scale: 0.96 },
+    { type: 'bamboo_grove', gx: 37.6, gy: 39.2, scale: 0.94 },
+    { type: 'betel_trees',  gx: 42.4, gy: 33.4, scale: 0.96 },
+    { type: 'betel_trees',  gx: 47.6, gy: 37.8, scale: 1.0 },
+    { type: 'betel_trees',  gx: 42.6, gy: 41.4, scale: 0.94 },
+    { type: 'betel_trees',  gx: 38.0, gy: 36.8, scale: 0.92 },
+    { type: 'betel_trees',  gx: 45.4, gy: 41.8, scale: 0.90 },
 
-    // 2. 麻豆港（水堀頭：濱海林投與竹林點綴，不放重複屋）
-    { type: 'coastal_tree', gx: 9.6, gy: 6.2, scale: 0.92 },
-    { type: 'coastal_tree', gx: 7.6, gy: 9.2, scale: 0.84 },
+    // 2. 麻豆港／水堀頭（麻豆社北側內海岸：濱海林投＋竹叢）
+    { type: 'coastal_tree', gx: 32.0, gy: 30.8, scale: 0.96 },
+    { type: 'coastal_tree', gx: 30.8, gy: 32.0, scale: 0.90 },
+    { type: 'bamboo_grove', gx: 33.4, gy: 31.6, scale: 0.94 },
+    { type: 'betel_trees',  gx: 35.4, gy: 33.4, scale: 0.90 },
 
-    // 3. 蕭壠社（西方競走大社：單棟主屋＋大片開闊「鬥走」跑道＋莿竹林）
-    { type: 'main_house',   gx: 5.2, gy: 13.8, scale: 0.95 },
-    { type: 'bamboo_grove', gx: 4.0, gy: 14.8, scale: 1.02 },
-    { type: 'bamboo_grove', gx: 6.2, gy: 12.8, scale: 0.95 },
-    { type: 'betel_trees',  gx: 8.2, gy: 14.2, scale: 0.92 },
-    { type: 'betel_trees',  gx: 4.6, gy: 16.8, scale: 0.88 },
+    // 3. 蕭壠社（西方大社：主屋＋禾間＋寬闊鬥走沙土跑道＋莿竹檳榔林）
+    { type: 'main_house',   gx: 31.8, gy: 48.0, scale: 1.0 },
+    { type: 'granary',      gx: 36.2, gy: 48.2, scale: 0.94 },
+    { type: 'bamboo_grove', gx: 29.8, gy: 48.8, scale: 1.02 },
+    { type: 'bamboo_grove', gx: 31.4, gy: 45.4, scale: 0.96 },
+    { type: 'bamboo_grove', gx: 34.4, gy: 45.6, scale: 0.94 },
+    { type: 'bamboo_grove', gx: 38.4, gy: 49.8, scale: 0.96 },
+    { type: 'betel_trees',  gx: 37.6, gy: 48.4, scale: 0.95 },
+    { type: 'betel_trees',  gx: 31.0, gy: 51.8, scale: 0.92 },
+    { type: 'betel_trees',  gx: 35.0, gy: 53.6, scale: 0.90 },
 
-    // 4. 灣裏溪渡口岸邊
-    { type: 'coastal_tree', gx: 12.4, gy: 13.8, scale: 0.90 },
-    { type: 'coastal_tree', gx: 15.2, gy: 13.0, scale: 0.86 },
+    // 4. 灣裏溪渡口（南／西南水界兩岸林投與樹叢）
+    { type: 'coastal_tree', gx: 49.8, gy: 47.6, scale: 0.94 },
+    { type: 'coastal_tree', gx: 53.6, gy: 46.8, scale: 0.90 },
+    { type: 'betel_trees',  gx: 49.6, gy: 49.8, scale: 0.88 },
+    { type: 'coastal_tree', gx: 57.6, gy: 53.4, scale: 0.88 },
+    { type: 'bamboo_grove', gx: 59.2, gy: 54.4, scale: 0.92 },
 
-    // 5. 目加溜灣社（南方盟友：公廨＋禾間拉開，中間留出姑待酒庭院）
-    { type: 'gongxie',      gx: 18.8, gy: 16.0, scale: 0.96 },
-    { type: 'granary',      gx: 15.6, gy: 18.4, scale: 0.92 },
-    { type: 'betel_trees',  gx: 19.6, gy: 18.2, scale: 0.95 },
-    { type: 'bamboo_grove', gx: 17.6, gy: 19.8, scale: 0.98 },
-    { type: 'bamboo_grove', gx: 19.8, gy: 14.8, scale: 0.92 },
+    // 5. 目加溜灣社（南方盟友大社：公廨＋禾間＋姑待酒庭院）
+    { type: 'gongxie',      gx: 68.6, gy: 55.2, scale: 1.0 },
+    { type: 'granary',      gx: 63.6, gy: 58.6, scale: 0.95 },
+    { type: 'bamboo_grove', gx: 70.6, gy: 53.6, scale: 1.0 },
+    { type: 'bamboo_grove', gx: 65.8, gy: 53.8, scale: 0.96 },
+    { type: 'bamboo_grove', gx: 66.8, gy: 61.2, scale: 0.98 },
+    { type: 'bamboo_grove', gx: 61.8, gy: 60.4, scale: 0.92 },
+    { type: 'betel_trees',  gx: 70.0, gy: 59.0, scale: 0.98 },
+    { type: 'betel_trees',  gx: 64.2, gy: 56.0, scale: 0.90 },
+    { type: 'betel_trees',  gx: 68.4, gy: 61.4, scale: 0.90 },
 
-    // 6. 茅港尾溪口與外圍濕地
-    { type: 'coastal_tree', gx: 10.4, gy: 2.6, scale: 0.92 },
-    { type: 'bamboo_grove', gx: 11.6, gy: 3.6, scale: 0.95 },
-    { type: 'betel_trees',  gx: 12.4, gy: 4.6, scale: 0.86 },
-    { type: 'coastal_tree', gx: 4.4, gy: 4.8, scale: 0.85 },
-    { type: 'coastal_tree', gx: 14.2, gy: 19.4, scale: 0.84 }
+    // 6. 茅港尾溪口（東北岸漁場＋岸畔竹林）
+    { type: 'coastal_tree', gx: 26.8, gy: 10.6, scale: 0.96 },
+    { type: 'bamboo_grove', gx: 28.4, gy: 11.4, scale: 0.98 },
+    { type: 'bamboo_grove', gx: 30.2, gy: 13.0, scale: 0.94 },
+    { type: 'betel_trees',  gx: 28.4, gy: 14.8, scale: 0.92 },
+
+    // 7. 沿途草原與林叢（讓長途行旅沿路皆有豐富台灣田野地景）
+    { type: 'bamboo_grove', gx: 38.8, gy: 44.2, scale: 0.94 },
+    { type: 'betel_trees',  gx: 40.4, gy: 45.6, scale: 0.90 },
+    { type: 'bamboo_grove', gx: 46.2, gy: 45.2, scale: 0.96 },
+    { type: 'betel_trees',  gx: 47.8, gy: 46.2, scale: 0.90 },
+    { type: 'coastal_tree', gx: 52.0, gy: 36.2, scale: 0.92 },
+    { type: 'bamboo_grove', gx: 53.4, gy: 33.8, scale: 0.96 },
+    { type: 'betel_trees',  gx: 35.6, gy: 41.2, scale: 0.90 },
+    { type: 'bamboo_grove', gx: 34.4, gy: 42.4, scale: 0.92 },
+    { type: 'coastal_tree', gx: 41.2, gy: 24.4, scale: 0.90 },
+    { type: 'betel_trees',  gx: 42.4, gy: 25.6, scale: 0.88 },
+    // Western Barrier Sandbar coastal pandanus trees
+    { type: 'coastal_tree', gx: 10.2, gy: 36.8, scale: 0.88 },
+    { type: 'coastal_tree', gx: 15.6, gy: 42.2, scale: 0.84 },
+    { type: 'coastal_tree', gx: 29.8, gy: 57.0, scale: 0.86 }
   );
 
-  // Lush Living Wildlife (Deer herds + Egret flocks!)
+  // Wildlife (Sika deer herds on east/south prairies + white egrets along lagoon & creeks)
   wildlife.length = 0;
   wildlife.push(
-    { type: 'deer', gx: 15.8, gy: 9.2, homeX: 15.8, homeY: 9.2, tx: 16.4, ty: 9.4, dir: 1, wait: 1.0 },
-    { type: 'deer', gx: 16.8, gy: 9.8, homeX: 16.8, homeY: 9.8, tx: 16.2, ty: 10.1, dir: -1, wait: 1.8 },
-    { type: 'deer', gx: 14.8, gy: 19.8, homeX: 14.8, homeY: 19.8, tx: 15.4, ty: 19.4, dir: 1, wait: 0.9 },
-    { type: 'deer', gx: 6.2, gy: 17.6, homeX: 6.2, homeY: 17.6, tx: 6.8, ty: 17.3, dir: -1, wait: 1.4 },
-    { type: 'egret', gx: 7.8, gy: 7.2, homeX: 7.8, homeY: 7.2, tx: 7.5, ty: 7.6, dir: -1, wait: 2.0 },
-    { type: 'egret', gx: 5.4, gy: 6.8, homeX: 5.4, homeY: 6.8, tx: 5.8, ty: 7.2, dir: 1, wait: 1.5 },
-    { type: 'egret', gx: 8.2, gy: 3.4, homeX: 8.2, homeY: 3.4, tx: 7.8, ty: 3.8, dir: -1, wait: 1.8 },
-    { type: 'egret', gx: 9.0, gy: 4.2, homeX: 9.0, homeY: 4.2, tx: 8.6, ty: 4.5, dir: 1, wait: 1.1 }
+    { type: 'deer',  gx: 47.4, gy: 33.4, homeX: 47.4, homeY: 33.4, tx: 48.6, ty: 33.8, dir: 1, wait: 1.0 },
+    { type: 'deer',  gx: 49.4, gy: 31.2, homeX: 49.4, homeY: 31.2, tx: 48.4, ty: 31.8, dir: -1, wait: 1.7 },
+    { type: 'deer',  gx: 50.8, gy: 37.8, homeX: 50.8, homeY: 37.8, tx: 49.8, ty: 38.4, dir: -1, wait: 1.2 },
+    { type: 'deer',  gx: 43.4, gy: 46.0, homeX: 43.4, homeY: 46.0, tx: 44.4, ty: 45.4, dir: 1, wait: 1.4 },
+    { type: 'deer',  gx: 37.2, gy: 52.8, homeX: 37.2, homeY: 52.8, tx: 38.4, ty: 52.2, dir: 1, wait: 1.5 },
+    { type: 'deer',  gx: 62.0, gy: 61.4, homeX: 62.0, homeY: 61.4, tx: 63.2, ty: 60.8, dir: 1, wait: 0.9 },
+    { type: 'egret', gx: 28.2, gy: 27.6, homeX: 28.2, homeY: 27.6, tx: 27.6, ty: 28.2, dir: -1, wait: 1.9 },
+    { type: 'egret', gx: 24.4, gy: 30.2, homeX: 24.4, homeY: 30.2, tx: 25.0, ty: 30.8, dir: 1, wait: 1.4 },
+    { type: 'egret', gx: 23.0, gy: 12.6, homeX: 23.0, homeY: 12.6, tx: 22.4, ty: 13.2, dir: -1, wait: 1.6 },
+    { type: 'egret', gx: 24.4, gy: 13.8, homeX: 24.4, homeY: 13.8, tx: 23.8, ty: 14.4, dir: 1, wait: 1.1 },
+    { type: 'egret', gx: 17.8, gy: 34.4, homeX: 17.8, homeY: 34.4, tx: 18.5, ty: 34.9, dir: 1, wait: 2.2 }
   );
 }
 
-// Chain adjacent water-land boundary edges into smooth organic hand-drawn shoreline polylines!
-function buildShorelineContours() {
-  const segs = [];
-  for (let y = 0; y < GRID; y++) {
-    for (let x = 0; x < GRID; x++) {
-      if (terrain[y][x] < 3) continue;
-      // Check 4 neighbors: add directed edge around water tile
-      if (y > 0 && terrain[y-1][x] < 3) segs.push([[x - 0.5, y - 0.5], [x + 0.5, y - 0.5]]);
-      if (x < GRID - 1 && terrain[y][x+1] < 3) segs.push([[x + 0.5, y - 0.5], [x + 0.5, y + 0.5]]);
-      if (y < GRID - 1 && terrain[y+1][x] < 3) segs.push([[x + 0.5, y + 0.5], [x - 0.5, y + 0.5]]);
-      if (x > 0 && terrain[y][x-1] < 3) segs.push([[x - 0.5, y + 0.5], [x - 0.5, y - 0.5]]);
-    }
-  }
-  const keyOf = p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`;
-  const adj = new Map();
-  for (const [a, b] of segs) {
-    const ka = keyOf(a);
-    if (!adj.has(ka)) adj.set(ka, []);
-    adj.get(ka).push(b);
-  }
-  const used = new Set();
-  shorelineLoops = [];
-  for (const [a, b] of segs) {
-    const edgeKey = `${keyOf(a)}->${keyOf(b)}`;
-    if (used.has(edgeKey)) continue;
-    const chain = [a, b];
-    used.add(edgeKey);
-    let cur = b;
-    while (true) {
-      const nexts = adj.get(keyOf(cur));
-      if (!nexts) break;
-      let found = null;
-      for (const n of nexts) {
-        const ek = `${keyOf(cur)}->${keyOf(n)}`;
-        if (!used.has(ek)) { found = n; used.add(ek); break; }
-      }
-      if (!found) break;
-      chain.push(found);
-      cur = found;
-      if (keyOf(cur) === keyOf(a)) break;
-    }
-    if (chain.length >= 3) shorelineLoops.push(chain);
-  }
-}
-
-function isWaterAt(gx, gy) {
-  const ix = Math.max(0, Math.min(GRID - 1, Math.round(gx)));
-  const iy = Math.max(0, Math.min(GRID - 1, Math.round(gy)));
-  return terrain[iy][ix] >= 3;
-}
-
-// Toast Banner (supports clickable postcard-open reward!)
+// ============================================================
+// TOAST (STRICT ZERO-GHOSTING HYGIENE!)
+// ============================================================
 let toastTimer = null;
+function hideToast() {
+  const el = document.getElementById('toast');
+  clearTimeout(toastTimer);
+  toastAction = null;
+  el.classList.remove('show', 'clickable');
+}
 function showToast(msg, onClick = null) {
+  // Never display toast behind an open dialogue or glossary note!
+  if (activeNpc || document.getElementById('gloss-note').classList.contains('show')) return;
   const el = document.getElementById('toast');
   el.textContent = msg;
   toastAction = onClick;
@@ -1039,20 +1215,21 @@ function showToast(msg, onClick = null) {
   el.classList.add('show');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => {
-    el.classList.remove('show');
+    el.classList.remove('show', 'clickable');
     toastAction = null;
-  }, onClick ? 3600 : 2400);
+  }, onClick ? 3600 : 2300);
 }
 document.getElementById('toast').addEventListener('click', () => {
   if (toastAction) {
     const fn = toastAction;
-    toastAction = null;
-    document.getElementById('toast').classList.remove('show');
+    hideToast();
     fn();
   }
 });
 
-// Highlight Glossary Terms in Dialogue
+// ============================================================
+// DIALOGUE & FIELD GLOSSARY (SINGLE-LAYER + CAMERA SAFE OFFSET!)
+// ============================================================
 function escapeHtml(s) {
   return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
@@ -1093,8 +1270,8 @@ function formatDialogueWithGlossary(text) {
   }).join('');
 }
 
-// Single-Layer Glossary Note (hides dialogue while open, restores cleanly on close!)
 function openGlossaryNote(glossId, fromDialogue = false) {
+  hideToast();
   const entry = GLOSSARY.entries.find(e => e.id === glossId);
   if (!entry) return;
 
@@ -1132,7 +1309,6 @@ function closeGlossaryNote() {
   }
 }
 
-// Resolve NPC Sprite Key (uses dedicated Step B sprite if present in manifest, else fallback)
 function getNpcSpriteKey(npc) {
   if (MANIFEST && MANIFEST.sprites[`npc_${npc.sprite}`]) return `npc_${npc.sprite}`;
   if (MANIFEST && MANIFEST.sprites[npc.sprite]) return npc.sprite;
@@ -1140,10 +1316,14 @@ function getNpcSpriteKey(npc) {
 }
 
 function openNpcDialogue(npc) {
-  // Close other popups so only 1 layer is ever visible
+  hideToast(); // Immediately purge any active toast — ZERO ghosting behind dialogue card!
   document.getElementById('gloss-note').classList.remove('show');
   restoreDialogueAfterGloss = false;
   activeNpc = npc;
+
+  // Smooth Camera Safe Offset: shift camera UP so NPC & Mada stay cleanly above bottom dialogue card!
+  cam.targetSafeOffsetY = -108;
+  cam.manualPan = false;
 
   if (npc.landmarkId && !state.interviewedLandmarks.includes(npc.landmarkId)) {
     state.interviewedLandmarks.push(npc.landmarkId);
@@ -1209,11 +1389,13 @@ function renderDialogueUI() {
 
 function closeDialogue() {
   activeNpc = null;
+  cam.targetSafeOffsetY = 0;
   document.getElementById('dialogue-box').classList.remove('show');
 }
 
 function startDouzouRace() {
   closeDialogue();
+  hideToast();
   racing = true;
   racePlayerProg = 0;
   raceRivalProg = 0;
@@ -1241,7 +1423,7 @@ function completeQuest(questId) {
   if (state.completedQuests.includes(questId)) return;
   state.completedQuests.push(questId);
   const q = WORLD.quests.find(x => x.id === questId);
-  if (q) showToast(`完成託付：${q.title}`);
+  if (q && !activeNpc) showToast(`完成託付：${q.title}`);
   saveState();
   updateQuestPill();
   checkPhase2Trigger();
@@ -1272,8 +1454,12 @@ function unlockLandmark(lmId, showNotify = true) {
 }
 
 function openStoryModal(sub, title, text, extraAction = null) {
+  hideToast();
   document.getElementById('gloss-note').classList.remove('show');
   document.getElementById('dialogue-box').classList.remove('show');
+  activeNpc = null;
+  cam.targetSafeOffsetY = 0;
+
   document.getElementById('story-sub').textContent = sub;
   document.getElementById('story-title').textContent = title;
   document.getElementById('story-text').innerHTML = formatDialogueWithGlossary(text);
@@ -1301,16 +1487,12 @@ function openStoryModal(sub, title, text, extraAction = null) {
 
 function getActiveQuest() {
   if (!WORLD) return null;
-  const accepted = WORLD.quests.find(q => state.acceptedQuests.includes(q.id) && !state.completedQuests.includes(q.id));
-  if (accepted) return accepted;
-  // If no quest accepted yet, suggest talking to Madou Elder or visiting nearest unvisited landmark
-  return null;
+  return WORLD.quests.find(q => state.acceptedQuests.includes(q.id) && !state.completedQuests.includes(q.id)) || null;
 }
 
 function getCompassDirLabel(dx, dy) {
-  // Screen dx = gx - gy, Screen dy = gx + gy
-  const sx = dx - dy;
-  const sy = dx + dy;
+  const sx = dx - dy; // East +
+  const sy = dx + dy; // South +
   const ang = Math.atan2(sy, sx) * 180 / Math.PI;
   if (ang >= -22.5 && ang < 22.5) return '正東';
   if (ang >= 22.5 && ang < 67.5) return '東南';
@@ -1327,7 +1509,7 @@ function updateQuestPill() {
   const q = getActiveQuest();
   if (q) {
     const dir = getCompassDirLabel(q.targetGx - player.gx, q.targetGy - player.gy);
-    pill.innerHTML = `<strong>託付（${dir}）：</strong>${escapeHtml(q.hint)}`;
+    pill.innerHTML = `<strong>託付（${dir}）</strong>${escapeHtml(q.hint)}`;
     pill.classList.add('show');
   } else {
     pill.classList.remove('show');
@@ -1350,7 +1532,7 @@ function updateCountersUI() {
 
   const phasePill = document.getElementById('phase-pill');
   if (tracingMode) {
-    phasePill.textContent = '工程藍圖透視中';
+    phasePill.textContent = '硫酸紙透視中';
     phasePill.className = 'status-pill tracing-on';
   } else if (state.phase >= 2) {
     phasePill.textContent = '第二階段・大員白帆';
@@ -1361,8 +1543,11 @@ function updateCountersUI() {
   }
 }
 
-// Chronicle Modal (Two Tabs + Smart Collapsed Glossary Drawer)
+// ============================================================
+// CHRONICLE MODAL
+// ============================================================
 function openChronicleModal(tab = 'postcards', openLmId = null) {
+  hideToast();
   closeDialogue();
   document.getElementById('gloss-note').classList.remove('show');
   activeTab = tab;
@@ -1388,16 +1573,16 @@ function renderChronicleModal() {
         <div class="flip-detail show">
           <div style="display:flex;justify-content:space-between;align-items:center;">
             <button class="btn-paper" id="btn-back-grid">← 返回明信片冊</button>
-            <button class="btn-paper accent" id="btn-flip-card">${postcardFlipped ? '翻回 2026 藍圖面 ↻' : '翻開 400 年前 ↻'}</button>
+            <button class="btn-paper accent" id="btn-flip-card">${postcardFlipped ? '翻回 2026 描圖紙面 ↻' : '翻開 400 年前 ↻'}</button>
           </div>
           <div class="flip-scene">
             <div class="flip-card${postcardFlipped ? ' flipped' : ''}" id="active-flip-card">
               <div class="flip-face flip-front">
                 <div>
-                  <span class="face-badge mod">正面・2026 建築師藍圖速寫</span>
+                  <span class="face-badge mod">正面・2026 描圖紙速寫</span>
                   <div class="face-title">${escapeHtml(lm.modernName)}</div>
                   <div class="face-art">${modSvg}</div>
-                  <div style="font-size:12px;font-weight:800;color:#1D3E63;margin-bottom:4px;">${escapeHtml(lm.modernTitle)}</div>
+                  <div style="font-size:12px;font-weight:800;color:#2C3F52;margin-bottom:4px;">${escapeHtml(lm.modernTitle)}</div>
                   <div class="face-text">${escapeHtml(lm.modernBlurb)}</div>
                 </div>
                 <div style="font-size:11px;color:#5E564C;text-align:right;margin-top:8px;">點右上角「翻開 400 年前」看 1620s 原貌 →</div>
@@ -1424,7 +1609,7 @@ function renderChronicleModal() {
       document.getElementById('btn-flip-card').onclick = () => {
         postcardFlipped = !postcardFlipped;
         document.getElementById('active-flip-card').classList.toggle('flipped', postcardFlipped);
-        document.getElementById('btn-flip-card').textContent = postcardFlipped ? '翻回 2026 藍圖面 ↻' : '翻開 400 年前 ↻';
+        document.getElementById('btn-flip-card').textContent = postcardFlipped ? '翻回 2026 描圖紙面 ↻' : '翻開 400 年前 ↻';
       };
       document.getElementById('btn-goto-lm').onclick = () => {
         document.getElementById('chronicle-modal').classList.remove('show');
@@ -1443,7 +1628,7 @@ function renderChronicleModal() {
           <div class="lm-card locked">
             <div class="lm-thumb"><div class="q-mark">?</div></div>
             <div class="lm-name">${escapeHtml(lm.name)}</div>
-            <div class="lm-mod">往${dir}漫步即自動解鎖</div>
+            <div class="lm-mod">往${dir}探索即自動解鎖</div>
           </div>
         `;
       }
@@ -1462,7 +1647,6 @@ function renderChronicleModal() {
       el.onclick = () => { selectedPostcardId = el.dataset.lmId; postcardFlipped = false; renderChronicleModal(); };
     });
   } else {
-    // Tab 2: Field Glossary — Unlocked cleanly on top + 2 Next Clues + Collapsible Drawer (No wall of ???)
     const unlockedList = GLOSSARY.entries.filter(e => state.unlockedGlossary.includes(e.id));
     const lockedList = GLOSSARY.entries.filter(e => !state.unlockedGlossary.includes(e.id));
     const nextClues = lockedList.slice(0, 2);
@@ -1495,12 +1679,10 @@ function renderChronicleModal() {
     } else {
       html += `<div style="background:#EFE8D8;border-radius:10px;padding:10px;font-size:12px;line-height:1.55;margin-bottom:10px;">靠近聚落族人對話，點擊句中帶<strong>虛線底線</strong>的西拉雅詞彙即可立刻收錄！</div>`;
     }
-
     if (nextClues.length > 0) {
       html += `<div class="gloss-sec-title"><span>下一站可遇見的線索</span></div>`;
       html += `<div class="gloss-grid">${nextClues.map(renderLockedCard).join('')}</div>`;
     }
-
     if (restLocked.length > 0) {
       html += `<button class="drawer-btn" id="btn-toggle-locked">${showLockedGlossaryDrawer ? '收起其餘待探索線索 ▴' : `展開其餘 ${restLocked.length} 個待探索線索 ▾`}</button>`;
       if (showLockedGlossaryDrawer) {
@@ -1523,10 +1705,11 @@ function renderChronicleModal() {
 }
 
 function setPlayerDestination(gx, gy) {
-  const tx = Math.max(0.8, Math.min(GRID - 1.2, gx));
-  const ty = Math.max(0.8, Math.min(GRID - 1.2, gy));
+  const tx = Math.max(5.5, Math.min(GRID - 6.5, gx));
+  const ty = Math.max(5.5, Math.min(GRID - 6.5, gy));
   player.path = [{ gx: tx, gy: ty }];
   player.tapMarker = { gx: tx, gy: ty, life: 1.0 };
+  player.hasMoved = true;
   player.idleTimer = 0;
   player.idlePose = 'normal';
   dog.sitting = false;
@@ -1542,9 +1725,21 @@ function update(dt) {
   elapsed += dt;
   tracingAlpha += ((tracingMode ? 1 : 0) - tracingAlpha) * Math.min(1, dt * 7);
   cam.zoom += (cam.targetZoom - cam.zoom) * Math.min(1, dt * 8);
-  if (!cam.manualPan) centerCameraOn(player.gx, player.gy, false);
-  cam.x += (cam.targetX - cam.x) * Math.min(1, dt * 5.5);
-  cam.y += (cam.targetY - cam.y) * Math.min(1, dt * 5.5);
+  cam.safeOffsetY += (cam.targetSafeOffsetY - cam.safeOffsetY) * Math.min(1, dt * 7);
+
+  if (!cam.manualPan) {
+    if (activeNpc) {
+      centerCameraOn((player.gx + activeNpc.gx) * 0.5, (player.gy + activeNpc.gy) * 0.5, false);
+    } else {
+      centerCameraOn(player.gx, player.gy, false);
+    }
+  }
+  cam.x += (cam.targetX - cam.x) * Math.min(1, dt * 5.8);
+  cam.y += (cam.targetY - cam.y) * Math.min(1, dt * 5.8);
+
+  if (player.raftTransition > 0) {
+    player.raftTransition = Math.max(0, player.raftTransition - dt * 3.8);
+  }
 
   if (racing) {
     raceRivalProg += dt * 20;
@@ -1552,33 +1747,33 @@ function update(dt) {
     if (raceRivalProg >= 100) finishDouzouRace(false);
   }
 
-  // Player Movement + Step Dust + Walk Cycle Phase
+  // Player Movement (tuned for 2.55x larger map)
   if (player.path.length > 0) {
     const target = player.path[0];
     const dx = target.gx - player.gx;
     const dy = target.gy - player.gy;
     const dist = Math.hypot(dx, dy);
 
-    if (dist < 0.08) {
+    if (dist < 0.09) {
       player.gx = target.gx;
       player.gy = target.gy;
       player.path.shift();
       player.moving = false;
     } else {
       player.moving = true;
-      const spd = player.inWater ? player.speed * 1.15 : player.speed;
+      const spd = player.inWater ? player.speed * 1.18 : player.speed;
       const step = Math.min(dist, spd * dt);
       player.gx += (dx / dist) * step;
       player.gy += (dy / dist) * step;
       const screenDx = dx - dy;
       if (Math.abs(screenDx) > 0.01) player.dir = screenDx >= 0 ? 1 : -1;
-      player.walkPhase += dt * (player.inWater ? 4.4 : 11.0);
+      player.walkPhase += dt * (player.inWater ? 4.4 : 11.5);
       player.walkFrameIdx = Math.floor(player.walkPhase / 1.5) % 4;
       player.idleTimer = 0;
       player.idlePose = 'normal';
 
-      if (!player.inWater && Math.random() < dt * 5.5) {
-        dustPuffs.push({ gx: player.gx, gy: player.gy, r: 2.5, life: 0.7 });
+      if (!player.inWater && Math.random() < dt * 6.0) {
+        dustPuffs.push({ gx: player.gx, gy: player.gy, r: 2.2, life: 0.65 });
       }
     }
   } else {
@@ -1597,32 +1792,39 @@ function update(dt) {
     }
   }
 
-  // Automatic Taiwanese Shallow-Sea Bamboo Raft
-  const nowWater = isWaterAt(player.gx, player.gy);
-  if (nowWater !== player.inWater) {
-    player.inWater = nowWater;
-    waterRipples.push({ gx: player.gx, gy: player.gy, r: 8, maxR: 38, life: 1.0 });
-    if (nowWater) showToast('自動踏上台灣淺海竹筏，黑土狗跳上船頭同行');
+  // Exact Water/Land Detection synchronized 100% with Marching Squares Shoreline (with hysteresis!)
+  const wVal = sampleWaterField(player.gx, player.gy);
+  const nextInWater = player.inWater ? (wVal > 0.45) : (wVal >= 0.51);
+  if (nextInWater !== player.inWater) {
+    player.inWater = nextInWater;
+    player.raftTransition = 1.0;
+    // Hand-drawn splash rings on embark / disembark
+    waterRipples.push({ gx: player.gx, gy: player.gy, r: 10, maxR: 46, life: 1.0, splash: true });
+    waterRipples.push({ gx: player.gx, gy: player.gy, r: 4, maxR: 32, life: 0.85, splash: true });
+    if (nextInWater && (elapsed - player.lastRaftToastTime > 6.0)) {
+      player.lastRaftToastTime = elapsed;
+      showToast('踏上台灣淺海竹筏，黑土狗跳上船頭同行');
+    }
   }
-  if (player.inWater && player.moving && Math.random() < dt * 4.5) {
-    waterRipples.push({ gx: player.gx, gy: player.gy, r: 6, maxR: 30, life: 0.9 });
+  if (player.inWater && player.moving && Math.random() < dt * 4.8) {
+    waterRipples.push({ gx: player.gx, gy: player.gy, r: 8, maxR: 34, life: 0.85, splash: false });
   }
 
-  // Companion Black Dog Follow
+  // Companion Black Dog Follow (cleanly separated from Mada's legs so they never overlap into a black blob!)
   if (!player.inWater) {
-    const desiredGx = player.idlePose === 'pet_dog' ? player.gx + 0.35 * player.dir : player.gx - 0.55 * player.dir;
-    const desiredGy = player.idlePose === 'pet_dog' ? player.gy + 0.25 : player.gy + 0.35;
+    const desiredGx = player.idlePose === 'pet_dog' ? player.gx + 0.52 * player.dir : player.gx - 0.82 * player.dir;
+    const desiredGy = player.idlePose === 'pet_dog' ? player.gy + 0.22 : player.gy + 0.55;
     const ddx = desiredGx - dog.gx, ddy = desiredGy - dog.gy;
     const ddist = Math.hypot(ddx, ddy);
-    if (ddist > 0.16) {
-      const dstep = Math.min(ddist, 3.3 * dt);
+    if (ddist > 0.18) {
+      const dstep = Math.min(ddist, 8.2 * dt);
       dog.gx += (ddx / ddist) * dstep;
       dog.gy += (ddy / ddist) * dstep;
       const sdx = ddx - ddy;
       if (Math.abs(sdx) > 0.01) dog.dir = sdx >= 0 ? 1 : -1;
       dog.moving = true;
       dog.sitting = false;
-      dog.walkPhase += dt * 13.0;
+      dog.walkPhase += dt * 13.5;
     } else {
       dog.moving = false;
       dog.sitting = (!player.moving && player.idleTimer > 1.6) || player.idlePose === 'pet_dog';
@@ -1639,15 +1841,15 @@ function update(dt) {
     if (w.wait > 0) {
       w.wait -= dt;
       if (w.wait <= 0) {
-        w.tx = w.homeX + (Math.random() - 0.5) * 1.5;
-        w.ty = w.homeY + (Math.random() - 0.5) * 1.5;
+        w.tx = w.homeX + (Math.random() - 0.5) * 2.2;
+        w.ty = w.homeY + (Math.random() - 0.5) * 2.2;
       }
     } else {
       const dx = w.tx - w.gx, dy = w.ty - w.gy;
       const d = Math.hypot(dx, dy);
-      if (d < 0.08) w.wait = 2.0 + Math.random() * 2.8;
+      if (d < 0.09) w.wait = 2.0 + Math.random() * 2.8;
       else {
-        const spd = w.type === 'egret' ? 0.34 : 0.44;
+        const spd = w.type === 'egret' ? 0.36 : 0.5;
         w.gx += (dx / d) * spd * dt;
         w.gy += (dy / d) * spd * dt;
         if (Math.abs(dx - dy) > 0.01) w.dir = (dx - dy) >= 0 ? 1 : -1;
@@ -1657,16 +1859,16 @@ function update(dt) {
 
   // Particles
   if (player.tapMarker) {
-    player.tapMarker.life -= dt * 0.65;
+    player.tapMarker.life -= dt * 0.7;
     if (player.tapMarker.life <= 0) player.tapMarker = null;
   }
   for (let i = waterRipples.length - 1; i >= 0; i--) {
-    waterRipples[i].life -= dt * 0.7;
-    waterRipples[i].r += dt * 26;
+    waterRipples[i].life -= dt * (waterRipples[i].splash ? 1.15 : 0.75);
+    waterRipples[i].r += dt * (waterRipples[i].splash ? 36 : 24);
     if (waterRipples[i].life <= 0) waterRipples.splice(i, 1);
   }
   for (let i = dustPuffs.length - 1; i >= 0; i--) {
-    dustPuffs[i].life -= dt * 1.1;
+    dustPuffs[i].life -= dt * 1.15;
     dustPuffs[i].r += dt * 7;
     if (dustPuffs[i].life <= 0) dustPuffs.splice(i, 1);
   }
@@ -1676,28 +1878,29 @@ function update(dt) {
     if (inkSparkles[i].life <= 0) inkSparkles.splice(i, 1);
   }
 
-  // Proximity & Location HUD
+  // Proximity & Location HUD (unlocks landmarks once player explores so fresh start stays 0/6!)
   if (WORLD) {
     let nearestLm = null, minD = 999;
     for (const lm of WORLD.landmarks) {
       const d = Math.hypot(player.gx - lm.gx, player.gy - lm.gy);
       if (d < minD) { minD = d; nearestLm = lm; }
-      if (d <= lm.radius) unlockLandmark(lm.id, true);
+      if (player.hasMoved && d <= lm.radius) unlockLandmark(lm.id, true);
     }
     const locEl = document.getElementById('loc-display');
-    if (player.inWater && minD > 3.1) {
-      locEl.textContent = '倒風內海（今・學甲／麻豆）';
-    } else if (nearestLm && minD < 4.5) {
+    if (player.inWater && minD > 4.2) {
+      const u = player.gx - player.gy;
+      locEl.textContent = u < -19 ? '外海沙洲與台灣海峽邊緣' : '倒風內海（今・學甲／麻豆／下營）';
+    } else if (nearestLm && minD < 6.0) {
       locEl.textContent = `${nearestLm.name}（${nearestLm.modernName}）`;
     } else {
-      locEl.textContent = '倒風內海周邊田野小徑';
+      locEl.textContent = '倒風內海周邊草原小徑';
     }
     updateQuestPill();
 
     const ships = WORLD.easterEggs.mistyShips;
     const sx = state.phase >= 2 ? ships.phase2Gx : ships.gx;
     const sy = state.phase >= 2 ? ships.phase2Gy : ships.gy;
-    if (!state.shipsSeen && Math.hypot(player.gx - sx, player.gy - sy) < 2.5) {
+    if (!state.shipsSeen && Math.hypot(player.gx - sx, player.gy - sy) < 3.4) {
       state.shipsSeen = true;
       saveState();
       showToast(state.phase >= 2 ? ships.narrationPhase2 : ships.narrationPhase1);
@@ -1724,27 +1927,22 @@ function render() {
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
 
-  // 1. Warm Sketchbook Paper Base
-  ctx.fillStyle = '#F4EFE2';
-  ctx.fillRect(0, 0, viewW, viewH);
-  const vig = ctx.createRadialGradient(viewW/2, viewH/2, viewW*0.32, viewW/2, viewH/2, viewH*0.76);
-  vig.addColorStop(0, 'rgba(255,252,245,0)');
-  vig.addColorStop(1, 'rgba(212,199,176,0.36)');
-  ctx.fillStyle = vig;
+  // 1. Warm Field-Notebook Watercolor Grassland Base (NO dead white border anywhere!)
+  ctx.fillStyle = '#EFEAD8';
   ctx.fillRect(0, 0, viewW, viewH);
 
   if (!WORLD || !assetsReady) {
     ctx.fillStyle = '#5E564C';
     ctx.font = '700 14px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('正在展開 1620 年代倒風內海手繪筆記…', viewW / 2, viewH / 2);
+    ctx.fillText('正在展開 1620 年代倒風內海古地圖繪本…', viewW / 2, viewH / 2);
     return;
   }
 
-  // 2. Rich Watercolor Terrain + Continuous Organic Ink Shoreline + Hand-Drawn Crop Fields
-  drawLushWatercolorTerrain();
+  // 2. Smooth Continuous Watercolor Terrain + Exact Marching Squares Ink Shoreline + Diagonal Wave Hatching
+  drawExpandedWatercolorTerrain();
 
-  // 3. Village Courtyards (Sialong Douzou Track, Bakaloan Wine Courtyard) & Static Dotted Footpaths
+  // 3. Village Courtyards & Land-Only Hand-Drawn Dotted Footpaths
   drawVillageFeaturesAndPaths();
 
   // 4. Water Ripples, Footstep Dust, Coastal Props (Piers, Bamboo Weirs, Deer Pit)
@@ -1754,153 +1952,261 @@ function render() {
   // 5. Dynamic Hand-Drawn Dotted Walking Trail
   drawActiveDottedTrail();
 
-  // 6. Y-Sorted Hand-Drawn Sprites (Buildings, Trees, Wildlife, NPCs, Dog, Mada)
+  // 6. Y-Sorted Hand-Drawn Sprites (Unified Height Scale!)
   drawYSortedEntities();
   drawInkSparkles();
 
   // 7. Southwest Misty Ships Silhouette Easter Egg
   drawSouthwestMistyShips();
 
-  // 8. Dedicated Top Foreground Labels (NEVER clipped by roofs, auto-avoids right controls!)
+  // 8. Non-Occluding Foreground Labels (avoids Mada, Dog, NPC faces & right controls!)
   if (tracingAlpha < 0.65) {
     drawForegroundLabels(1 - tracingAlpha);
   }
 
-  // 9. Engineering-Blueprint Architect's Tracing-Paper Overlay (`今昔透視`)
+  // 9. Warm Frosted Vellum Tracing-Paper Overlay (`今昔透視` — Clean Monochrome Lines ONLY!)
   if (tracingAlpha > 0.01) {
-    drawBlueprintTracingOverlay(tracingAlpha);
+    drawVellumTracingOverlay(tracingAlpha);
   }
 
-  // 10. Subtle Edge Directional Pointer toward Active Quest Target!
+  // 10. Subtle Edge Directional Pointer toward Active Quest Target
   drawQuestDirectionArrow();
+
+  // Soft paper vignette around edges of sketchbook
+  const vig = ctx.createRadialGradient(viewW/2, viewH/2, viewW*0.36, viewW/2, viewH/2, viewH*0.74);
+  vig.addColorStop(0, 'rgba(244,239,226,0)');
+  vig.addColorStop(1, 'rgba(196,184,160,0.22)');
+  ctx.fillStyle = vig;
+  ctx.fillRect(0, 0, viewW, viewH);
 }
 
-function drawLushWatercolorTerrain() {
-  const z = cam.zoom;
-  const rx = (TW * 0.74) * z;
-  const ry = (TH * 0.74) * z;
+// Compute visible grid bounds for fast 60fps rendering on 56x56 world!
+function getVisibleGridBounds(pad = 3) {
+  const c1 = screenToGrid(0, 0);
+  const c2 = screenToGrid(viewW, 0);
+  const c3 = screenToGrid(0, viewH);
+  const c4 = screenToGrid(viewW, viewH);
+  return {
+    minX: Math.max(0, Math.floor(Math.min(c1.gx, c2.gx, c3.gx, c4.gx)) - pad),
+    maxX: Math.min(GRID - 1, Math.ceil(Math.max(c1.gx, c2.gx, c3.gx, c4.gx)) + pad),
+    minY: Math.max(0, Math.floor(Math.min(c1.gy, c2.gy, c3.gy, c4.gy)) - pad),
+    maxY: Math.min(GRID - 1, Math.ceil(Math.max(c1.gy, c2.gy, c3.gy, c4.gy)) + pad)
+  };
+}
 
-  const fillLayer = (predicate, color, scaleMult = 1.1) => {
-    ctx.fillStyle = color;
+// Clip a unit grid cell [x..x+1, y..y+1] to the exact polygon where waterField >= threshold!
+function buildWaterCellPoly(x, y, iso) {
+  const tl = waterGrid[y][x];
+  const tr = waterGrid[y][x + 1];
+  const br = waterGrid[y + 1][x + 1];
+  const bl = waterGrid[y + 1][x];
+  const bTL = tl >= iso, bTR = tr >= iso, bBR = br >= iso, bBL = bl >= iso;
+  if (!bTL && !bTR && !bBR && !bBL) return null;
+  if (bTL && bTR && bBR && bBL) return [[x, y], [x+1, y], [x+1, y+1], [x, y+1]];
+
+  const interp = (v1, v2) => {
+    const d = v2 - v1;
+    return Math.abs(d) < 1e-6 ? 0.5 : Math.max(0, Math.min(1, (iso - v1) / d));
+  };
+  const poly = [];
+  if (bTL) poly.push([x, y]);
+  if (bTL !== bTR) poly.push([x + interp(tl, tr), y]);
+  if (bTR) poly.push([x + 1, y]);
+  if (bTR !== bBR) poly.push([x + 1, y + interp(tr, br)]);
+  if (bBR) poly.push([x + 1, y + 1]);
+  if (bBR !== bBL) poly.push([x + interp(bl, br), y + 1]);
+  if (bBL) poly.push([x, y + 1]);
+  if (bBL !== bTL) poly.push([x, y + interp(tl, bl)]);
+  return poly.length >= 3 ? poly : null;
+}
+
+function drawExpandedWatercolorTerrain() {
+  const z = cam.zoom;
+  const b = getVisibleGridBounds(3);
+
+  // A. Gentle warm sage meadow washes (soft non-grid watercolor pools)
+  ctx.save();
+  ctx.fillStyle = 'rgba(182, 198, 148, 0.34)';
+  ctx.beginPath();
+  for (let y = b.minY; y <= b.maxY; y += 2) {
+    for (let x = b.minX; x <= b.maxX; x += 2) {
+      if (waterGrid[y][x] > 0.36) continue;
+      const p = gridToScreen(x + 0.5, y + 0.5);
+      const rx = TW * 1.15 * z, ry = TH * 1.15 * z;
+      ctx.moveTo(p.x + rx, p.y);
+      ctx.ellipse(p.x, p.y, rx, ry, 0, 0, Math.PI * 2);
+    }
+  }
+  ctx.fill();
+
+  // Slightly richer village green clearing around major settlements
+  const greenHubs = [[43.0, 37.0, 6.8], [34.0, 50.0, 5.8], [66.5, 57.5, 6.2], [25.4, 12.2, 4.0]];
+  ctx.fillStyle = 'rgba(162, 186, 128, 0.25)';
+  ctx.beginPath();
+  for (const [cx, cy, r] of greenHubs) {
+    const p = gridToScreen(cx, cy);
+    const rx = r * TW * 0.55 * z, ry = r * TH * 0.55 * z;
+    ctx.moveTo(p.x + rx, p.y);
+    ctx.ellipse(p.x, p.y, rx, ry, 0, 0, Math.PI * 2);
+  }
+  ctx.fill();
+  ctx.restore();
+
+  // B. Exact Contour-Clipped Watercolor Sandy Shore (iso = 0.28), Shallow Lagoon (iso = 0.50), Deep Sea (iso = 0.76)
+  const drawIsoFill = (iso, fillStyle) => {
+    ctx.fillStyle = fillStyle;
     ctx.beginPath();
-    for (let y = 0; y < GRID; y++) {
-      for (let x = 0; x < GRID; x++) {
-        if (!predicate(x, y, terrain[y][x])) continue;
-        const p = gridToScreen(x, y);
-        if (p.x < -150 || p.x > viewW + 150 || p.y < -150 || p.y > viewH + 150) continue;
-        ctx.moveTo(p.x + rx * scaleMult, p.y);
-        ctx.ellipse(p.x, p.y, rx * scaleMult, ry * scaleMult, 0, 0, Math.PI * 2);
+    for (let y = b.minY; y <= b.maxY; y++) {
+      for (let x = b.minX; x <= b.maxX; x++) {
+        const poly = buildWaterCellPoly(x, y, iso);
+        if (!poly) continue;
+        for (let i = 0; i < poly.length; i++) {
+          const p = gridToScreen(poly[i][0], poly[i][1]);
+          if (i === 0) ctx.moveTo(p.x, p.y);
+          else ctx.lineTo(p.x, p.y);
+        }
+        ctx.closePath();
       }
     }
     ctx.fill();
   };
 
-  // Richer contrast between warm sage grassland, ochre sandy shore, and cerulean Dafeng Lagoon!
-  fillLayer((x, y, t) => t <= 1, 'rgba(186, 204, 152, 0.38)', 1.18);
-  fillLayer((x, y, t) => t === 0 && (Math.hypot(x-12.4,y-9.8)<4.2 || Math.hypot(x-6.4,y-15.2)<3.4 || Math.hypot(x-17.4,y-17.6)<3.6), 'rgba(164, 188, 128, 0.28)', 1.12);
-  fillLayer((x, y, t) => t === 2, 'rgba(224, 206, 170, 0.72)', 1.12);
-  fillLayer((x, y, t) => t >= 3, 'rgba(168, 208, 214, 0.84)', 1.12);
-  fillLayer((x, y, t) => t === 4, 'rgba(128, 174, 190, 0.48)', 1.04);
+  drawIsoFill(0.28, 'rgba(226, 210, 174, 0.72)');  // Warm sandy beach & barrier sandbar
+  drawIsoFill(0.50, '#B4D4D6');                    // Calm shallow teal-blue Dafeng Lagoon (exact match to isWaterAt!)
+  drawIsoFill(0.76, 'rgba(122, 168, 182, 0.44)');  // Deeper lagoon basin & outer sea wash
+  drawIsoFill(0.92, 'rgba(92, 140, 158, 0.25)');   // Open Taiwan Strait deep tone
 
-  // Hand-drawn Upland Rice / Sugarcane Crop Rows (`t === 1`)
+  // C. Hand-Drawn Upland Rice Crop Fields (爪哇型番稻)
   ctx.save();
-  for (let y = 0; y < GRID; y++) {
-    for (let x = 0; x < GRID; x++) {
-      if (terrain[y][x] !== 1) continue;
-      const p = gridToScreen(x, y);
-      if (p.x < -80 || p.x > viewW + 80 || p.y < -80 || p.y > viewH + 80) continue;
-      // Soft golden-straw crop patch wash
-      ctx.fillStyle = 'rgba(218, 194, 130, 0.45)';
+  for (const [cx, cy] of cropPatches) {
+    const p = gridToScreen(cx, cy);
+    if (p.x < -90 || p.x > viewW + 90 || p.y < -90 || p.y > viewH + 90) continue;
+    ctx.fillStyle = 'rgba(218, 194, 130, 0.48)';
+    ctx.beginPath();
+    ctx.ellipse(p.x, p.y, 28 * z, 14 * z, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(84, 96, 54, 0.68)';
+    ctx.lineWidth = 1.0 * z;
+    for (let i = -2; i <= 2; i++) {
+      const sx = p.x + i * 8 * z;
+      const sy = p.y + (i % 2) * 3 * z;
       ctx.beginPath();
-      ctx.ellipse(p.x, p.y, 24 * z, 12 * z, 0, 0, Math.PI * 2);
-      ctx.fill();
-      // Fine hand-drawn rice stalk pen strokes
-      ctx.strokeStyle = 'rgba(84, 96, 54, 0.72)';
-      ctx.lineWidth = 1.05 * z;
-      for (let i = -2; i <= 2; i++) {
-        const sx = p.x + i * 7 * z;
-        const sy = p.y + (i % 2) * 3 * z;
-        ctx.beginPath();
-        ctx.moveTo(sx, sy + 2 * z);
-        ctx.quadraticCurveTo(sx - 2 * z, sy - 6 * z, sx - 5 * z, sy - 8 * z);
-        ctx.moveTo(sx, sy + 2 * z);
-        ctx.quadraticCurveTo(sx + 2 * z, sy - 7 * z, sx + 4 * z, sy - 9 * z);
-        ctx.stroke();
-      }
+      ctx.moveTo(sx, sy + 2 * z);
+      ctx.quadraticCurveTo(sx - 2 * z, sy - 6 * z, sx - 5 * z, sy - 8 * z);
+      ctx.moveTo(sx, sy + 2 * z);
+      ctx.quadraticCurveTo(sx + 2 * z, sy - 7 * z, sx + 4 * z, sy - 9 * z);
+      ctx.stroke();
     }
   }
   ctx.restore();
 
-  // Continuous Organic Hand-Inked Coastlines (matching style_guide.png variable-weight ink edge!)
+  // D. Variable-Weight Hand-Inked Coastline (Exact iso=0.50 Marching Squares Contour!)
   ctx.save();
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
-  for (const chain of shorelineLoops) {
-    const pts = chain.map(([gx, gy]) => gridToScreen(gx, gy));
-    // Double-pass ink stroke: crisp primary coastline + subtle inner shore shadow line
-    ctx.strokeStyle = 'rgba(30, 27, 24, 0.62)';
-    ctx.lineWidth = 1.65 * z;
+  for (const chain of shorelineChains) {
+    ctx.strokeStyle = 'rgba(36, 33, 28, 0.56)';
+    ctx.lineWidth = 1.25 * z;
     ctx.beginPath();
-    for (let i = 0; i < pts.length; i++) {
-      const curr = pts[i];
-      const next = pts[Math.min(i + 1, pts.length - 1)];
-      if (i === 0) ctx.moveTo(curr.x, curr.y);
-      else ctx.quadraticCurveTo(curr.x, curr.y, (curr.x + next.x) / 2, (curr.y + next.y) / 2);
+    let started = false;
+    for (let i = 0; i < chain.length; i++) {
+      const p = gridToScreen(chain[i][0], chain[i][1]);
+      if (!started) { ctx.moveTo(p.x, p.y); started = true; }
+      else ctx.lineTo(p.x, p.y);
+    }
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(30, 27, 24, 0.72)';
+    ctx.lineWidth = 2.05 * z;
+    ctx.beginPath();
+    for (let i = 0; i < chain.length - 1; i++) {
+      if ((i % 7) > 2) continue;
+      const p0 = gridToScreen(chain[i][0], chain[i][1]);
+      const p1 = gridToScreen(chain[i+1][0], chain[i+1][1]);
+      if (p0.x < -60 && p1.x < -60) continue;
+      if (p0.x > viewW + 60 && p1.x > viewW + 60) continue;
+      if (p0.y < -60 && p1.y < -60) continue;
+      if (p0.y > viewH + 60 && p1.y > viewH + 60) continue;
+      ctx.moveTo(p0.x, p0.y);
+      ctx.lineTo(p1.x, p1.y);
     }
     ctx.stroke();
   }
   ctx.restore();
 
-  // Gentle Hand-Drawn Water Wave Hatching & Meadow Grass Tufts
+  // E. Hand-Drawn Diagonal Lagoon Water Wave Hatching (斜線水波紋) & Meadow Grass Tufts
   ctx.save();
   ctx.lineCap = 'round';
-  for (let y = 0; y < GRID; y++) {
-    for (let x = 0; x < GRID; x++) {
-      const t = terrain[y][x];
-      const p = gridToScreen(x, y);
+  for (let y = b.minY; y <= b.maxY; y++) {
+    for (let x = b.minX; x <= b.maxX; x++) {
+      const wv = waterGrid[y][x];
+      const p = gridToScreen(x + 0.5, y + 0.5);
       if (p.x < -50 || p.x > viewW + 50 || p.y < -50 || p.y > viewH + 50) continue;
-      if (t >= 3 && (x * 3 + y * 7) % 3 === 0) {
-        const shift = Math.sin(elapsed * 1.3 + x * 0.7 + y * 0.5) * 3.5 * z;
-        ctx.strokeStyle = 'rgba(36, 74, 88, 0.36)';
+      if (wv >= 0.58 && (x * 5 + y * 3) % 4 === 0) {
+        const drift = Math.sin(elapsed * 1.15 + x * 0.55 + y * 0.4) * 3.0 * z;
+        ctx.strokeStyle = 'rgba(42, 82, 98, 0.28)';
+        ctx.lineWidth = 0.95 * z;
+        ctx.beginPath();
+        ctx.moveTo(p.x - 13*z + drift, p.y + 1.5*z);
+        ctx.quadraticCurveTo(p.x - 4*z + drift, p.y - 2.2*z, p.x + 6*z + drift, p.y + 0.5*z);
+        ctx.moveTo(p.x - 6*z + drift, p.y + 5.5*z);
+        ctx.lineTo(p.x + 11*z + drift, p.y + 3.2*z);
+        ctx.stroke();
+      } else if (wv < 0.20 && (x * 11 + y * 17) % 5 === 0) {
+        ctx.strokeStyle = 'rgba(72, 88, 56, 0.44)';
         ctx.lineWidth = 1.0 * z;
         ctx.beginPath();
-        ctx.moveTo(p.x - 11*z + shift, p.y);
-        ctx.quadraticCurveTo(p.x - 3*z + shift, p.y - 2.6*z, p.x + 5*z + shift, p.y);
-        ctx.quadraticCurveTo(p.x + 10*z + shift, p.y + 1.8*z, p.x + 15*z + shift, p.y - 0.5*z);
-        ctx.stroke();
-      } else if (t === 0 && (x * 11 + y * 19) % 4 === 0) {
-        ctx.strokeStyle = 'rgba(72, 86, 54, 0.48)';
-        ctx.lineWidth = 1.05 * z;
-        ctx.beginPath();
-        ctx.moveTo(p.x - 4*z, p.y); ctx.lineTo(p.x - 6*z, p.y - 6*z);
-        ctx.moveTo(p.x, p.y + 1*z); ctx.lineTo(p.x + 1*z, p.y - 7*z);
-        ctx.moveTo(p.x + 4*z, p.y); ctx.lineTo(p.x + 7*z, p.y - 5*z);
+        ctx.moveTo(p.x - 4*z, p.y); ctx.lineTo(p.x - 6*z, p.y - 5.5*z);
+        ctx.moveTo(p.x, p.y + 1*z); ctx.lineTo(p.x + 1*z, p.y - 6.5*z);
+        ctx.moveTo(p.x + 4*z, p.y); ctx.lineTo(p.x + 6.5*z, p.y - 4.5*z);
         ctx.stroke();
       }
     }
   }
   ctx.restore();
+
+  // F. Subtle Classical Water Cartography Watermark inside Dafeng Lagoon
+  if (tracingAlpha < 0.7) {
+    const lp = gridToScreen(20.0, 32.0);
+    if (lp.x > -100 && lp.x < viewW + 100 && lp.y > 40 && lp.y < viewH - 40) {
+      ctx.save();
+      ctx.globalAlpha = (1 - tracingAlpha) * 0.44;
+      ctx.font = `700 ${Math.round(15 * z)}px -apple-system, "Noto Sans TC", serif`;
+      ctx.fillStyle = '#2B5366';
+      ctx.textAlign = 'center';
+      ctx.fillText('倒 風 內 海', lp.x, lp.y);
+      ctx.restore();
+    }
+    const sp = gridToScreen(13.2, 39.6);
+    if (sp.x > -80 && sp.x < viewW + 80 && sp.y > 40 && sp.y < viewH - 40) {
+      ctx.save();
+      ctx.globalAlpha = (1 - tracingAlpha) * 0.44;
+      ctx.font = `700 ${Math.round(11 * z)}px -apple-system, "Noto Sans TC", serif`;
+      ctx.fillStyle = '#6E5E42';
+      ctx.textAlign = 'center';
+      ctx.fillText('外海沙洲', sp.x, sp.y);
+      ctx.restore();
+    }
+  }
 }
 
 function drawVillageFeaturesAndPaths() {
   const z = cam.zoom;
 
-  // Distinct Landmark Ground Features!
   // (A) 蕭壠社「鬥走」沙土競跑道＋竹製起跑樁
-  const sp1 = gridToScreen(6.2, 15.6);
-  const sp2 = gridToScreen(8.2, 15.8);
+  const sp1 = gridToScreen(32.4, 51.0);
+  const sp2 = gridToScreen(36.0, 51.4);
   ctx.save();
   ctx.strokeStyle = 'rgba(202, 178, 134, 0.78)';
   ctx.lineWidth = 18 * z;
   ctx.lineCap = 'round';
   ctx.beginPath(); ctx.moveTo(sp1.x, sp1.y); ctx.lineTo(sp2.x, sp2.y); ctx.stroke();
-  ctx.strokeStyle = 'rgba(30, 27, 24, 0.5)';
-  ctx.lineWidth = 1.1 * z;
+  ctx.strokeStyle = 'rgba(30, 27, 24, 0.46)';
+  ctx.lineWidth = 1.05 * z;
   ctx.setLineDash([4*z, 4*z]);
   ctx.beginPath(); ctx.moveTo(sp1.x, sp1.y); ctx.lineTo(sp2.x, sp2.y); ctx.stroke();
   ctx.setLineDash([]);
-  // Bamboo finish stakes
-  ctx.strokeStyle = '#1E1B18'; ctx.lineWidth = 1.6 * z;
+  ctx.strokeStyle = '#1E1B18'; ctx.lineWidth = 1.5 * z;
   ctx.beginPath();
   ctx.moveTo(sp2.x, sp2.y - 4*z); ctx.lineTo(sp2.x, sp2.y - 20*z);
   ctx.moveTo(sp2.x + 8*z, sp2.y + 4*z); ctx.lineTo(sp2.x + 8*z, sp2.y - 12*z);
@@ -1908,34 +2214,45 @@ function drawVillageFeaturesAndPaths() {
   ctx.restore();
 
   // (B) 目加溜灣社「姑待酒甕」宴客庭院
-  const bp = gridToScreen(17.6, 17.0);
+  const bp = gridToScreen(66.5, 57.0);
   ctx.save();
-  ctx.fillStyle = 'rgba(218, 200, 166, 0.55)';
-  ctx.beginPath(); ctx.ellipse(bp.x, bp.y, 26*z, 13*z, 0, 0, Math.PI*2); ctx.fill();
-  // Two clay Gudai wine jars in courtyard
-  ctx.fillStyle = '#B87D56'; ctx.strokeStyle = '#1E1B18'; ctx.lineWidth = 1.3 * z;
-  for (const [ox, oy, r] of [[-8, -2, 5], [4, 2, 4.2]]) {
+  ctx.fillStyle = 'rgba(218, 200, 166, 0.58)';
+  ctx.beginPath(); ctx.ellipse(bp.x, bp.y, 28*z, 14*z, 0, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#B87D56'; ctx.strokeStyle = '#1E1B18'; ctx.lineWidth = 1.25 * z;
+  for (const [ox, oy, r] of [[-8, -2, 4.8], [4, 2, 4.0]]) {
     ctx.beginPath(); ctx.ellipse(bp.x + ox*z, bp.y + oy*z, r*z, r*1.15*z, 0, 0, Math.PI*2); ctx.fill(); ctx.stroke();
   }
   ctx.restore();
 
-  // Static Hand-Drawn Dotted Footpaths
-  const trails = [
-    [[12.2, 9.8], [10.6, 8.8], [9.2, 7.9]],
-    [[12.2, 9.8], [14.2, 9.2], [16.0, 8.6]],
-    [[12.2, 9.8], [12.9, 11.8], [13.6, 13.6]],
-    [[14.6, 15.6], [16.0, 16.5], [17.4, 17.4]]
+  // (C) Land-Only Curved Dotted Footpaths (never slicing over open lagoon or through house roofs!)
+  const landTrails = [
+    // Madou Plaza -> Madou Harbor Pier (north-northwest dry path)
+    [[43.0, 38.0], [39.2, 36.8], [35.4, 33.4], [31.2, 29.8]],
+    // Madou Plaza -> East Meadow Deer Pit
+    [[43.6, 38.0], [46.0, 36.4], [47.8, 32.8]],
+    // Madou Plaza -> Wanli Creek North Ferry Bank
+    [[43.4, 38.6], [45.8, 42.4], [49.0, 45.8], [52.2, 48.8]],
+    // Wanli Creek South Bank -> Bakaloan Village
+    [[56.2, 53.6], [59.8, 55.2], [63.2, 56.6], [65.8, 57.4]],
+    // Madou Southwest Path -> Sialong Village (curving over dry land south of lagoon)
+    [[42.2, 39.6], [39.4, 43.2], [36.8, 46.6], [34.8, 49.6]]
   ];
   ctx.save();
-  ctx.strokeStyle = 'rgba(78, 70, 60, 0.45)';
+  ctx.strokeStyle = 'rgba(84, 72, 58, 0.42)';
   ctx.lineWidth = 1.45 * z;
-  ctx.setLineDash([4 * z, 5 * z]);
-  for (const trail of trails) {
+  ctx.lineCap = 'round';
+  ctx.setLineDash([4.5 * z, 5.5 * z]);
+  for (const trail of landTrails) {
     ctx.beginPath();
-    trail.forEach(([gx, gy], idx) => {
-      const p = gridToScreen(gx, gy);
-      if (idx === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
-    });
+    for (let i = 0; i < trail.length; i++) {
+      const p = gridToScreen(trail[i][0], trail[i][1]);
+      if (i === 0) ctx.moveTo(p.x, p.y);
+      else {
+        const prev = gridToScreen(trail[i-1][0], trail[i-1][1]);
+        ctx.quadraticCurveTo(prev.x, prev.y, (prev.x + p.x)/2, (prev.y + p.y)/2);
+        if (i === trail.length - 1) ctx.lineTo(p.x, p.y);
+      }
+    }
     ctx.stroke();
   }
   ctx.restore();
@@ -1946,18 +2263,20 @@ function drawWaterRipplesAndDust() {
   for (const rp of waterRipples) {
     const p = gridToScreen(rp.gx, rp.gy);
     ctx.save();
-    ctx.strokeStyle = `rgba(250, 247, 240, ${rp.life * 0.85})`;
-    ctx.lineWidth = 1.5 * z;
+    ctx.strokeStyle = rp.splash
+      ? `rgba(255, 253, 246, ${rp.life * 0.92})`
+      : `rgba(250, 247, 240, ${rp.life * 0.72})`;
+    ctx.lineWidth = (rp.splash ? 2.0 : 1.35) * z;
     ctx.beginPath();
-    ctx.ellipse(p.x, p.y + 4*z, rp.r*z, rp.r*0.45*z, 0, 0, Math.PI*2);
+    ctx.ellipse(p.x, p.y + 4*z, rp.r*z, rp.r*0.44*z, 0, 0, Math.PI*2);
     ctx.stroke();
     ctx.restore();
   }
   for (const dp of dustPuffs) {
     const p = gridToScreen(dp.gx, dp.gy);
     ctx.save();
-    ctx.strokeStyle = `rgba(94, 86, 76, ${dp.life * 0.45})`;
-    ctx.lineWidth = 1.1 * z;
+    ctx.strokeStyle = `rgba(94, 86, 76, ${dp.life * 0.42})`;
+    ctx.lineWidth = 1.05 * z;
     ctx.beginPath();
     ctx.arc(p.x, p.y + 2*z, dp.r * z, 0, Math.PI * 2);
     ctx.stroke();
@@ -1968,12 +2287,13 @@ function drawWaterRipplesAndDust() {
 function drawCoastalProps() {
   const z = cam.zoom;
 
-  // Timber & Bamboo Piers at Madou Harbor & Wanli Ferry
-  for (const [gx, gy] of [[8.5, 7.6], [13.8, 14.3]]) {
+  // Timber & Bamboo Piers right at Madou Harbor & Wanli Ferry shorelines
+  for (const [gx, gy] of [[28.8, 28.0], [53.2, 50.0]]) {
     const p = gridToScreen(gx, gy);
+    if (p.x < -80 || p.x > viewW + 80 || p.y < -80 || p.y > viewH + 80) continue;
     ctx.save();
     ctx.translate(p.x, p.y);
-    ctx.fillStyle = '#D8C299'; ctx.strokeStyle = '#1E1B18'; ctx.lineWidth = 1.4 * z;
+    ctx.fillStyle = '#D8C299'; ctx.strokeStyle = '#1E1B18'; ctx.lineWidth = 1.35 * z;
     ctx.beginPath();
     ctx.moveTo(-22*z, -3*z); ctx.lineTo(14*z, -13*z); ctx.lineTo(24*z, -6*z); ctx.lineTo(-12*z, 5*z);
     ctx.closePath(); ctx.fill(); ctx.stroke();
@@ -1988,19 +2308,20 @@ function drawCoastalProps() {
     ctx.restore();
   }
 
-  // Curved Bamboo Tidal Fishing Weirs (竹滬魚柵 at Maogangwei Estuary & Madou Creek)
-  for (const [gx, gy] of [[7.8, 3.3], [8.8, 4.2], [8.2, 10.4]]) {
+  // Curved Bamboo Tidal Fishing Weirs (竹滬魚柵 at Maogangwei Estuary & Madou Harbor Lagoon)
+  for (const [gx, gy] of [[22.4, 11.4], [23.6, 13.8], [21.2, 15.6], [28.6, 25.4]]) {
     const p = gridToScreen(gx, gy);
+    if (p.x < -60 || p.x > viewW + 60 || p.y < -60 || p.y > viewH + 60) continue;
     ctx.save();
-    ctx.strokeStyle = '#1E1B18'; ctx.lineWidth = 1.45 * z;
+    ctx.strokeStyle = '#1E1B18'; ctx.lineWidth = 1.35 * z;
     for (let i = -3; i <= 3; i++) {
       const sx = p.x + i * 7 * z;
       const sy = p.y + Math.abs(i) * 2.2 * z;
-      ctx.beginPath(); ctx.moveTo(sx, sy + 2*z); ctx.lineTo(sx, sy - 14*z); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(sx, sy + 2*z); ctx.lineTo(sx, sy - 13*z); ctx.stroke();
     }
-    ctx.strokeStyle = 'rgba(138, 114, 78, 0.9)'; ctx.lineWidth = 1.4 * z;
+    ctx.strokeStyle = 'rgba(138, 114, 78, 0.9)'; ctx.lineWidth = 1.35 * z;
     ctx.beginPath();
-    ctx.moveTo(p.x - 21*z, p.y - 2*z); ctx.quadraticCurveTo(p.x, p.y - 12*z, p.x + 21*z, p.y - 2*z);
+    ctx.moveTo(p.x - 21*z, p.y - 2*z); ctx.quadraticCurveTo(p.x, p.y - 11*z, p.x + 21*z, p.y - 2*z);
     ctx.stroke();
     ctx.restore();
   }
@@ -2008,25 +2329,27 @@ function drawCoastalProps() {
   // East Meadow Easter Egg: 覆草獵鹿窟
   const pit = WORLD.easterEggs.deerPit;
   const pp = gridToScreen(pit.gx, pit.gy);
-  ctx.save();
-  ctx.translate(pp.x, pp.y);
-  ctx.fillStyle = 'rgba(176, 152, 116, 0.72)';
-  ctx.strokeStyle = '#1E1B18'; ctx.lineWidth = 1.35 * z;
-  ctx.beginPath(); ctx.ellipse(0, 0, 19*z, 9.5*z, 0, 0, Math.PI*2); ctx.fill(); ctx.stroke();
-  ctx.strokeStyle = '#7E6438'; ctx.lineWidth = 1.4 * z;
-  for (let i = -2; i <= 2; i++) {
-    ctx.beginPath();
-    ctx.moveTo((-13 + i*3)*z, (-4 + Math.abs(i))*z); ctx.lineTo((13 + i*2)*z, (4 - Math.abs(i))*z);
-    ctx.moveTo((-11 + i*4)*z, 4*z); ctx.lineTo((10 + i*3)*z, -5*z);
-    ctx.stroke();
+  if (pp.x > -60 && pp.x < viewW + 60 && pp.y > -60 && pp.y < viewH + 60) {
+    ctx.save();
+    ctx.translate(pp.x, pp.y);
+    ctx.fillStyle = 'rgba(176, 152, 116, 0.72)';
+    ctx.strokeStyle = '#1E1B18'; ctx.lineWidth = 1.3 * z;
+    ctx.beginPath(); ctx.ellipse(0, 0, 19*z, 9.5*z, 0, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = '#7E6438'; ctx.lineWidth = 1.35 * z;
+    for (let i = -2; i <= 2; i++) {
+      ctx.beginPath();
+      ctx.moveTo((-13 + i*3)*z, (-4 + Math.abs(i))*z); ctx.lineTo((13 + i*2)*z, (4 - Math.abs(i))*z);
+      ctx.moveTo((-11 + i*4)*z, 4*z); ctx.lineTo((10 + i*3)*z, -5*z);
+      ctx.stroke();
+    }
+    if (!state.deerPitFound) {
+      const pulse = Math.sin(elapsed * 2.4) * 0.5 + 0.5;
+      ctx.strokeStyle = `rgba(184, 74, 57, ${0.28 + pulse * 0.42})`;
+      ctx.setLineDash([3*z, 3*z]);
+      ctx.beginPath(); ctx.ellipse(0, 0, (23 + pulse*4)*z, (11.5 + pulse*2)*z, 0, 0, Math.PI*2); ctx.stroke();
+    }
+    ctx.restore();
   }
-  if (!state.deerPitFound) {
-    const pulse = Math.sin(elapsed * 2.4) * 0.5 + 0.5;
-    ctx.strokeStyle = `rgba(184, 74, 57, ${0.28 + pulse * 0.42})`;
-    ctx.setLineDash([3*z, 3*z]);
-    ctx.beginPath(); ctx.ellipse(0, 0, (23 + pulse*4)*z, (11.5 + pulse*2)*z, 0, 0, Math.PI*2); ctx.stroke();
-  }
-  ctx.restore();
 }
 
 function drawActiveDottedTrail() {
@@ -2036,9 +2359,9 @@ function drawActiveDottedTrail() {
     const end = gridToScreen(player.path[0].gx, player.path[0].gy);
     ctx.save();
     ctx.strokeStyle = '#1E1B18';
-    ctx.lineWidth = 2.0 * z;
+    ctx.lineWidth = 1.85 * z;
     ctx.setLineDash([5 * z, 6 * z]);
-    ctx.lineDashOffset = -elapsed * 20 * z;
+    ctx.lineDashOffset = -elapsed * 22 * z;
     ctx.beginPath();
     ctx.moveTo(start.x, start.y);
     ctx.quadraticCurveTo((start.x + end.x)/2, (start.y + end.y)/2 - 8*z, end.x, end.y);
@@ -2050,7 +2373,7 @@ function drawActiveDottedTrail() {
     const a = Math.max(0, player.tapMarker.life);
     ctx.save();
     ctx.strokeStyle = `rgba(184, 74, 57, ${a * 0.85})`;
-    ctx.lineWidth = 1.8 * z;
+    ctx.lineWidth = 1.7 * z;
     ctx.beginPath();
     ctx.ellipse(p.x, p.y, (12 - a*5)*z, (6 - a*2.5)*z, 0, 0, Math.PI*2);
     ctx.stroke();
@@ -2058,22 +2381,22 @@ function drawActiveDottedTrail() {
   }
 }
 
-function drawSpriteAt(spriteKey, gx, gy, scale = 1, flipX = false, yOffsetPx = 0, scaleYMult = 1, tiltRad = 0) {
-  const info = MANIFEST.sprites[spriteKey];
+function drawSpriteAt(spriteKey, gx, gy, scale = 1, flipX = false, yOffsetPx = 0, scaleYMult = 1, tiltRad = 0, alpha = 1) {
+  const dims = getSpriteDims(spriteKey, scale);
   const img = sprites[spriteKey];
-  if (!info || !img || !img.complete || img.naturalWidth === 0) return;
+  if (!dims || !img) return;
 
   const p = gridToScreen(gx, gy);
-  const w = info.displayW * scale * cam.zoom;
-  const h = w * (img.naturalHeight / img.naturalWidth) * scaleYMult;
-  const ax = info.anchorX ?? 0.5;
-  const ay = info.anchorY ?? 0.85;
+  const w = dims.w * cam.zoom;
+  const h = dims.h * cam.zoom * scaleYMult;
+  if (p.x + w < -60 || p.x - w > viewW + 60 || p.y + h < -60 || p.y - h > viewH + 60) return;
 
   ctx.save();
+  if (alpha < 1) ctx.globalAlpha = alpha;
   ctx.translate(p.x, p.y + yOffsetPx * cam.zoom);
   if (tiltRad) ctx.rotate(tiltRad);
   if (flipX) ctx.scale(-1, 1);
-  ctx.drawImage(img, -w * ax, -h * ay, w, h);
+  ctx.drawImage(img, -w * dims.ax, -h * dims.ay, w, h);
   ctx.restore();
 }
 
@@ -2085,55 +2408,29 @@ function drawYSortedEntities() {
   }
 
   for (const w of wildlife) {
-    const breath = 1 + Math.sin(elapsed * 2.4 + w.gx) * 0.028;
+    const breath = 1 + Math.sin(elapsed * 2.4 + w.gx) * 0.025;
     list.push({
       depth: w.gx + w.gy,
       draw: () => drawSpriteAt(w.type, w.gx, w.gy, 1.0, w.dir < 0, 0, breath)
     });
   }
 
-  // NPCs (automatically picks dedicated Step B hand-drawn NPC sprite if registered!)
   for (const npc of WORLD.npcs) {
-    const breath = 1 + Math.sin(elapsed * 2.2 + npc.gx * 2) * 0.03;
+    const breath = 1 + Math.sin(elapsed * 2.1 + npc.gx * 2) * 0.024;
     list.push({
       depth: npc.gx + npc.gy,
       draw: () => {
         const spKey = getNpcSpriteKey(npc);
-        const hasDedicated = spKey.startsWith('npc_');
-        drawSpriteAt(spKey, npc.gx, npc.gy, hasDedicated ? 1.02 : 1.08, false, 0, breath);
-
-        // If dedicated Step B sprite not yet loaded, draw crisp hand-inked distinguishing accessory
-        if (!hasDedicated) {
-          const p = gridToScreen(npc.gx, npc.gy);
-          const z = cam.zoom;
-          ctx.save();
-          ctx.strokeStyle = '#1E1B18'; ctx.lineWidth = 1.4 * z;
-          if (npc.sprite === 'han_trader' || npc.sprite === 'beard_headman') {
-            ctx.fillStyle = '#DFC68E';
-            ctx.beginPath();
-            ctx.moveTo(p.x - 14*z, p.y - 40*z); ctx.lineTo(p.x, p.y - 49*z); ctx.lineTo(p.x + 14*z, p.y - 40*z);
-            ctx.closePath(); ctx.fill(); ctx.stroke();
-          } else if (npc.sprite === 'elder' || npc.sprite === 'ferry_hunter') {
-            ctx.beginPath(); ctx.moveTo(p.x + 11*z, p.y - 2*z); ctx.lineTo(p.x + 13*z, p.y - 42*z); ctx.stroke();
-          } else if (npc.sprite === 'wangyi') {
-            ctx.strokeStyle = '#4A6E35';
-            ctx.beginPath(); ctx.moveTo(p.x - 10*z, p.y - 16*z); ctx.lineTo(p.x - 16*z, p.y - 29*z); ctx.stroke();
-          } else if (npc.sprite === 'villager_m_rival') {
-            ctx.strokeStyle = '#B84A39';
-            ctx.beginPath(); ctx.moveTo(p.x + 2*z, p.y - 42*z); ctx.quadraticCurveTo(p.x + 10*z, p.y - 58*z, p.x + 16*z, p.y - 54*z); ctx.stroke();
-          }
-          ctx.restore();
-        }
+        drawSpriteAt(spKey, npc.gx, npc.gy, 1.0, false, 0, breath);
       }
     });
   }
 
-  // Companion Black Dog (supports 4-frame Step B run animation automatically!)
   if (!player.inWater) {
     const dogStep = dog.moving ? Math.sin(dog.walkPhase) : 0;
-    const dogBob = dog.moving ? -Math.abs(dogStep) * 4.5 : 0;
-    const dogTilt = dog.moving ? dogStep * 0.08 * dog.dir : 0;
-    const dogBreath = 1 + Math.sin(elapsed * 3.1) * 0.032;
+    const dogBob = dog.moving ? -Math.abs(dogStep) * 3.8 : 0;
+    const dogTilt = dog.moving ? dogStep * 0.07 * dog.dir : 0;
+    const dogBreath = 1 + Math.sin(elapsed * 3.0) * 0.03;
     const dogRunIdx = Math.floor(dog.walkPhase / 1.4) % 4 + 1;
     const dogKey = dog.sitting
       ? 'dog_sit'
@@ -2144,19 +2441,19 @@ function drawYSortedEntities() {
     });
   }
 
-  // Protagonist Mada (supports 4-frame Step B walk animation automatically + expressive stride!)
   list.push({
     depth: player.gx + player.gy + 0.05,
     draw: () => {
+      const transFade = player.raftTransition > 0 ? (0.45 + 0.55 * (1 - player.raftTransition)) : 1;
       if (player.inWater) {
-        const raftBob = Math.sin(elapsed * 2.6) * 2.8;
-        const raftTilt = Math.sin(elapsed * 1.9) * 0.035;
-        drawSpriteAt('mada_raft', player.gx, player.gy, 1.04, player.dir > 0, raftBob, 1, raftTilt);
+        const raftBob = Math.sin(elapsed * 2.5) * 2.6;
+        const raftTilt = Math.sin(elapsed * 1.8) * 0.03;
+        drawSpriteAt('mada_raft', player.gx, player.gy, 1.0, player.dir > 0, raftBob, 1, raftTilt, transFade);
       } else {
         const stride = player.moving ? Math.sin(player.walkPhase) : 0;
-        const walkBob = player.moving ? -Math.abs(stride) * 5.0 : 0;
-        const walkTilt = player.moving ? stride * 0.075 * player.dir : 0;
-        const squash = player.moving ? 1 + Math.abs(stride) * 0.04 : 1 + Math.sin(elapsed * 2.7) * 0.03;
+        const walkBob = player.moving ? -Math.abs(stride) * 4.2 : 0;
+        const walkTilt = player.moving ? stride * 0.065 * player.dir : 0;
+        const squash = player.moving ? 1 + Math.abs(stride) * 0.035 : 1 + Math.sin(elapsed * 2.6) * 0.025;
         const fIdx = player.walkFrameIdx + 1;
         let poseKey = 'hunter';
         let leanY = walkBob;
@@ -2167,10 +2464,10 @@ function drawYSortedEntities() {
           else if (player.idlePose === 'scratch') poseKey = 'hunter_scratch';
           else if (player.idlePose === 'pet_dog') {
             poseKey = sprites['hunter_pet_dog'] ? 'hunter_pet_dog' : 'hunter_scratch';
-            leanY = sprites['hunter_pet_dog'] ? 0 : 3.5;
+            leanY = sprites['hunter_pet_dog'] ? 0 : 2.5;
           }
         }
-        drawSpriteAt(poseKey, player.gx, player.gy, 1.05, player.dir < 0, leanY, squash, walkTilt);
+        drawSpriteAt(poseKey, player.gx, player.gy, 1.0, player.dir < 0, leanY, squash, walkTilt, transFade);
       }
     }
   });
@@ -2179,43 +2476,63 @@ function drawYSortedEntities() {
   for (const item of list) item.draw();
 }
 
-// Dedicated Top Foreground Label Pass (Zero roof clipping + auto-avoid top-right buttons + zoom declutter!)
+// ============================================================
+// NON-OCCLUDING FOREGROUND LABELS (NEVER COVERS FACES, MADA, DOG, OR RIGHT HUD!)
+// ============================================================
 function drawForegroundLabels(alpha) {
   const z = cam.zoom;
   ctx.save();
-  ctx.globalAlpha = alpha;
 
   const placedRects = [];
-  const inRightControls = (x, y) => (x > viewW - 72 && y < 226) || (y < 76) || (y > viewH - 82);
+  const inHudZones = (x, y, halfW = 42) => (x + halfW > viewW - 60 && y < 236) || (y < 76) || (y > viewH - 78);
 
-  // 1. Landmark Nameplates (always rendered cleanly ON TOP of roofs!)
+  const playerScreen = gridToScreen(player.gx, player.gy);
+  const dogScreen = gridToScreen(dog.gx, dog.gy);
+
+  // 1. Landmark Nameplates (nudged away from Mada, Dog & right-hand controls!)
   for (const lm of WORLD.landmarks) {
     const p = gridToScreen(lm.gx, lm.gy);
-    let lx = p.x, ly = p.y + 34 * z;
-    if (lx < -50 || lx > viewW + 50 || ly < 60 || ly > viewH - 70) continue;
-    if (inRightControls(lx, ly)) continue;
+    let lx = p.x, ly = p.y + 46 * z;
+    if (lx < -40 || lx > viewW + 40 || ly < 74 || ly > viewH - 74) continue;
+    if (inHudZones(lx, ly, 46)) continue;
 
-    // Collision nudge
-    for (const r of placedRects) {
-      if (Math.abs(lx - r.x) < 76 && Math.abs(ly - r.y) < 24) ly = r.y + 25;
+    let labelAlpha = alpha;
+    const nearPlayerBody = Math.abs(lx - playerScreen.x) < 56 && (ly > playerScreen.y - 62 * z && ly < playerScreen.y + 16 * z);
+    const nearDogBody = !player.inWater && Math.abs(lx - dogScreen.x) < 42 && (ly > dogScreen.y - 34 * z && ly < dogScreen.y + 14 * z);
+    if (nearPlayerBody || nearDogBody) {
+      ly = Math.max(82, playerScreen.y - 74 * z);
+      labelAlpha = alpha * 0.72;
     }
+
+    for (const r of placedRects) {
+      if (Math.abs(lx - r.x) < 78 && Math.abs(ly - r.y) < 24) ly = r.y + 25;
+    }
+    if (inHudZones(lx, ly, 46)) continue;
     placedRects.push({ x: lx, y: ly });
+
     const unlocked = state.unlockedLandmarks.includes(lm.id);
+    ctx.globalAlpha = labelAlpha;
     drawPaperTag(lx, ly, lm.name, unlocked ? 'rgba(250,247,240,0.96)' : 'rgba(239,232,216,0.92)', '#1E1B18', unlocked ? '#B84A39' : null);
   }
 
-  // 2. NPC Speech Indicators & Names (auto-hide small NPC names when zoomed far out!)
+  // 2. NPC Speech Bubbles (elevated cleanly ABOVE exact sprite head height — NEVER touches face!)
+  ctx.globalAlpha = alpha;
   for (const npc of WORLD.npcs) {
     const p = gridToScreen(npc.gx, npc.gy);
-    if (p.x < 10 || p.x > viewW - 10 || p.y < 78 || p.y > viewH - 84) continue;
-    if (inRightControls(p.x, p.y - 54 * z)) continue;
+    if (p.x < 12 || p.x > viewW - 12 || p.y < 84 || p.y > viewH - 80) continue;
 
-    const nearPlayer = Math.hypot(player.gx - npc.gx, player.gy - npc.gy) < 2.6;
+    const spKey = getNpcSpriteKey(npc);
+    const dims = getSpriteDims(spKey, 1.0);
+    const headTopY = p.y - (dims ? dims.h * dims.ay : 50) * z;
+
+    if (inHudZones(p.x, headTopY - 22 * z, 20)) continue;
+
+    const nearPlayer = Math.hypot(player.gx - npc.gx, player.gy - npc.gy) < 3.4;
     const hasQuest = (npc.questId && !state.completedQuests.includes(npc.questId)) ||
                      (npc.completesQuest && state.acceptedQuests.includes(npc.completesQuest) && !state.completedQuests.includes(npc.completesQuest));
     if (nearPlayer || hasQuest) {
-      const bob = Math.sin(elapsed * 3.2 + npc.gx) * 2.5 * z;
-      const by = p.y - 68 * z + bob;
+      const bob = Math.sin(elapsed * 3.1 + npc.gx) * 2.2 * z;
+      const by = headTopY - 26 * z + bob; // Generous 11px+ clear gap above top of hat/hair!
       ctx.fillStyle = hasQuest ? '#B84A39' : '#FAF7F0';
       ctx.strokeStyle = '#1E1B18'; ctx.lineWidth = 1.3 * z;
       ctx.beginPath();
@@ -2223,25 +2540,25 @@ function drawForegroundLabels(alpha) {
       ctx.fill(); ctx.stroke();
       ctx.fillStyle = hasQuest ? '#FAF7F0' : '#1E1B18';
       ctx.beginPath();
-      ctx.arc(p.x - 5*z, by + 7.5*z, 1.4*z, 0, Math.PI*2);
-      ctx.arc(p.x, by + 7.5*z, 1.4*z, 0, Math.PI*2);
-      ctx.arc(p.x + 5*z, by + 7.5*z, 1.4*z, 0, Math.PI*2);
+      ctx.arc(p.x - 5*z, by + 7.5*z, 1.35*z, 0, Math.PI*2);
+      ctx.arc(p.x, by + 7.5*z, 1.35*z, 0, Math.PI*2);
+      ctx.arc(p.x + 5*z, by + 7.5*z, 1.35*z, 0, Math.PI*2);
       ctx.fill();
     }
 
-    if (z >= 0.78) {
-      let ny = p.y + 12 * z;
+    if (z >= 0.72) {
+      let ny = p.y + 13 * z;
       let overlaps = false;
       for (const r of placedRects) {
-        if (Math.abs(p.x - r.x) < 60 && Math.abs(ny - r.y) < 18) overlaps = true;
+        if (Math.abs(p.x - r.x) < 62 && Math.abs(ny - r.y) < 18) overlaps = true;
       }
-      if (!overlaps) {
+      if (!overlaps && !inHudZones(p.x, ny)) {
         placedRects.push({ x: p.x, y: ny });
         ctx.font = `700 ${Math.max(9.5, Math.round(10 * z))}px -apple-system, "Noto Sans TC", sans-serif`;
         ctx.textAlign = 'center';
-        ctx.fillStyle = 'rgba(250, 247, 240, 0.86)';
+        ctx.fillStyle = 'rgba(250, 247, 240, 0.88)';
         const nw = ctx.measureText(npc.name).width;
-        ctx.beginPath(); ctx.roundRect(p.x - nw/2 - 4, ny - 7, nw + 8, 14, 4); ctx.fill();
+        ctx.beginPath(); ctx.roundRect(p.x - nw/2 - 4.5, ny - 7, nw + 9, 14, 4); ctx.fill();
         ctx.fillStyle = '#1E1B18';
         ctx.fillText(npc.name, p.x, ny + 3.5);
       }
@@ -2273,22 +2590,22 @@ function drawSouthwestMistyShips() {
   const gy = state.phase >= 2 ? ships.phase2Gy : ships.gy;
   const p = gridToScreen(gx, gy);
   const z = cam.zoom;
-  if (p.x < -120 || p.x > viewW + 120 || p.y < -120 || p.y > viewH + 120) return;
+  if (p.x < -140 || p.x > viewW + 140 || p.y < -140 || p.y > viewH + 140) return;
 
   ctx.save();
-  const mist = ctx.createRadialGradient(p.x, p.y, 10*z, p.x, p.y, 85*z);
-  mist.addColorStop(0, 'rgba(244, 239, 226, 0.74)');
+  const mist = ctx.createRadialGradient(p.x, p.y, 12*z, p.x, p.y, 96*z);
+  mist.addColorStop(0, 'rgba(244, 239, 226, 0.78)');
   mist.addColorStop(1, 'rgba(244, 239, 226, 0)');
   ctx.fillStyle = mist;
-  ctx.beginPath(); ctx.arc(p.x, p.y, 85*z, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(p.x, p.y, 96*z, 0, Math.PI*2); ctx.fill();
 
   const bob = Math.sin(elapsed * 1.1) * 1.8 * z;
-  for (const [ox, oy, sc] of [[0, 0, 1.0], [-26*z, 12*z, 0.72]]) {
+  for (const [ox, oy, sc] of [[0, 0, 1.05], [-30*z, 14*z, 0.74]]) {
     ctx.save();
     ctx.translate(p.x + ox, p.y + oy + bob);
     ctx.scale(sc * z, sc * z);
     ctx.strokeStyle = state.phase >= 2 ? 'rgba(30, 27, 24, 0.48)' : 'rgba(30, 27, 24, 0.28)';
-    ctx.lineWidth = 1.2;
+    ctx.lineWidth = 1.15;
     ctx.beginPath();
     ctx.moveTo(-14, 2); ctx.lineTo(-10, 7); ctx.lineTo(11, 7); ctx.lineTo(15, 0); ctx.closePath(); ctx.stroke();
     for (const [mx, mh] of [[-7, 16], [0, 22], [7, 15]]) {
@@ -2303,34 +2620,32 @@ function drawSouthwestMistyShips() {
 }
 
 // ============================================================
-// ENGINEERING BLUEPRINT TRACING-PAPER OVERLAY
-// Strictly ONE deep blueprint blue (#1D3E63) + 3 Line-Weight Tiers + Zero Duplicate Labels!
+// WARM FROSTED VELLUM TRACING-PAPER OVERLAY (`今昔透視`)
+// ZERO Clipart Icons, ZERO Cold Blue Grid — Museum Cartography Only!
 // ============================================================
-function drawBlueprintTracingOverlay(alpha) {
+function drawVellumTracingOverlay(alpha) {
   const z = cam.zoom;
   ctx.save();
   ctx.globalAlpha = alpha;
 
-  // 1. Translucent Architect's Tracing Vellum Wash + Ultra-faint Drafting Grid
-  ctx.fillStyle = 'rgba(244, 247, 251, 0.54)';
+  // 1. Warm Frosted Translucent Rice-White Tracing Vellum (softens & gently desaturates 1620s watercolor below)
+  ctx.fillStyle = 'rgba(249, 245, 236, 0.64)';
   ctx.fillRect(0, 0, viewW, viewH);
+  if (vellumPattern) {
+    ctx.fillStyle = vellumPattern;
+    ctx.fillRect(0, 0, viewW, viewH);
+  }
 
-  ctx.strokeStyle = 'rgba(29, 62, 99, 0.055)';
-  ctx.lineWidth = 0.65;
-  const gStep = 28;
-  ctx.beginPath();
-  for (let x = 0; x < viewW; x += gStep) { ctx.moveTo(x, 0); ctx.lineTo(x, viewH); }
-  for (let y = 0; y < viewH; y += gStep) { ctx.moveTo(0, y); ctx.lineTo(viewW, y); }
-  ctx.stroke();
-
-  // 2. Smooth Organic Curved Modern District Outlines (Soft Blueprint Blue Dash — NO Red Triangles!)
+  // 2. Clean Monochrome Slate-Ink Modern Tainan District Outlines (5 districts, smooth dashed contours)
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
   for (const d of WORLD.modernDistricts) {
     const pts = d.curvePoly.map(([gx, gy]) => gridToScreen(gx, gy));
     ctx.save();
-    ctx.strokeStyle = 'rgba(29, 62, 99, 0.34)';
-    ctx.fillStyle = 'rgba(29, 62, 99, 0.035)';
-    ctx.lineWidth = 1.2 * z;
-    ctx.setLineDash([6 * z, 5 * z]);
+    ctx.strokeStyle = 'rgba(44, 63, 82, 0.46)';
+    ctx.fillStyle = 'rgba(44, 63, 82, 0.025)';
+    ctx.lineWidth = 1.25 * z;
+    ctx.setLineDash([7 * z, 5 * z]);
     ctx.beginPath();
     const n = pts.length;
     for (let i = 0; i < n; i++) {
@@ -2345,178 +2660,169 @@ function drawBlueprintTracingOverlay(alpha) {
     ctx.restore();
   }
 
-  // 3. Modern Riverside Bike Path (Single Blueprint Blue Dash along Wanli Creek)
+  // 3. Modern Indicator Cartographic Lines (National Hwy 1, Provincial Expy 84, Modern Coastline Comparison)
+  // (a) 國道 1 號（中山高速公路：南北向貫穿下營、麻豆東側往善化／南科）
+  const hwy1 = [[32, 10], [40, 22], [48.5, 34.5], [57, 47], [66, 59], [74, 70]];
   ctx.save();
-  ctx.strokeStyle = 'rgba(29, 62, 99, 0.68)';
-  ctx.lineWidth = 1.6 * z;
-  ctx.setLineDash([5 * z, 4 * z]);
-  const bikePts = [[9,18.2],[12,15.8],[14,14.2],[17,11.6],[19.5,9.6]];
+  ctx.strokeStyle = 'rgba(44, 63, 82, 0.72)';
+  ctx.lineWidth = 2.6 * z;
   ctx.beginPath();
-  bikePts.forEach(([gx, gy], i) => {
+  hwy1.forEach(([gx, gy], i) => {
     const p = gridToScreen(gx, gy);
     if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
   });
   ctx.stroke();
-  const bp = gridToScreen(14.0, 14.2);
-  drawSingleBlueprintBadge(bp.x, bp.y - 16*z, '河堤自行車道', null);
+  ctx.strokeStyle = 'rgba(249, 245, 236, 0.92)';
+  ctx.lineWidth = 1.0 * z;
+  ctx.stroke();
   ctx.restore();
 
-  // 4. Three-Tier Line-Weight Engineering Blueprint Buildings (Aligned Directly Over Each 1620s Village!)
-  drawAlignedBlueprintBuildings(z);
+  // (b) 台 84 線（東西向快速道路：橫貫昔日學甲內海、麻豆北側往東）
+  const expy84 = [[12, 42], [23, 36.5], [34, 31.5], [44.5, 27.5], [56, 22.5]];
+  ctx.save();
+  ctx.strokeStyle = 'rgba(44, 63, 82, 0.62)';
+  ctx.lineWidth = 1.75 * z;
+  ctx.setLineDash([8 * z, 4 * z]);
+  ctx.beginPath();
+  expy84.forEach(([gx, gy], i) => {
+    const p = gridToScreen(gx, gy);
+    if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+  });
+  ctx.stroke();
+  ctx.restore();
 
-  // 5. Exactly ONE Clean Blueprint Pill per Modern District (Zero Duplicates!)
+  // (c) 現代海岸線對照線（遠西沙洲外側：呈現 400 年來潟湖陸化邊界）
+  const modCoast = [[8.5, 35], [15.5, 42.5], [22.5, 50], [29.5, 57.5], [36, 65]];
+  ctx.save();
+  ctx.strokeStyle = 'rgba(44, 63, 82, 0.68)';
+  ctx.lineWidth = 1.5 * z;
+  ctx.setLineDash([10 * z, 4 * z, 2 * z, 4 * z]);
+  ctx.beginPath();
+  modCoast.forEach(([gx, gy], i) => {
+    const p = gridToScreen(gx, gy);
+    if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+  });
+  ctx.stroke();
+  ctx.restore();
+
+  // Route Shields (clean compact cartographic markers)
+  const drawShield = (gx, gy, label) => {
+    const p = gridToScreen(gx, gy);
+    if (p.x < 18 || p.x > viewW - 68 || p.y < 82 || p.y > viewH - 82) return;
+    ctx.save();
+    ctx.font = '800 9.5px -apple-system, "Noto Sans TC", sans-serif';
+    const tw = ctx.measureText(label).width;
+    const bw = tw + 12, bh = 17;
+    ctx.fillStyle = '#2C3F52';
+    ctx.beginPath(); ctx.roundRect(p.x - bw/2, p.y - bh/2, bw, bh, 4); ctx.fill();
+    ctx.fillStyle = '#FAF7F0';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(label, p.x, p.y + 0.5);
+    ctx.restore();
+  };
+  drawShield(50.5, 37.5, '國1・麻豆交流道');
+  drawShield(28.5, 34.0, '台84線');
+  drawShield(19.0, 46.5, '今・現代海岸線');
+
+  // 4. Face-Avoiding, Roof-Avoiding, Zero-Duplicate Modern District & POI Labels
+  const npcAvoid = WORLD.npcs.map(npc => {
+    const p = gridToScreen(npc.gx, npc.gy);
+    return { x: p.x, y: p.y - 26 * z, rx: 46, ry: 36 };
+  });
+  const placed = [];
+
+  const placeSafeLabel = (gx, gy, title, sub, isPoi = false) => {
+    const p = gridToScreen(gx, gy);
+    let lx = p.x, ly = p.y;
+    if (lx < -50 || lx > viewW + 50 || ly < 78 || ly > viewH - 78) return;
+
+    for (const av of npcAvoid) {
+      if (Math.abs(lx - av.x) < av.rx + 42 && Math.abs(ly - av.y) < av.ry + 18) {
+        ly = av.y + av.ry + 24;
+      }
+    }
+    for (const r of placed) {
+      if (Math.abs(lx - r.x) < 96 && Math.abs(ly - r.y) < 34) {
+        ly = r.y + 36;
+      }
+    }
+    if (lx + 46 > viewW - 60 && ly < 236) return;
+    if (ly < 80 || ly > viewH - 80) return;
+
+    placed.push({ x: lx, y: ly });
+    if (isPoi) {
+      drawTracingPoiPin(lx, ly, title);
+    } else {
+      drawTracingDistrictBadge(lx, ly, title, sub);
+    }
+  };
+
   for (const d of WORLD.modernDistricts) {
-    const p = gridToScreen(d.alignGx, d.alignGy);
-    if (p.x < -80 || p.x > viewW + 80 || p.y < 74 || p.y > viewH - 80) continue;
-    drawSingleBlueprintBadge(p.x, p.y + 30 * z, d.label, d.sub);
+    placeSafeLabel(d.labelGx, d.labelGy, d.label, d.sub, false);
+  }
+  for (const poi of (WORLD.modernPois || [])) {
+    placeSafeLabel(poi.gx, poi.gy, poi.label, null, true);
+  }
+
+  // Cartographic note inside western lagoon explaining 400 years of silting
+  const lagNote = gridToScreen(21.0, 32.0);
+  if (lagNote.x > 30 && lagNote.x < viewW - 30 && lagNote.y > 90 && lagNote.y < viewH - 90) {
+    ctx.save();
+    ctx.font = '700 10.5px -apple-system, "Noto Sans TC", sans-serif';
+    ctx.fillStyle = 'rgba(44, 63, 82, 0.76)';
+    ctx.textAlign = 'center';
+    ctx.fillText('← 昔日倒風內海，今已陸化為學甲・麻豆內陸 →', lagNote.x, lagNote.y);
+    ctx.restore();
   }
 
   ctx.restore();
 }
 
-function drawAlignedBlueprintBuildings(z) {
-  const outer  = () => { ctx.strokeStyle = 'rgba(29, 62, 99, 0.92)'; ctx.lineWidth = 2.1 * z; };
-  const struct = () => { ctx.strokeStyle = 'rgba(29, 62, 99, 0.72)'; ctx.lineWidth = 1.15 * z; };
-  const detail = () => { ctx.strokeStyle = 'rgba(29, 62, 99, 0.46)'; ctx.lineWidth = 0.65 * z; };
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
-
-  // (1) 麻豆區（對齊麻豆社 12.6, 9.6）：總爺紅樓拱廊＋麻豆交流道＋麻豆碗粿
-  {
-    const p = gridToScreen(12.6, 9.6);
-    ctx.save(); ctx.translate(p.x, p.y);
-    // Zongye Red Hall (Tier 1 outer contour)
-    outer(); ctx.fillStyle = 'rgba(29,62,99,0.06)';
-    ctx.beginPath(); ctx.moveTo(-42*z,-6*z); ctx.lineTo(-14*z,-22*z); ctx.lineTo(14*z,-6*z); ctx.lineTo(14*z,14*z); ctx.lineTo(-42*z,14*z); ctx.closePath();
-    ctx.fill(); ctx.stroke();
-    // Tier 2 structure (2-story balcony + arches)
-    struct();
-    ctx.beginPath(); ctx.moveTo(-42*z,-6*z); ctx.lineTo(14*z,-6*z); ctx.moveTo(-40*z,4*z); ctx.lineTo(12*z,4*z); ctx.stroke();
-    for (const ax of [-32, -19, -6, 6]) {
-      ctx.beginPath(); ctx.arc(ax*z, 10*z, 4*z, Math.PI, 0); ctx.stroke();
-    }
-    // Tier 3 fine hatching + Highway 1 interchange curves + bowl of Madou Wa-Guei
-    detail();
-    ctx.beginPath(); ctx.moveTo(-34*z,-10*z); ctx.lineTo(-14*z,-20*z); ctx.lineTo(6*z,-10*z); ctx.stroke();
-    // Interchange right beside it
-    outer(); ctx.beginPath(); ctx.moveTo(18*z,-12*z); ctx.quadraticCurveTo(38*z,-18*z,54*z,-8*z); ctx.moveTo(36*z,-26*z); ctx.lineTo(32*z,6*z); ctx.stroke();
-    struct(); ctx.beginPath(); ctx.arc(34*z,-12*z,8*z,0,Math.PI*1.35); ctx.stroke();
-    // Bowl of Wa-Guei (麻豆碗粿)
-    struct(); ctx.beginPath(); ctx.arc(36*z, 10*z, 7*z, 0, Math.PI); ctx.stroke();
-    detail(); ctx.beginPath(); ctx.ellipse(36*z, 10*z, 7*z, 2.5*z, 0, 0, Math.PI*2); ctx.moveTo(39*z,9*z); ctx.lineTo(45*z,3*z); ctx.stroke();
-    ctx.restore();
-  }
-
-  // (2) 麻豆港（對齊水堀頭 8.6, 7.6）：倒風內海故事館斜牆
-  {
-    const p = gridToScreen(8.6, 7.6);
-    ctx.save(); ctx.translate(p.x, p.y);
-    outer(); ctx.fillStyle = 'rgba(29,62,99,0.06)';
-    ctx.beginPath(); ctx.moveTo(-24*z,-12*z); ctx.lineTo(26*z,-18*z); ctx.lineTo(20*z,10*z); ctx.lineTo(-28*z,10*z); ctx.closePath();
-    ctx.fill(); ctx.stroke();
-    struct(); ctx.strokeRect(-6*z, -1*z, 12*z, 11*z);
-    detail();
-    for (const wy of [-8, -2, 4]) {
-      ctx.beginPath(); ctx.moveTo(-24*z, wy*z); ctx.quadraticCurveTo(0, (wy-3)*z, 22*z, (wy-1)*z); ctx.stroke();
-    }
-    ctx.restore();
-  }
-
-  // (3) 佳里區（對齊蕭壠社 6.4, 15.0）：金唐殿重簷燕尾＋蕭壠倉庫
-  {
-    const p = gridToScreen(6.4, 15.0);
-    ctx.save(); ctx.translate(p.x, p.y);
-    outer(); ctx.fillStyle = 'rgba(29,62,99,0.06)';
-    ctx.beginPath(); ctx.moveTo(-38*z,-4*z); ctx.quadraticCurveTo(-18*z,-20*z,2*z,-4*z); ctx.lineTo(2*z,12*z); ctx.lineTo(-38*z,12*z); ctx.closePath();
-    ctx.fill(); ctx.stroke();
-    struct(); ctx.beginPath(); ctx.moveTo(-32*z,-10*z); ctx.quadraticCurveTo(-18*z,-24*z,-4*z,-10*z); ctx.stroke();
-    ctx.strokeRect(-24*z, 1*z, 12*z, 11*z);
-    detail(); ctx.beginPath(); ctx.moveTo(-30*z,-4*z); ctx.lineTo(-30*z,12*z); ctx.moveTo(-6*z,-4*z); ctx.lineTo(-6*z,12*z); ctx.stroke();
-    // Sialong twin warehouse next to it
-    outer(); ctx.beginPath(); ctx.moveTo(8*z,0); ctx.lineTo(22*z,-12*z); ctx.lineTo(36*z,0); ctx.lineTo(36*z,12*z); ctx.lineTo(8*z,12*z); ctx.closePath(); ctx.stroke();
-    detail(); ctx.strokeRect(17*z, 3*z, 10*z, 9*z);
-    ctx.restore();
-  }
-
-  // (4) 善化區（對齊目加溜灣社 17.6, 17.2）：南科台積 Fab 18 ＋ 善化啤酒廠大酒瓶
-  {
-    const p = gridToScreen(17.6, 17.2);
-    ctx.save(); ctx.translate(p.x, p.y);
-    outer(); ctx.fillStyle = 'rgba(29,62,99,0.06)';
-    ctx.fillRect(-44*z, -10*z, 56*z, 22*z); ctx.strokeRect(-44*z, -10*z, 56*z, 22*z);
-    struct();
-    ctx.strokeRect(-38*z, -20*z, 6*z, 10*z); ctx.strokeRect(-28*z, -23*z, 6*z, 13*z); ctx.strokeRect(-18*z, -20*z, 6*z, 10*z);
-    ctx.beginPath(); ctx.moveTo(-44*z,-2*z); ctx.lineTo(12*z,-2*z); ctx.moveTo(-44*z,5*z); ctx.lineTo(12*z,5*z); ctx.stroke();
-    detail();
-    for (const fx of [-30, -16, -2]) { ctx.beginPath(); ctx.moveTo(fx*z,-10*z); ctx.lineTo(fx*z,12*z); ctx.stroke(); }
-    // Shanhua Brewery Giant Beer Bottle
-    outer();
-    ctx.beginPath();
-    ctx.moveTo(24*z,-26*z); ctx.lineTo(30*z,-26*z); ctx.lineTo(30*z,-16*z); ctx.lineTo(35*z,-9*z);
-    ctx.lineTo(35*z,12*z); ctx.lineTo(19*z,12*z); ctx.lineTo(19*z,-9*z); ctx.lineTo(24*z,-16*z);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-    struct(); ctx.strokeRect(21*z,-3*z,12*z,9*z);
-    ctx.restore();
-  }
-
-  // (5) 學甲區（對齊西北倒風內海 4.8, 9.4）：學甲慈濟宮＋魚塭與架高光電板
-  {
-    const p = gridToScreen(4.8, 9.4);
-    ctx.save(); ctx.translate(p.x, p.y);
-    // Solar-panel fishpond isometric grid
-    outer(); ctx.fillStyle = 'rgba(29,62,99,0.07)';
-    ctx.beginPath(); ctx.moveTo(-36*z,0); ctx.lineTo(-10*z,-13*z); ctx.lineTo(16*z,0); ctx.lineTo(-10*z,13*z); ctx.closePath();
-    ctx.fill(); ctx.stroke();
-    struct();
-    ctx.beginPath(); ctx.moveTo(6*z,2*z); ctx.lineTo(32*z,-11*z); ctx.lineTo(54*z,0); ctx.lineTo(28*z,13*z); ctx.closePath(); ctx.stroke();
-    detail();
-    ctx.beginPath();
-    ctx.moveTo(-24*z,-6*z); ctx.lineTo(2*z,7*z); ctx.moveTo(-14*z,-10*z); ctx.lineTo(12*z,3*z);
-    ctx.moveTo(-24*z,6*z); ctx.lineTo(2*z,-7*z);
-    ctx.stroke();
-    ctx.restore();
-  }
-
-  // (6) 下營區（對齊茅港尾 9.6, 3.6）：茅港尾天后宮
-  {
-    const p = gridToScreen(9.6, 3.6);
-    ctx.save(); ctx.translate(p.x, p.y);
-    outer(); ctx.fillStyle = 'rgba(29,62,99,0.06)';
-    ctx.beginPath(); ctx.moveTo(-24*z,0); ctx.quadraticCurveTo(0,-16*z,24*z,0); ctx.lineTo(24*z,12*z); ctx.lineTo(-24*z,12*z); ctx.closePath();
-    ctx.fill(); ctx.stroke();
-    struct(); ctx.strokeRect(-8*z, 2*z, 16*z, 10*z);
-    detail(); ctx.beginPath(); ctx.moveTo(-14*z,-6*z); ctx.lineTo(14*z,-6*z); ctx.stroke();
-    ctx.restore();
-  }
-}
-
-function drawSingleBlueprintBadge(x, y, title, sub) {
+function drawTracingDistrictBadge(x, y, title, sub) {
   ctx.save();
   ctx.font = '800 11.5px -apple-system, "Noto Sans TC", sans-serif';
   const t1 = ctx.measureText(title).width;
   ctx.font = '600 9.5px -apple-system, "Noto Sans TC", sans-serif';
   const t2 = sub ? ctx.measureText(sub).width : 0;
-  const bw = Math.max(t1 + 16, t2 + 12) + 8;
+  const bw = Math.max(t1 + 16, t2 + 14) + 8;
   const bh = sub ? 32 : 20;
 
-  ctx.fillStyle = 'rgba(250, 252, 255, 0.94)';
-  ctx.strokeStyle = 'rgba(29, 62, 99, 0.88)';
-  ctx.lineWidth = 1.4;
-  ctx.beginPath(); ctx.roundRect(x - bw/2, y - bh/2, bw, bh, 8); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = 'rgba(252, 249, 243, 0.94)';
+  ctx.strokeStyle = 'rgba(44, 63, 82, 0.85)';
+  ctx.lineWidth = 1.25;
+  ctx.beginPath(); ctx.roundRect(x - bw/2, y - bh/2, bw, bh, 7); ctx.fill(); ctx.stroke();
 
-  ctx.fillStyle = '#1D3E63';
+  ctx.fillStyle = '#2C3F52';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   if (sub) {
     ctx.font = '800 11.5px -apple-system, "Noto Sans TC", sans-serif';
     ctx.fillText(title, x, y - 6);
     ctx.font = '600 9.5px -apple-system, "Noto Sans TC", sans-serif';
-    ctx.fillStyle = 'rgba(29, 62, 99, 0.78)';
+    ctx.fillStyle = 'rgba(44, 63, 82, 0.76)';
     ctx.fillText(sub, x, y + 7.5);
   } else {
     ctx.font = '700 10px -apple-system, "Noto Sans TC", sans-serif';
     ctx.fillText(title, x, y + 0.5);
   }
+  ctx.restore();
+}
+
+function drawTracingPoiPin(x, y, title) {
+  ctx.save();
+  ctx.font = '700 10px -apple-system, "Noto Sans TC", sans-serif';
+  const tw = ctx.measureText(title).width;
+  const bw = tw + 18, bh = 18;
+  ctx.fillStyle = 'rgba(252, 249, 243, 0.92)';
+  ctx.strokeStyle = 'rgba(44, 63, 82, 0.72)';
+  ctx.lineWidth = 1.1;
+  ctx.setLineDash([3, 2]);
+  ctx.beginPath(); ctx.roundRect(x - bw/2, y - bh/2, bw, bh, 99); ctx.fill(); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = '#2C3F52';
+  ctx.beginPath(); ctx.arc(x - bw/2 + 7, y, 2.2, 0, Math.PI*2); ctx.fill();
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(title, x + 3, y + 0.5);
   ctx.restore();
 }
 
@@ -2526,7 +2832,7 @@ function drawPaperTag(x, y, text, bg, fg, dotColor) {
   const tw = ctx.measureText(text).width;
   const bw = tw + (dotColor ? 24 : 16);
   const bh = 20;
-  ctx.fillStyle = bg; ctx.strokeStyle = fg; ctx.lineWidth = 1.3;
+  ctx.fillStyle = bg; ctx.strokeStyle = fg; ctx.lineWidth = 1.25;
   ctx.beginPath(); ctx.roundRect(x - bw/2, y - bh/2, bw, bh, 99); ctx.fill(); ctx.stroke();
   if (dotColor) {
     const dx = x - bw/2 + 9.5;
@@ -2546,20 +2852,20 @@ function drawQuestDirectionArrow() {
   const q = getActiveQuest();
   if (!q || tracingAlpha > 0.5) return;
   const tp = gridToScreen(q.targetGx, q.targetGy);
-  const marginX = 30, topPad = 112, botPad = 96;
+  const marginX = 28, topPad = 112, botPad = 88;
   if (tp.x >= marginX && tp.x <= viewW - marginX && tp.y >= topPad && tp.y <= viewH - botPad) return;
 
   const cx = viewW / 2, cy = viewH / 2;
   const ang = Math.atan2(tp.y - cy, tp.x - cx);
-  const maxRx = viewW / 2 - 26;
-  const maxRy = viewH / 2 - 108;
+  const maxRx = viewW / 2 - 24;
+  const maxRy = viewH / 2 - 102;
   const cos = Math.cos(ang), sin = Math.sin(ang);
   const scale = Math.min(
     Math.abs(cos) > 0.01 ? maxRx / Math.abs(cos) : 9999,
     Math.abs(sin) > 0.01 ? maxRy / Math.abs(sin) : 9999
   );
   const ax = cx + cos * scale;
-  const ay = Math.max(114, Math.min(viewH - 96, cy + sin * scale));
+  const ay = Math.max(114, Math.min(viewH - 88, cy + sin * scale));
 
   ctx.save();
   ctx.translate(ax, ay);
@@ -2575,7 +2881,7 @@ function drawQuestDirectionArrow() {
 }
 
 // ============================================================
-// INPUT: Single-Handed Tap + Smooth Drag + In-Canvas Two-Finger Pinch Zoom!
+// INPUT: Single-Handed Tap + Clamped Smooth Drag + In-Canvas Pinch Zoom
 // ============================================================
 const activePointers = new Map();
 let isDragging = false;
@@ -2629,10 +2935,11 @@ canvas.addEventListener('pointermove', e => {
       cam.manualPan = true;
     }
     if (isDragging) {
-      cam.targetX = camStartX + dx / cam.zoom;
-      cam.targetY = camStartY + dy / cam.zoom;
-      cam.x = cam.targetX;
-      cam.y = cam.targetY;
+      const c = clampCameraTarget(camStartX + dx / cam.zoom, camStartY + dy / cam.zoom);
+      cam.targetX = c.x;
+      cam.targetY = c.y;
+      cam.x = c.x;
+      cam.y = c.y;
     }
   }
 });
@@ -2650,17 +2957,17 @@ function handlePointerEnd(e) {
   const ships = WORLD.easterEggs.mistyShips;
   const sx = state.phase >= 2 ? ships.phase2Gx : ships.gx;
   const sy = state.phase >= 2 ? ships.phase2Gy : ships.gy;
-  if (Math.hypot(g.gx - sx, g.gy - sy) < 1.9) {
+  if (Math.hypot(g.gx - sx, g.gy - sy) < 2.6) {
     state.shipsSeen = true;
     saveState();
     showToast(state.phase >= 2 ? ships.narrationPhase2 : ships.narrationPhase1);
     return;
   }
 
-  // 2. East Meadow 覆草獵鹿窟 Easter Egg (Single-layer story card + button to inspect glossary!)
+  // 2. East Meadow 覆草獵鹿窟 Easter Egg
   const pit = WORLD.easterEggs.deerPit;
-  if (Math.hypot(g.gx - pit.gx, g.gy - pit.gy) < 1.35) {
-    setPlayerDestination(pit.gx - 0.6, pit.gy + 0.5);
+  if (Math.hypot(g.gx - pit.gx, g.gy - pit.gy) < 1.6) {
+    setPlayerDestination(pit.gx - 0.7, pit.gy + 0.6);
     cam.manualPan = false;
     state.deerPitFound = true;
     if (!state.unlockedGlossary.includes(pit.glossaryId)) {
@@ -2675,21 +2982,21 @@ function handlePointerEnd(e) {
     return;
   }
 
-  // 3. Click on any NPC (covers both character body and floating speech bubble above head!)
+  // 3. Click on any NPC (covers character body & floating speech bubble above head!)
   for (const npc of WORLD.npcs) {
     const np = gridToScreen(npc.gx, npc.gy);
     const z = cam.zoom;
-    if (Math.abs(pt.x - np.x) < 30 * z && pt.y >= np.y - 78 * z && pt.y <= np.y + 18 * z) {
-      setPlayerDestination(npc.gx + 0.65, npc.gy + 0.65);
+    if (Math.abs(pt.x - np.x) < 30 * z && pt.y >= np.y - 84 * z && pt.y <= np.y + 18 * z) {
+      setPlayerDestination(npc.gx + 0.9, npc.gy + 0.8);
       cam.manualPan = false;
       openNpcDialogue(npc);
       return;
     }
   }
 
-  // 4. Tap directly on Mada / Dog -> instant pet-dog animation!
+  // 4. Tap directly on Mada -> pet-dog animation!
   const mp = gridToScreen(player.gx, player.gy);
-  if (!player.inWater && Math.hypot(pt.x - mp.x, pt.y - (mp.y - 20 * cam.zoom)) < 28 * cam.zoom) {
+  if (!player.inWater && Math.hypot(pt.x - mp.x, pt.y - (mp.y - 24 * cam.zoom)) < 28 * cam.zoom) {
     player.path = [];
     player.idleTimer = 5;
     player.idlePose = 'pet_dog';
@@ -2713,7 +3020,7 @@ document.getElementById('btn-tracing').addEventListener('click', () => {
   tracingMode = !tracingMode;
   document.getElementById('btn-tracing').classList.toggle('active', tracingMode);
   updateCountersUI();
-  showToast(tracingMode ? '已覆上深藍工程藍圖硫酸紙：對照今日台南五區' : '收起硫酸紙，回到 1620s 倒風內海');
+  showToast(tracingMode ? '已覆上霧面描圖紙：對照今日台南行政區與海岸線' : '收起描圖紙，回到 1620s 倒風內海');
 });
 document.getElementById('btn-chronicle').addEventListener('click', () => openChronicleModal('postcards'));
 document.getElementById('btn-close-chronicle').addEventListener('click', () => {
@@ -2721,11 +3028,12 @@ document.getElementById('btn-close-chronicle').addEventListener('click', () => {
 });
 document.getElementById('btn-reset-progress').addEventListener('click', () => {
   state = defaultState();
+  player.hasMoved = false;
   saveState();
   updateCountersUI();
   updateQuestPill();
   renderChronicleModal();
-  showToast('已重置探索進度，回到 1620s 初麻豆社');
+  showToast('已重置探索進度（倒風見聞錄 0/6）');
 });
 document.getElementById('tab-postcards').addEventListener('click', () => { activeTab = 'postcards'; selectedPostcardId = null; renderChronicleModal(); });
 document.getElementById('tab-glossary').addEventListener('click', () => { activeTab = 'glossary'; renderChronicleModal(); });
@@ -2733,12 +3041,12 @@ document.getElementById('btn-close-gloss').addEventListener('click', closeGlossa
 
 document.getElementById('btn-compass').addEventListener('click', () => {
   cam.manualPan = false;
-  cam.targetZoom = 0.96;
+  cam.targetZoom = 1.0;
   centerCameraOn(player.gx, player.gy, false);
   showToast('正北朝上・已回到麻達與黑土狗身邊');
 });
 document.getElementById('btn-zoom-in').addEventListener('click', () => {
-  cam.targetZoom = Math.min(1.65, cam.targetZoom + 0.18);
+  cam.targetZoom = Math.min(1.6, cam.targetZoom + 0.18);
 });
 document.getElementById('btn-zoom-out').addEventListener('click', () => {
   cam.targetZoom = Math.max(0.55, cam.targetZoom - 0.18);
@@ -2769,7 +3077,7 @@ window.addEventListener('resize', resize);
 
 async function boot() {
   resize();
-  loadState();
+  buildVellumTexture();
 
   const [mRes, wRes, gRes] = await Promise.all([
     fetch('assets/manifest.json'),
@@ -2779,7 +3087,8 @@ async function boot() {
   MANIFEST = await mRes.json();
   WORLD = await wRes.json();
   GLOSSARY = await gRes.json();
-  GRID = WORLD.gridSize || 22;
+  GRID = WORLD.gridSize || 56;
+  loadState();
 
   const entries = Object.entries(MANIFEST.sprites);
   await Promise.all(entries.map(([key, info]) => new Promise(resolve => {
@@ -2792,8 +3101,8 @@ async function boot() {
   buildWorldMap();
   player.gx = WORLD.startTile.gx;
   player.gy = WORLD.startTile.gy;
-  dog.gx = player.gx - 0.6;
-  dog.gy = player.gy + 0.3;
+  dog.gx = player.gx - 0.85;
+  dog.gy = player.gy + 0.55;
   centerCameraOn(player.gx, player.gy, true);
 
   assetsReady = true;

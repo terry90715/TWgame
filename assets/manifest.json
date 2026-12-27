@@ -5,98 +5,212 @@
     "main_house": {
       "src": "assets/sprites/main_house.png",
       "anchorX": 0.5,
-      "anchorY": 0.82,
-      "displayW": 126
+      "anchorY": 0.84,
+      "displayH": 134,
+      "displayW": 151
     },
     "gongxie": {
       "src": "assets/sprites/gongxie.png",
       "anchorX": 0.5,
-      "anchorY": 0.82,
-      "displayW": 142
+      "anchorY": 0.84,
+      "displayH": 122,
+      "displayW": 179
     },
     "granary": {
       "src": "assets/sprites/granary.png",
       "anchorX": 0.5,
       "anchorY": 0.88,
-      "displayW": 96
+      "displayH": 138,
+      "displayW": 95
     },
     "hunter": {
       "src": "assets/sprites/hunter.png",
       "anchorX": 0.5,
       "anchorY": 0.92,
-      "displayW": 44
+      "displayH": 58,
+      "displayW": 37
     },
-    "dog": {
-      "src": "assets/sprites/dog.png",
-      "anchorX": 0.5,
-      "anchorY": 0.9,
-      "displayW": 34
-    },
-    "villager_f": {
-      "src": "assets/sprites/villager_f.png",
+    "hunter_walk_1": {
+      "src": "assets/sprites/hunter_walk_1.png",
       "anchorX": 0.5,
       "anchorY": 0.92,
+      "displayH": 58,
+      "displayW": 37
+    },
+    "hunter_walk_2": {
+      "src": "assets/sprites/hunter_walk_2.png",
+      "anchorX": 0.5,
+      "anchorY": 0.92,
+      "displayH": 58,
       "displayW": 34
     },
-    "deer": {
-      "src": "assets/sprites/deer.png",
+    "hunter_walk_3": {
+      "src": "assets/sprites/hunter_walk_3.png",
       "anchorX": 0.5,
-      "anchorY": 0.9,
-      "displayW": 46
+      "anchorY": 0.92,
+      "displayH": 58,
+      "displayW": 37
     },
-    "mada_raft": {
-      "src": "assets/sprites/mada_raft.png",
+    "hunter_walk_4": {
+      "src": "assets/sprites/hunter_walk_4.png",
       "anchorX": 0.5,
-      "anchorY": 0.8,
-      "displayW": 94
+      "anchorY": 0.92,
+      "displayH": 58,
+      "displayW": 35
     },
     "hunter_drink": {
       "src": "assets/sprites/hunter_drink.png",
       "anchorX": 0.5,
       "anchorY": 0.92,
-      "displayW": 44
+      "displayH": 58,
+      "displayW": 26
     },
     "hunter_scratch": {
       "src": "assets/sprites/hunter_scratch.png",
       "anchorX": 0.5,
       "anchorY": 0.92,
-      "displayW": 44
+      "displayH": 58,
+      "displayW": 24
+    },
+    "mada_raft": {
+      "src": "assets/sprites/mada_raft.png",
+      "anchorX": 0.5,
+      "anchorY": 0.78,
+      "displayH": 94,
+      "displayW": 139
+    },
+    "dog": {
+      "src": "assets/sprites/dog.png",
+      "anchorX": 0.5,
+      "anchorY": 0.9,
+      "displayH": 29,
+      "displayW": 24
     },
     "dog_sit": {
       "src": "assets/sprites/dog_sit.png",
       "anchorX": 0.5,
       "anchorY": 0.9,
-      "displayW": 30
+      "displayH": 27,
+      "displayW": 22
     },
-    "villager_f2": {
-      "src": "assets/sprites/villager_f2.png",
+    "dog_run_1": {
+      "src": "assets/sprites/dog_run_1.png",
       "anchorX": 0.5,
       "anchorY": 0.92,
-      "displayW": 34
+      "displayH": 28,
+      "displayW": 33
     },
-    "betel_trees": {
-      "src": "assets/sprites/betel_trees.png",
+    "dog_run_2": {
+      "src": "assets/sprites/dog_run_2.png",
+      "anchorX": 0.5,
+      "anchorY": 0.92,
+      "displayH": 28,
+      "displayW": 30
+    },
+    "dog_run_3": {
+      "src": "assets/sprites/dog_run_3.png",
+      "anchorX": 0.5,
+      "anchorY": 0.92,
+      "displayH": 28,
+      "displayW": 31
+    },
+    "dog_run_4": {
+      "src": "assets/sprites/dog_run_4.png",
+      "anchorX": 0.5,
+      "anchorY": 0.92,
+      "displayH": 28,
+      "displayW": 30
+    },
+    "deer": {
+      "src": "assets/sprites/deer.png",
       "anchorX": 0.5,
       "anchorY": 0.9,
-      "displayW": 94
-    },
-    "coastal_tree": {
-      "src": "assets/sprites/coastal_tree.png",
-      "anchorX": 0.5,
-      "anchorY": 0.88,
-      "displayW": 68
+      "displayH": 44,
+      "displayW": 60
     },
     "egret": {
       "src": "assets/sprites/egret.png",
       "anchorX": 0.5,
       "anchorY": 0.92,
-      "displayW": 32
+      "displayH": 25,
+      "displayW": 22
+    },
+    "villager_f": {
+      "src": "assets/sprites/villager_f.png",
+      "anchorX": 0.5,
+      "anchorY": 0.92,
+      "displayH": 54,
+      "displayW": 22
+    },
+    "villager_f2": {
+      "src": "assets/sprites/villager_f2.png",
+      "anchorX": 0.5,
+      "anchorY": 0.92,
+      "displayH": 54,
+      "displayW": 22
+    },
+    "npc_elder": {
+      "src": "assets/sprites/npc_elder.png",
+      "anchorX": 0.5,
+      "anchorY": 0.92,
+      "displayH": 52,
+      "displayW": 23
+    },
+    "npc_wangyi": {
+      "src": "assets/sprites/npc_wangyi.png",
+      "anchorX": 0.5,
+      "anchorY": 0.92,
+      "displayH": 53,
+      "displayW": 30
+    },
+    "npc_han_trader": {
+      "src": "assets/sprites/npc_han_trader.png",
+      "anchorX": 0.5,
+      "anchorY": 0.92,
+      "displayH": 58,
+      "displayW": 45
+    },
+    "npc_villager_m_rival": {
+      "src": "assets/sprites/npc_villager_m_rival.png",
+      "anchorX": 0.5,
+      "anchorY": 0.92,
+      "displayH": 59,
+      "displayW": 38
+    },
+    "npc_beard_headman": {
+      "src": "assets/sprites/npc_beard_headman.png",
+      "anchorX": 0.5,
+      "anchorY": 0.92,
+      "displayH": 54,
+      "displayW": 28
+    },
+    "npc_ferry_hunter": {
+      "src": "assets/sprites/npc_ferry_hunter.png",
+      "anchorX": 0.5,
+      "anchorY": 0.92,
+      "displayH": 58,
+      "displayW": 38
+    },
+    "betel_trees": {
+      "src": "assets/sprites/betel_trees.png",
+      "anchorX": 0.5,
+      "anchorY": 0.9,
+      "displayH": 138,
+      "displayW": 109
+    },
+    "coastal_tree": {
+      "src": "assets/sprites/coastal_tree.png",
+      "anchorX": 0.5,
+      "anchorY": 0.88,
+      "displayH": 94,
+      "displayW": 80
     },
     "bamboo_grove": {
       "src": "assets/sprites/bamboo_grove.png",
       "anchorX": 0.5,
       "anchorY": 0.9,
-      "displayW": 84
+      "displayH": 168,
+      "displayW": 73
     },
     "dict_zadu": {
       "src": "assets/sprites/dict_zadu.png",
@@ -133,90 +247,6 @@
       "anchorX": 0.5,
       "anchorY": 0.5,
       "displayW": 96
-    },
-    "hunter_walk_1": {
-      "src": "assets/sprites/hunter_walk_1.png",
-      "anchorX": 0.5,
-      "anchorY": 0.92,
-      "displayW": 44
-    },
-    "hunter_walk_2": {
-      "src": "assets/sprites/hunter_walk_2.png",
-      "anchorX": 0.5,
-      "anchorY": 0.92,
-      "displayW": 44
-    },
-    "hunter_walk_3": {
-      "src": "assets/sprites/hunter_walk_3.png",
-      "anchorX": 0.5,
-      "anchorY": 0.92,
-      "displayW": 44
-    },
-    "hunter_walk_4": {
-      "src": "assets/sprites/hunter_walk_4.png",
-      "anchorX": 0.5,
-      "anchorY": 0.92,
-      "displayW": 44
-    },
-    "dog_run_1": {
-      "src": "assets/sprites/dog_run_1.png",
-      "anchorX": 0.5,
-      "anchorY": 0.92,
-      "displayW": 36
-    },
-    "dog_run_2": {
-      "src": "assets/sprites/dog_run_2.png",
-      "anchorX": 0.5,
-      "anchorY": 0.92,
-      "displayW": 36
-    },
-    "dog_run_3": {
-      "src": "assets/sprites/dog_run_3.png",
-      "anchorX": 0.5,
-      "anchorY": 0.92,
-      "displayW": 36
-    },
-    "dog_run_4": {
-      "src": "assets/sprites/dog_run_4.png",
-      "anchorX": 0.5,
-      "anchorY": 0.92,
-      "displayW": 36
-    },
-    "npc_elder": {
-      "src": "assets/sprites/npc_elder.png",
-      "anchorX": 0.5,
-      "anchorY": 0.92,
-      "displayW": 44
-    },
-    "npc_wangyi": {
-      "src": "assets/sprites/npc_wangyi.png",
-      "anchorX": 0.5,
-      "anchorY": 0.92,
-      "displayW": 44
-    },
-    "npc_han_trader": {
-      "src": "assets/sprites/npc_han_trader.png",
-      "anchorX": 0.5,
-      "anchorY": 0.92,
-      "displayW": 44
-    },
-    "npc_villager_m_rival": {
-      "src": "assets/sprites/npc_villager_m_rival.png",
-      "anchorX": 0.5,
-      "anchorY": 0.92,
-      "displayW": 44
-    },
-    "npc_beard_headman": {
-      "src": "assets/sprites/npc_beard_headman.png",
-      "anchorX": 0.5,
-      "anchorY": 0.92,
-      "displayW": 44
-    },
-    "npc_ferry_hunter": {
-      "src": "assets/sprites/npc_ferry_hunter.png",
-      "anchorX": 0.5,
-      "anchorY": 0.92,
-      "displayW": 44
     },
     "dict_gudai_wine": {
       "src": "assets/sprites/dict_gudai_wine.png",
