@@ -1,8 +1,8 @@
 {
-  "version": "3.2",
+  "version": "3.3",
   "gridSize": 84,
-  "startTile": { "gx": 43.0, "gy": 38.6 },
-  "phase2QuestThreshold": 2,
+  "startTile": { "gx": 43.2, "gy": 39.0 },
+  "phase2QuestThreshold": 99,
   "phase2Banner": {
     "title": "大員海面的白帆",
     "subtitle": "第二階段・時代轉折將至",
@@ -73,9 +73,9 @@
       "id": "bakaloan_village",
       "name": "目加溜灣社",
       "modernName": "今・善化／南科",
-      "gx": 66.5,
-      "gy": 57.5,
-      "radius": 4.2,
+      "gx": 66.8,
+      "gy": 59.6,
+      "radius": 4.8,
       "ancientSprite": "granary",
       "modernSketchId": "modern_shanhua",
       "modernTitle": "南科園區目加溜灣大道・善化啤酒廠",
@@ -188,11 +188,11 @@
       "name": "灣裏溪獵人",
       "landmarkId": "wanli_ferry",
       "sprite": "ferry_hunter",
-      "gx": 52.0,
-      "gy": 48.8,
+      "gx": 50.8,
+      "gy": 47.4,
       "dialogues": {
         "phase1": [
-          "往南過這條灣裏溪就是目加溜灣社了。把鹿脂小葫蘆掛穩，直接踏入溪水就能撐竹筏過去。",
+          "今天灣裏溪水勢平緩，把防水的鹿脂小葫蘆繫穩，直接踏入溪水就能撐竹筏往南到目加溜灣社。",
           "這段溪床看似平緩，暗泥卻深得很……外地人要是背著重裝備硬渡，沒有熟路的族人帶著可是寸步難行啊。"
         ],
         "phase2": [
@@ -205,13 +205,16 @@
       "name": "目加溜灣青年",
       "landmarkId": "bakaloan_village",
       "sprite": "villager_f",
-      "gx": 65.4,
-      "gy": 57.2,
+      "gx": 64.2,
+      "gy": 57.6,
       "completesQuest": "quest_gourd_msg",
       "dialogues": {
         "phase1": [
           "歡迎麻豆社的盟友！遠道渡溪而來，先喝一杯剛釀好、酸甜清爽的姑待酒解解渴！",
-          "替我回覆麻豆社長老：目前山海一切平靜，更南邊的新港社最近也還算安靜。對了，旁邊那位是常駐咱們社的唐人頭人鬍鬚仔。"
+          "替我回覆麻豆社長老：山海一切平靜，更南邊的新港社最近也還算安靜。旁邊庭院那位是常駐咱們社的唐人頭人鬍鬚仔。"
+        ],
+        "phase1_quest_done": [
+          "長老的鹿脂小葫蘆口信咱們已經平安收下啦！兩社一向相挺，不妨翻開見聞錄看看四百年後的目加溜灣大道與南科喔！"
         ],
         "phase2": [
           "你來得正好！剛從更南邊傳來消息——大員海邊來了紅毛人，在沙洲上築起紅磚城，也開始派人與鄰近的新港社往來。"
@@ -223,8 +226,8 @@
       "name": "鬍鬚仔",
       "landmarkId": "bakaloan_village",
       "sprite": "beard_headman",
-      "gx": 68.4,
-      "gy": 58.6,
+      "gx": 69.8,
+      "gy": 55.8,
       "dialogues": {
         "phase1": [
           "哈哈，大家叫我唐人頭人鬍鬚仔，在目加溜灣社與麻豆社之間跑鹽鹿貿易已經多年，跟各社長老都是老朋友了。"
@@ -258,8 +261,8 @@
       "id": "quest_gourd_msg",
       "title": "長老葫蘆口信",
       "hint": "渡過灣裏溪，送口信至目加溜灣社",
-      "targetGx": 65.4,
-      "targetGy": 57.2,
+      "targetGx": 64.2,
+      "targetGy": 57.6,
       "giver": "npc_elder",
       "target": "npc_bakaloan_ally"
     },
@@ -284,10 +287,10 @@
   ],
   "easterEggs": {
     "mistyShips": {
-      "gx": 31.5,
+      "gx": 23.8,
       "gy": 64.5,
-      "phase2Gx": 33.2,
-      "phase2Gy": 61.5,
+      "phase2Gx": 25.5,
+      "phase2Gy": 62.0,
       "narrationPhase1": "西南方的海霧裡，似乎有幾道不靠岸的巨大船影正順著洋流南下……",
       "narrationPhase2": "迷霧中的三桅巨船似乎更靠近大員沙洲了，那是紅毛人的遠洋船隊。"
     },
@@ -302,14 +305,16 @@
   "modernDistricts": [
     {
       "id": "xuejia",
+      "landmarkId": "maogangwei_lagoon",
       "label": "今・學甲區",
-      "sub": "昔日倒風內海 → 學甲慈濟宮・魚塭",
-      "labelGx": 21.0,
-      "labelGy": 38.0,
+      "sub": "昔日內海 → 學甲慈濟宮・魚塭",
+      "labelGx": 20.8,
+      "labelGy": 37.5,
       "curvePoly": [[11,31],[22,25],[30,33],[27,45],[16,49],[10,40]]
     },
     {
       "id": "xiaying",
+      "landmarkId": "maogangwei_lagoon",
       "label": "今・下營區",
       "sub": "茅港尾天后宮・田園聚落",
       "labelGx": 27.5,
@@ -318,14 +323,16 @@
     },
     {
       "id": "madou",
+      "landmarkId": "madou_village",
       "label": "今・麻豆區",
-      "sub": "總爺藝文中心・麻豆交流道",
-      "labelGx": 43.2,
-      "labelGy": 41.2,
+      "sub": "總爺紅樓・麻豆文旦與碗粿",
+      "labelGx": 40.4,
+      "labelGy": 41.6,
       "curvePoly": [[30,30],[46,24],[56,37],[50,48],[35,44]]
     },
     {
       "id": "jiali",
+      "landmarkId": "sialong_village",
       "label": "今・佳里區",
       "sub": "金唐殿・蕭壠文化園區",
       "labelGx": 36.2,
@@ -334,16 +341,18 @@
     },
     {
       "id": "shanhua",
+      "landmarkId": "bakaloan_village",
       "label": "今・善化／南科",
       "sub": "目加溜灣大道・善化啤酒廠",
       "labelGx": 68.0,
-      "labelGy": 61.2,
+      "labelGy": 61.6,
       "curvePoly": [[54,52],[71,47],[78,61],[68,72],[56,66]]
     }
   ],
   "modernPois": [
-    { "label": "今・倒風內海故事館", "gx": 32.8, "gy": 26.8 },
-    { "label": "今・總爺藝文中心", "gx": 45.6, "gy": 33.8 },
-    { "label": "今・南科園區", "gx": 69.8, "gy": 56.8 }
+    { "label": "今・倒風內海故事館", "landmarkId": "madou_harbor", "gx": 32.2, "gy": 27.0 },
+    { "label": "今・總爺藝文中心", "landmarkId": "madou_village", "gx": 45.6, "gy": 33.4 },
+    { "label": "今・將軍溪自行車道", "landmarkId": "wanli_ferry", "gx": 54.4, "gy": 50.8 },
+    { "label": "今・南科園區", "landmarkId": "bakaloan_village", "gx": 70.2, "gy": 55.6 }
   ]
 }
