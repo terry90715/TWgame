@@ -1,25 +1,25 @@
 {
-  "version": "1.0",
-  "gridSize": 24,
-  "startTile": { "gx": 13, "gy": 10 },
+  "version": "2.0",
+  "gridSize": 22,
+  "startTile": { "gx": 12.2, "gy": 10.4 },
   "phase2QuestThreshold": 2,
   "phase2Banner": {
     "title": "大員海面的白帆",
     "subtitle": "第二階段・時代轉折將至",
-    "text": "就在你走訪倒風內海各社之際，南方傳來一陣騷動——據說更南邊的大員沙洲來了高鼻深目的「紅毛人」，還在海邊築起了「紅磚城」，並與新港社走得很近。不妨再去拜訪目加溜灣社與麻豆社公廨，聽聽族人怎麼說。"
+    "text": "就在你走訪倒風內海各社之際，南方傳來消息——大員沙洲來了稱作「紅毛人」的遠洋客，還在海邊築起了「紅磚城」，並與新港社走得很近。不妨再去拜訪目加溜灣社與麻豆社公廨，聽聽族人怎麼說。"
   },
   "landmarks": [
     {
       "id": "madou_village",
       "name": "麻豆社",
       "modernName": "今・台南麻豆區",
-      "gx": 13,
-      "gy": 10,
-      "radius": 2.6,
+      "gx": 12.4,
+      "gy": 9.8,
+      "radius": 2.7,
       "ancientSprite": "gongxie",
       "modernSketchId": "modern_madou",
-      "modernTitle": "麻豆交流道・總爺紅樓・麻豆碗粿與文旦",
-      "modernBlurb": "今日行經國道一號麻豆交流道，映入眼簾的是總爺糖廠紅磚洋樓、滿園文旦柚與街邊熱騰騰的麻豆碗粿。",
+      "modernTitle": "總爺紅樓・麻豆交流道・麻豆碗粿與文旦",
+      "modernBlurb": "今日行經國道一號麻豆交流道，映入眼簾的是總爺糖廠紅磚拱廊洋樓、滿園文旦柚與街邊熱騰騰的麻豆碗粿。",
       "ancientBlurb": "四百年前這裡是倒風內海人口最盛的西拉雅大社「麻豆社」，四周環植高聳莿竹與檳榔樹，社內夜不閉戶、以公廨為信仰與十二長老議事核心。",
       "bridgeLine": "從 1620s 廣闊的爪哇型「番稻」田與檳榔草堂，一路演變為今日的文旦果園與一碗飄香的麻豆碗粿。",
       "calloutLabels": ["夯土高台主屋", "公廨向竹與鹿角", "環社莿竹與檳榔"]
@@ -28,8 +28,8 @@
       "id": "madou_harbor",
       "name": "麻豆港",
       "modernName": "今・麻豆水堀頭",
-      "gx": 10,
-      "gy": 8,
+      "gx": 8.6,
+      "gy": 7.6,
       "radius": 2.3,
       "ancientSprite": "mada_raft",
       "modernSketchId": "modern_harbor",
@@ -43,25 +43,25 @@
       "id": "sialong_village",
       "name": "蕭壠社",
       "modernName": "今・台南佳里區",
-      "gx": 7,
-      "gy": 15,
+      "gx": 6.4,
+      "gy": 15.2,
       "radius": 2.6,
       "ancientSprite": "main_house",
       "modernSketchId": "modern_jiali",
       "modernTitle": "佳里金唐殿・蕭壠文化園區",
       "modernBlurb": "今日佳里鬧區矗立著葉王交趾陶聞名的金唐殿，不遠處的日治佳里糖廠五分車倉庫群，至今仍命名為「蕭壠文化園區」。",
-      "ancientBlurb": "隔著麻豆溪漁場與麻豆社遙遙相望的西方大社，同樣兵力強盛。兩社平日既互贈新鮮檳榔款待，也愛靠「鬥走」競跑一較高下。",
+      "ancientBlurb": "隔著麻豆溪漁場與麻豆社遙遙相望的西方大社，同樣兵力強盛。兩社平日既互贈新鮮檳榔款待，也愛在沙土跑道上靠「鬥走」競跑一較高下。",
       "bridgeLine": "「蕭壠」古社之名跨越四百年，至今仍鮮活地留在佳里香科與文化園區裡。",
-      "calloutLabels": ["麻達競走習俗", "鮮檳榔待客禮", "隔溪麻豆溪漁場"]
+      "calloutLabels": ["麻達鬥走跑道", "鮮檳榔待客禮", "隔溪麻豆溪漁場"]
     },
     {
       "id": "wanli_ferry",
       "name": "灣裏溪渡口",
-      "modernName": "今・將軍溪中游／河堤自行車道",
-      "gx": 15,
-      "gy": 15,
-      "radius": 2.4,
-      "ancientSprite": "granary",
+      "modernName": "今・將軍溪中游",
+      "gx": 13.8,
+      "gy": 14.4,
+      "radius": 2.3,
+      "ancientSprite": "mada_raft",
       "modernSketchId": "modern_river",
       "modernTitle": "現代草坡河堤自行車道・跨溪水泥橋",
       "modernBlurb": "今日沿著台南溪畔鋪設了平坦的草坡堤防與河堤自行車道，單車輕輕一踩便能跨過水泥大橋往返溪北與溪南。",
@@ -73,8 +73,8 @@
       "id": "bakaloan_village",
       "name": "目加溜灣社",
       "modernName": "今・台南善化區",
-      "gx": 19,
-      "gy": 17,
+      "gx": 17.4,
+      "gy": 17.6,
       "radius": 2.6,
       "ancientSprite": "granary",
       "modernSketchId": "modern_shanhua",
@@ -86,14 +86,14 @@
     },
     {
       "id": "maogangwei_lagoon",
-      "name": "茅港尾溪口與倒風內海",
-      "modernName": "今・台南下營區＆學甲區",
-      "gx": 9,
-      "gy": 3,
-      "radius": 2.7,
+      "name": "茅港尾溪口",
+      "modernName": "今・下營＆學甲",
+      "gx": 9.2,
+      "gy": 3.6,
+      "radius": 2.6,
       "ancientSprite": "egret",
       "modernSketchId": "modern_xiaying_xuejia",
-      "modernTitle": "學甲慈濟宮・茅港尾天后宮・魚塭與光電板",
+      "modernTitle": "學甲慈濟宮・茅港尾天后宮・魚塭光電板",
       "modernBlurb": "昔日浩瀚內海如今已陸化為學甲慈濟宮、茅港尾天后宮、成片水車魚塭與少許漁電共生光電板，濕地間仍有黑面琵鷺棲息。",
       "ancientBlurb": "1620 年代東北岸的茅港尾溪口與西北大片倒風內海是極富饒的內陸漁場，成排竹滬隨潮汐攔捕魚鮮，贌價高達數百里爾。",
       "bridgeLine": "昔日撐竹筏撒網的萬頃內海，四百年間淤積陸化，從海面化作魚塭、廟宇與綠能光電板。",
@@ -106,8 +106,8 @@
       "name": "麻豆社長老",
       "landmarkId": "madou_village",
       "sprite": "elder",
-      "gx": 13.7,
-      "gy": 11.4,
+      "gx": 13.6,
+      "gy": 10.9,
       "questId": "quest_gourd_msg",
       "dialogues": {
         "phase1": [
@@ -129,8 +129,8 @@
       "name": "公廨尪姨",
       "landmarkId": "madou_village",
       "sprite": "wangyi",
-      "gx": 12.6,
-      "gy": 11.6,
+      "gx": 11.4,
+      "gy": 10.2,
       "dialogues": {
         "phase1": [
           "我是守在公廨旁的尪姨。你看今年新抽的颱風草葉片上共有兩道折痕，夏秋恐怕會有兩場風雨。",
@@ -143,11 +143,11 @@
     },
     {
       "id": "npc_han_trader",
-      "name": "常駐唐人漁商",
+      "name": "唐人漁商",
       "landmarkId": "madou_harbor",
       "sprite": "han_trader",
-      "gx": 10.6,
-      "gy": 8.6,
+      "gx": 9.3,
+      "gy": 8.0,
       "questId": "quest_weir_check",
       "dialogues": {
         "phase1": [
@@ -167,8 +167,8 @@
       "name": "蕭壠社麻達",
       "landmarkId": "sialong_village",
       "sprite": "villager_m_rival",
-      "gx": 7.4,
-      "gy": 15.8,
+      "gx": 7.1,
+      "gy": 15.6,
       "questId": "quest_betel_douzou",
       "dialogues": {
         "phase1": [
@@ -185,11 +185,11 @@
     },
     {
       "id": "npc_ferry_hunter",
-      "name": "灣裏溪老獵人",
+      "name": "灣裏溪獵人",
       "landmarkId": "wanli_ferry",
-      "sprite": "elder",
-      "gx": 14.3,
-      "gy": 13.8,
+      "sprite": "ferry_hunter",
+      "gx": 13.4,
+      "gy": 13.6,
       "dialogues": {
         "phase1": [
           "往南過這條灣裏溪就是目加溜灣社了。把鹿脂小葫蘆掛穩，直接踏入溪水就能撐竹筏過去。",
@@ -205,8 +205,8 @@
       "name": "目加溜灣青年",
       "landmarkId": "bakaloan_village",
       "sprite": "villager_f",
-      "gx": 18.8,
-      "gy": 18.2,
+      "gx": 17.0,
+      "gy": 17.5,
       "completesQuest": "quest_gourd_msg",
       "dialogues": {
         "phase1": [
@@ -220,11 +220,11 @@
     },
     {
       "id": "npc_beard_headman",
-      "name": "唐人頭人・鬍鬚仔",
+      "name": "鬍鬚仔",
       "landmarkId": "bakaloan_village",
-      "sprite": "han_trader",
-      "gx": 20.1,
-      "gy": 18.6,
+      "sprite": "beard_headman",
+      "gx": 18.6,
+      "gy": 18.2,
       "dialogues": {
         "phase1": [
           "哈哈，大家叫我唐人頭人鬍鬚仔，在目加溜灣社與麻豆社之間跑鹽鹿貿易已經多年，跟各社長老都是老朋友了。"
@@ -236,11 +236,11 @@
     },
     {
       "id": "npc_fisherman",
-      "name": "茅港尾老漁人",
+      "name": "茅港尾漁人",
       "landmarkId": "maogangwei_lagoon",
-      "sprite": "elder",
-      "gx": 9.6,
-      "gy": 3.4,
+      "sprite": "ferry_hunter",
+      "gx": 9.8,
+      "gy": 3.8,
       "completesQuest": "quest_weir_check",
       "dialogues": {
         "phase1": [
@@ -256,22 +256,28 @@
   "quests": [
     {
       "id": "quest_gourd_msg",
-      "title": "長老的鹿脂葫蘆口信",
-      "hint": "南渡灣裏溪，把口信帶去目加溜灣社",
+      "title": "長老葫蘆口信",
+      "hint": "南渡灣裏溪送口信至目加溜灣社",
+      "targetGx": 17.0,
+      "targetGy": 17.5,
       "giver": "npc_elder",
       "target": "npc_bakaloan_ally"
     },
     {
       "id": "quest_weir_check",
-      "title": "探看茅港尾竹滬魚情",
-      "hint": "撐竹筏往東北至茅港尾溪口問候老漁人",
+      "title": "探看茅港尾竹滬",
+      "hint": "撐竹筏往東北至茅港尾溪口",
+      "targetGx": 9.8,
+      "targetGy": 3.8,
       "giver": "npc_han_trader",
       "target": "npc_fisherman"
     },
     {
       "id": "quest_betel_douzou",
-      "title": "蕭壠社鮮檳榔與鬥走",
-      "hint": "前往西方蕭壠社，陪鄰社麻達來場輕鬆鬥走",
+      "title": "蕭壠社鬥走切磋",
+      "hint": "往西南至蕭壠社來場鬥走",
+      "targetGx": 7.1,
+      "targetGy": 15.6,
       "giver": "npc_sialong_rival",
       "target": "npc_sialong_rival"
     }
@@ -279,15 +285,15 @@
   "easterEggs": {
     "mistyShips": {
       "gx": 1.6,
-      "gy": 18.8,
-      "phase2Gx": 2.8,
-      "phase2Gy": 17.6,
+      "gy": 17.8,
+      "phase2Gx": 2.6,
+      "phase2Gy": 16.6,
       "narrationPhase1": "西南方的海霧裡，似乎有幾道不靠岸的巨大船影正順著洋流南下……",
-      "narrationPhase2": "迷霧中的三桅巨船似乎比前些日子更靠近大員沙洲了，那是紅毛人的遠洋船隊。"
+      "narrationPhase2": "迷霧中的三桅巨船似乎更靠近大員沙洲了，那是紅毛人的遠洋船隊。"
     },
     "deerPit": {
-      "gx": 17.4,
-      "gy": 8.4,
+      "gx": 16.2,
+      "gy": 8.6,
       "glossaryId": "deer_pit",
       "title": "麻豆社東側・覆草獵鹿窟",
       "text": "麻達與黑土狗停下腳步仔細張望——這是獵人在草地邊緣挖出的「覆草鹿窟」！夜裡潛伏在乾草下模仿鹿鳴，就能把好奇的梅花鹿吸引過來。"
@@ -297,47 +303,42 @@
     {
       "id": "xuejia",
       "label": "今・學甲區",
-      "sub": "1620s 倒風內海",
-      "labelPos": { "gx": 4.2, "gy": 8.2 },
-      "sketchPos": { "gx": 5.0, "gy": 10.2 },
-      "sketchId": "modern_xiaying_xuejia",
-      "poly": [[0,4],[7,2],[9,9],[6,13],[1,14],[0,10]]
+      "sub": "學甲慈濟宮・魚塭光電板",
+      "alignGx": 4.8,
+      "alignGy": 9.4,
+      "curvePoly": [[0.5,4],[6.5,2.5],[8.2,8.5],[5.5,12.5],[1.2,13.5],[0.5,9]]
     },
     {
       "id": "xiaying",
       "label": "今・下營區",
-      "sub": "茅港尾古港",
-      "labelPos": { "gx": 10.2, "gy": 2.3 },
-      "sketchPos": { "gx": 10.6, "gy": 4.2 },
-      "sketchId": "modern_xiaying_temple",
-      "poly": [[7,0],[15,0],[15,6],[9,6],[7,2]]
+      "sub": "茅港尾天后宮・古港溪口",
+      "alignGx": 9.6,
+      "alignGy": 3.6,
+      "curvePoly": [[6.8,1],[13.8,1],[14.2,6.2],[8.8,6.2],[6.5,2.5]]
     },
     {
       "id": "madou",
       "label": "今・麻豆區",
-      "sub": "交流道・總爺・碗粿",
-      "labelPos": { "gx": 13.8, "gy": 7.6 },
-      "sketchPos": { "gx": 14.5, "gy": 10.0 },
-      "sketchId": "modern_madou",
-      "poly": [[9,6],[18,5],[20,12],[14,14],[9,12],[9,9]]
+      "sub": "總爺紅樓・交流道・碗粿",
+      "alignGx": 12.6,
+      "alignGy": 9.6,
+      "curvePoly": [[8.6,6.4],[17.4,5.4],[18.6,12.4],[13.2,13.6],[8.8,11.6]]
     },
     {
       "id": "jiali",
       "label": "今・佳里區",
-      "sub": "金唐殿・蕭壠園區",
-      "labelPos": { "gx": 6.2, "gy": 13.8 },
-      "sketchPos": { "gx": 7.4, "gy": 16.0 },
-      "sketchId": "modern_jiali",
-      "poly": [[1,14],[9,12],[12,17],[7,22],[2,19]]
+      "sub": "金唐殿・蕭壠文化園區",
+      "alignGx": 6.4,
+      "alignGy": 15.0,
+      "curvePoly": [[1.4,13.6],[8.8,11.8],[11.2,16.5],[6.8,20.5],[2.0,18.2]]
     },
     {
       "id": "shanhua",
       "label": "今・善化區",
-      "sub": "南科台積・啤酒廠",
-      "labelPos": { "gx": 18.0, "gy": 15.6 },
-      "sketchPos": { "gx": 18.8, "gy": 18.2 },
-      "sketchId": "modern_shanhua",
-      "poly": [[14,14],[22,13],[23,22],[14,23],[12,17]]
+      "sub": "南科台積 Fab 18・啤酒廠",
+      "alignGx": 17.6,
+      "alignGy": 17.2,
+      "curvePoly": [[13.2,13.8],[20.6,13.0],[21.2,20.8],[13.6,21.2],[11.4,16.6]]
     }
   ]
 }

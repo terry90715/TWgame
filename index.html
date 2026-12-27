@@ -2,34 +2,46 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>麻豆社 1620s｜倒風內海古地圖繪本</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23F5F1E6' stroke='%231E1B18' stroke-width='4'/%3E%3Cpolygon points='32,12 52,32 32,52 12,32' fill='none' stroke='%23B84A39' stroke-width='4'/%3E%3Cpolygon points='32,22 42,32 32,42 22,32' fill='%231E1B18'/%3E%3C/svg%3E">
 <style>
   :root {
-    --paper: #F5F1E6;
-    --paper-card: rgba(250, 247, 240, 0.96);
+    --paper: #F4EFE2;
+    --paper-card: rgba(251, 248, 241, 0.96);
     --ink: #1E1B18;
     --ink-muted: #5E564C;
     --siraya-red: #B84A39;
-    --tracing-blue: #3B5978;
-    --water-light: #B8D6D8;
+    --blueprint: #1D3E63;
   }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    user-select: none;
+  }
+  /* Fix iOS Safari / Chrome permanent zoom lock bug */
   html, body {
-    margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
-    background: #DDD5C3;
+    position: fixed;
+    inset: 0;
+    margin: 0; padding: 0;
+    width: 100%; height: 100dvh;
+    overflow: hidden;
+    touch-action: manipulation;
+    background: #DCD3BF;
     font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
     display: flex; align-items: center; justify-content: center;
     color: var(--ink);
   }
+  button { touch-action: manipulation; font-family: inherit; }
   #app {
     position: relative;
     width: 100%; height: 100%;
     max-width: 480px; max-height: 940px;
     overflow: hidden;
+    touch-action: manipulation;
     background: var(--paper);
-    box-shadow: 0 14px 44px rgba(30, 27, 24, 0.25);
+    box-shadow: 0 14px 44px rgba(30, 27, 24, 0.24);
   }
   @media (max-width: 520px) {
     #app { max-width: 100%; max-height: 100%; box-shadow: none; }
@@ -40,10 +52,8 @@
     cursor: pointer;
   }
 
-  /* Siraya red-white-black diamond woven geometric trim (SVG data URI, zero Chinese scroll) */
   .siraya-trim {
-    height: 7px;
-    width: 100%;
+    height: 7px; width: 100%;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='7' viewBox='0 0 18 7'%3E%3Crect width='18' height='7' fill='%23B84A39'/%3E%3Cpolygon points='9,0.7 13.5,3.5 9,6.3 4.5,3.5' fill='%23FAF7F0'/%3E%3Cpolygon points='9,2 11.4,3.5 9,5 6.6,3.5' fill='%231E1B18'/%3E%3Cline x1='0' y1='3.5' x2='3.5' y2='3.5' stroke='%23FAF7F0' stroke-width='0.9'/%3E%3Cline x1='14.5' y1='3.5' x2='18' y2='3.5' stroke='%23FAF7F0' stroke-width='0.9'/%3E%3C/svg%3E");
     background-repeat: repeat-x;
     background-size: 18px 7px;
@@ -55,45 +65,55 @@
     background: var(--paper-card);
     border: 2px solid var(--ink);
     border-radius: 12px;
-    box-shadow: 0 3px 0 rgba(30, 27, 24, 0.16);
+    box-shadow: 0 3px 0 rgba(30, 27, 24, 0.14);
     overflow: hidden;
-    z-index: 10;
-    pointer-events: auto;
+    z-index: 12;
   }
   .hud-inner {
-    padding: 8px 12px 7px;
+    padding: 7px 11px 6px;
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
   }
   .title-block { display: flex; flex-direction: column; min-width: 0; }
-  .title-row { display: flex; align-items: center; gap: 6px; }
-  .title-text { font-weight: 800; font-size: 15px; letter-spacing: 0.4px; white-space: nowrap; }
+  .title-text { font-weight: 900; font-size: 15px; letter-spacing: 0.3px; white-space: nowrap; }
   .loc-text { font-size: 11px; font-weight: 600; color: var(--ink-muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .status-pill {
     padding: 4px 10px; border-radius: 999px;
-    font-size: 11px; font-weight: 800; white-space: nowrap;
+    font-size: 11px; font-weight: 800; white-space: nowrap; flex-shrink: 0;
     border: 1.5px solid var(--ink);
     background: #EFE8D8; color: var(--ink);
     transition: all 0.2s;
   }
-  .status-pill.tracing-on {
-    background: var(--siraya-red); color: #FAF7F0; border-color: var(--ink);
+  .status-pill.tracing-on { background: var(--blueprint); color: #FAF7F0; border-color: var(--blueprint); }
+  .status-pill.phase2 { background: #3B5978; color: #FAF7F0; }
+
+  /* Single-Line Quest Bar (never wraps awkwardly into orphan 2 chars) */
+  #quest-pill {
+    position: absolute; top: 74px; left: 10px; right: 62px;
+    background: rgba(251, 248, 241, 0.94);
+    border: 1.4px dashed var(--ink-muted);
+    border-radius: 999px;
+    padding: 5px 11px;
+    font-size: 11px; font-weight: 700; color: var(--ink);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    z-index: 11; cursor: pointer;
+    display: none;
+    box-shadow: 0 2px 6px rgba(30, 27, 24, 0.08);
   }
-  .status-pill.phase2 {
-    background: #3B5978; color: #FAF7F0; border-color: var(--ink);
-  }
+  #quest-pill.show { display: block; }
+  #quest-pill strong { color: var(--siraya-red); }
 
   /* Right Controls (Compass + Zoom) */
   #map-controls {
-    position: absolute; right: 12px; top: 76px;
-    display: flex; flex-direction: column; align-items: center; gap: 7px;
-    z-index: 10;
+    position: absolute; right: 10px; top: 74px;
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    z-index: 12;
   }
   .ctrl-btn {
     width: 38px; height: 38px;
     background: var(--paper-card);
     border: 1.8px solid var(--ink);
     border-radius: 10px;
-    box-shadow: 0 2px 0 rgba(30, 27, 24, 0.16);
+    box-shadow: 0 2px 0 rgba(30, 27, 24, 0.14);
     color: var(--ink);
     font-size: 18px; font-weight: 800;
     display: flex; align-items: center; justify-content: center;
@@ -102,81 +122,66 @@
   .ctrl-btn:active { transform: translateY(1.5px); box-shadow: none; }
   #btn-compass { border-radius: 50%; width: 40px; height: 40px; }
 
-  /* Subtle Quest Hint Pill (top-left below HUD) */
-  #quest-pill {
-    position: absolute; top: 76px; left: 10px; max-width: 245px;
-    background: rgba(250, 247, 240, 0.92);
-    border: 1.5px dashed var(--ink-muted);
-    border-radius: 10px;
-    padding: 5px 10px;
-    font-size: 11px; line-height: 1.35; color: var(--ink);
-    z-index: 9;
-    pointer-events: auto;
-    cursor: pointer;
-    display: none;
-  }
-  #quest-pill.show { display: block; }
-  #quest-pill strong { color: var(--siraya-red); }
-
-  /* Toast Banner */
+  /* Non-overlapping Toast & Landmark Unlock Banner (sits cleanly above bottom dock) */
   #toast {
-    position: absolute; top: 120px; left: 50%; transform: translateX(-50%) translateY(-6px);
-    background: var(--ink); color: #FAF7F0;
-    padding: 7px 14px; border-radius: 999px;
-    font-size: 12px; font-weight: 700;
+    position: absolute; left: 14px; right: 14px; bottom: 82px;
+    background: rgba(30, 27, 24, 0.93); color: #FAF7F0;
+    padding: 8px 14px; border-radius: 12px;
+    font-size: 12px; font-weight: 700; text-align: center;
     opacity: 0; pointer-events: none;
-    transition: opacity 0.25s, transform 0.25s;
-    z-index: 25; white-space: nowrap; max-width: 92%;
-    overflow: hidden; text-overflow: ellipsis;
-    box-shadow: 0 4px 12px rgba(30, 27, 24, 0.22);
+    transform: translateY(8px);
+    transition: opacity 0.22s, transform 0.22s;
+    z-index: 22;
+    box-shadow: 0 5px 14px rgba(30, 27, 24, 0.22);
   }
-  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  #toast.show { opacity: 1; transform: translateY(0); }
+  #toast.clickable { pointer-events: auto; cursor: pointer; background: var(--blueprint); }
 
-  /* Floating NPC Dialogue Bubble */
+  /* Floating Single-Layer NPC Dialogue Bubble */
   #dialogue-box {
     position: absolute; left: 10px; right: 10px; bottom: 82px;
     background: var(--paper-card);
     border: 2px solid var(--ink);
     border-radius: 14px;
-    box-shadow: 0 5px 18px rgba(30, 27, 24, 0.18);
+    box-shadow: 0 6px 20px rgba(30, 27, 24, 0.18);
     padding: 11px 13px;
-    z-index: 16;
+    z-index: 24;
     display: none;
   }
-  #dialogue-box.show { display: block; animation: popUp 0.18s ease-out; }
+  #dialogue-box.show { display: block; animation: popUp 0.16s ease-out; }
   @keyframes popUp {
-    from { opacity: 0; transform: translateY(8px); }
+    from { opacity: 0; transform: translateY(6px); }
     to { opacity: 1; transform: translateY(0); }
   }
   .dlg-header {
     display: flex; align-items: center; justify-content: space-between;
-    margin-bottom: 6px;
+    margin-bottom: 6px; gap: 8px;
   }
-  .dlg-speaker {
-    font-weight: 800; font-size: 13px; color: var(--ink);
-    display: flex; align-items: center; gap: 6px;
+  .dlg-speaker-wrap { display: flex; align-items: center; gap: 8px; }
+  .dlg-avatar {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: #EFE8D8; border: 1.5px solid var(--ink);
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden; flex-shrink: 0;
   }
+  .dlg-avatar img { width: 92%; height: 92%; object-fit: contain; }
+  .dlg-speaker { font-weight: 800; font-size: 13.5px; color: var(--ink); }
   .dlg-tag {
     font-size: 10px; font-weight: 700;
     background: #EAE2D0; color: var(--ink-muted);
-    padding: 2px 7px; border-radius: 999px;
+    padding: 2px 7px; border-radius: 999px; white-space: nowrap;
   }
   .dlg-body {
     font-size: 13px; line-height: 1.65; color: var(--ink);
     margin-bottom: 9px;
-    user-select: text;
   }
-  /* Hand-drawn dotted underline for Field Glossary terms inside dialogue */
   .gloss-link {
     background: none; border: none; padding: 0 1px; margin: 0;
     font: inherit; font-weight: 800; color: var(--siraya-red);
     border-bottom: 1.8px dashed var(--siraya-red);
     cursor: pointer; display: inline;
   }
-  .gloss-link.unlocked {
-    color: var(--tracing-blue);
-    border-bottom-color: var(--tracing-blue);
-  }
+  .gloss-link.unlocked { color: var(--blueprint); border-bottom-color: var(--blueprint); }
   .dlg-actions {
     display: flex; align-items: center; justify-content: flex-end; gap: 7px; flex-wrap: wrap;
   }
@@ -186,17 +191,17 @@
     background: #FAF7F0; color: var(--ink); cursor: pointer;
   }
   .btn-paper.primary { background: var(--siraya-red); color: #FAF7F0; }
-  .btn-paper.accent { background: var(--tracing-blue); color: #FAF7F0; }
+  .btn-paper.accent { background: var(--blueprint); color: #FAF7F0; }
   .btn-paper:active { transform: translateY(1px); }
 
   /* Douzou Mini-Race Bar */
   #douzou-bar {
-    position: absolute; left: 14px; right: 14px; bottom: 84px;
+    position: absolute; left: 12px; right: 12px; bottom: 82px;
     background: var(--paper-card);
     border: 2px solid var(--ink);
     border-radius: 14px; padding: 12px;
-    z-index: 18; display: none; text-align: center;
-    box-shadow: 0 5px 18px rgba(30,27,24,0.2);
+    z-index: 26; display: none; text-align: center;
+    box-shadow: 0 6px 20px rgba(30,27,24,0.2);
   }
   #douzou-bar.show { display: block; }
   .race-track {
@@ -205,15 +210,15 @@
     margin: 8px 0 10px; overflow: hidden;
   }
   .race-fill { height: 100%; background: var(--siraya-red); width: 0%; transition: width 0.08s linear; }
-  .race-rival { position: absolute; top: 0; bottom: 0; width: 4px; background: var(--tracing-blue); left: 0%; }
+  .race-rival { position: absolute; top: 0; bottom: 0; width: 5px; background: var(--blueprint); left: 0%; }
 
-  /* Lightweight Field Glossary Sticky Note Popover */
+  /* Single-Layer Field Glossary Sticky Note (never overlaps dialogue box!) */
   #gloss-note {
-    position: absolute; left: 16px; right: 16px; top: 96px;
+    position: absolute; left: 12px; right: 12px; bottom: 82px;
     background: #FCF9F2;
     border: 2px solid var(--ink);
     border-radius: 14px;
-    box-shadow: 0 10px 28px rgba(30, 27, 24, 0.26);
+    box-shadow: 0 10px 28px rgba(30, 27, 24, 0.24);
     padding: 13px 14px;
     z-index: 30;
     display: none;
@@ -221,8 +226,8 @@
   #gloss-note.show { display: block; animation: popUp 0.16s ease-out; }
   .gn-top { display: flex; gap: 12px; align-items: center; }
   .gn-thumb {
-    width: 74px; height: 74px; flex-shrink: 0;
-    background: #F5F1E6;
+    width: 72px; height: 72px; flex-shrink: 0;
+    background: #F4EFE2;
     border: 1.5px dashed var(--ink-muted);
     border-radius: 10px;
     display: flex; align-items: center; justify-content: center;
@@ -236,22 +241,22 @@
     background: #EFE8D8; color: var(--ink-muted);
     padding: 2px 7px; border-radius: 999px; margin-top: 3px;
   }
-  .gn-desc { font-size: 13px; line-height: 1.6; color: var(--ink); margin: 10px 0 10px; }
+  .gn-desc { font-size: 13px; line-height: 1.6; color: var(--ink); margin: 9px 0; }
   .gn-foot { display: flex; align-items: center; justify-content: space-between; }
-  .gn-saved { font-size: 11px; font-weight: 700; color: var(--tracing-blue); }
+  .gn-saved { font-size: 11px; font-weight: 700; color: var(--blueprint); }
 
-  /* Bottom 2-Button Dock */
+  /* Bottom Minimal 2-Button Dock */
   #hud-bottom {
     position: absolute; bottom: 10px; left: 10px; right: 10px;
     background: var(--paper-card);
     border: 2px solid var(--ink);
     border-radius: 14px;
-    box-shadow: 0 3px 0 rgba(30, 27, 24, 0.18);
+    box-shadow: 0 3px 0 rgba(30, 27, 24, 0.16);
     overflow: hidden;
-    z-index: 12;
+    z-index: 15;
   }
   .dock-grid {
-    display: grid; grid-template-columns: 1fr 1.2fr; gap: 8px;
+    display: grid; grid-template-columns: 1fr 1.25fr; gap: 8px;
     padding: 8px 10px;
   }
   .dock-btn {
@@ -262,9 +267,7 @@
     display: flex; align-items: center; justify-content: center; gap: 6px;
     cursor: pointer; transition: all 0.16s;
   }
-  .dock-btn.active {
-    background: var(--siraya-red); color: #FAF7F0;
-  }
+  .dock-btn.active { background: var(--blueprint); color: #FAF7F0; border-color: var(--blueprint); }
   .dock-btn:active { transform: translateY(1px); }
   .dock-sub { font-size: 11px; font-weight: 700; opacity: 0.85; }
 
@@ -278,7 +281,7 @@
   }
   #chronicle-modal.show { display: flex; }
   .modal-sheet {
-    width: 100%; height: 86%;
+    width: 100%; height: 87%;
     background: #FAF7F0;
     border: 2px solid var(--ink);
     border-radius: 16px;
@@ -287,10 +290,10 @@
     box-shadow: 0 12px 32px rgba(30, 27, 24, 0.3);
   }
   .modal-head {
-    padding: 10px 14px;
-    display: flex; align-items: center; justify-content: space-between;
+    padding: 9px 12px;
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
     border-bottom: 1.5px solid #DED5C2;
-    background: #F5F1E6;
+    background: #F4EFE2;
   }
   .modal-title { font-size: 15px; font-weight: 900; }
   .modal-tabs {
@@ -303,23 +306,19 @@
     font-size: 13px; font-weight: 800; color: var(--ink-muted);
     cursor: pointer; border-bottom: 3px solid transparent;
   }
-  .tab-btn.active {
-    background: #FAF7F0; color: var(--ink);
-    border-bottom-color: var(--siraya-red);
-  }
+  .tab-btn.active { background: #FAF7F0; color: var(--ink); border-bottom-color: var(--siraya-red); }
   .modal-body {
     flex: 1; overflow-y: auto; padding: 12px;
     -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
   }
 
-  /* Postcard List & Dual-Sided Flip Postcard */
-  .landmark-grid {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
-  }
+  /* Postcard Grid & Dual-Sided Flip Postcard */
+  .landmark-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .lm-card {
-    background: #F5F1E6; border: 1.6px solid var(--ink);
-    border-radius: 12px; padding: 10px; cursor: pointer;
-    display: flex; flex-direction: column; gap: 5px;
+    background: #F4EFE2; border: 1.6px solid var(--ink);
+    border-radius: 12px; padding: 9px; cursor: pointer;
+    display: flex; flex-direction: column; gap: 4px;
     position: relative;
   }
   .lm-card.locked {
@@ -335,19 +334,18 @@
   .lm-name { font-size: 13px; font-weight: 800; }
   .lm-mod { font-size: 10px; color: var(--ink-muted); font-weight: 600; }
   .interview-stamp {
-    position: absolute; top: 7px; right: 7px;
+    position: absolute; top: 6px; right: 6px;
     font-size: 9px; font-weight: 800;
     padding: 2px 6px; border-radius: 999px;
     border: 1.2px solid var(--siraya-red);
-    color: var(--siraya-red); background: rgba(250,247,240,0.92);
+    color: var(--siraya-red); background: rgba(250,247,240,0.94);
   }
 
-  /* Expanded Dual-Sided Flip Postcard View */
   .flip-detail { display: none; flex-direction: column; gap: 10px; }
   .flip-detail.show { display: flex; }
   .flip-scene { perspective: 1000px; width: 100%; }
   .flip-card {
-    position: relative; width: 100%; min-height: 432px;
+    position: relative; width: 100%; min-height: 434px;
     transform-style: preserve-3d;
     transition: transform 0.55s cubic-bezier(.22,.61,.36,1);
   }
@@ -360,8 +358,8 @@
     overflow-y: auto;
   }
   .flip-front {
-    background: linear-gradient(180deg, #F4F7FA 0%, #EDF2F6 100%);
-    border-color: var(--tracing-blue);
+    background: linear-gradient(180deg, #F3F6FA 0%, #EAF0F6 100%);
+    border-color: var(--blueprint);
   }
   .flip-back {
     background: #F8F4E9;
@@ -371,18 +369,18 @@
     display: inline-block; font-size: 10px; font-weight: 800;
     padding: 2px 8px; border-radius: 999px;
   }
-  .face-badge.mod { background: var(--tracing-blue); color: #FAF7F0; }
+  .face-badge.mod { background: var(--blueprint); color: #FAF7F0; }
   .face-badge.anc { background: var(--siraya-red); color: #FAF7F0; }
   .face-art {
-    height: 132px; margin: 7px 0;
-    border: 1.4px dashed rgba(59, 89, 120, 0.45);
-    border-radius: 10px; background: rgba(255,255,255,0.65);
+    height: 136px; margin: 7px 0;
+    border: 1.4px dashed rgba(29, 62, 99, 0.4);
+    border-radius: 10px; background: rgba(255,255,255,0.72);
     display: flex; align-items: center; justify-content: center;
-    padding: 8px; overflow: hidden;
+    padding: 6px; overflow: hidden;
   }
   .face-art img, .face-art svg { max-width: 100%; max-height: 100%; object-fit: contain; }
   .face-title { font-size: 15px; font-weight: 900; margin-top: 4px; }
-  .face-text { font-size: 12.5px; line-height: 1.6; color: var(--ink); }
+  .face-text { font-size: 12.5px; line-height: 1.58; color: var(--ink); }
   .callout-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
   .callout-chip {
     font-size: 10px; font-weight: 700; padding: 2px 7px;
@@ -395,12 +393,16 @@
     font-size: 11.5px; line-height: 1.5; color: var(--ink);
   }
 
-  /* Field Glossary Grid */
-  .gloss-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+  /* Smart Field Glossary Layout (Unlocked + Next Clues + Collapsible Drawer) */
+  .gloss-sec-title {
+    font-size: 12px; font-weight: 800; color: var(--ink-muted);
+    margin: 4px 0 8px; display: flex; align-items: center; justify-content: space-between;
+  }
+  .gloss-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 12px; }
   .gloss-card {
-    background: #F5F1E6; border: 1.6px solid var(--ink);
+    background: #F4EFE2; border: 1.6px solid var(--ink);
     border-radius: 12px; padding: 9px;
-    display: flex; flex-direction: column; gap: 5px;
+    display: flex; flex-direction: column; gap: 4px;
     cursor: pointer;
   }
   .gloss-card.locked {
@@ -408,23 +410,30 @@
     background: #F8F5EE; cursor: default;
   }
   .gloss-icon-box {
-    height: 70px; background: #FAF7F0; border: 1px solid #E1D8C5;
+    height: 68px; background: #FAF7F0; border: 1px solid #E1D8C5;
     border-radius: 8px; display: flex; align-items: center; justify-content: center;
     padding: 4px;
   }
   .gloss-icon-box img { max-width: 100%; max-height: 100%; object-fit: contain; }
   .q-mark {
-    font-size: 26px; font-weight: 900; color: #A09483;
-    border: 1.5px dashed #B5A998; width: 44px; height: 44px;
+    font-size: 22px; font-weight: 900; color: #9C9180;
+    border: 1.4px dashed #B5A998; width: 38px; height: 38px;
     border-radius: 10px; display: flex; align-items: center; justify-content: center;
   }
   .gloss-term-title { font-size: 13px; font-weight: 800; }
   .gloss-hint { font-size: 10px; color: var(--ink-muted); line-height: 1.35; }
+  .drawer-btn {
+    width: 100%; padding: 8px 10px; border-radius: 10px;
+    border: 1.5px dashed var(--ink-muted);
+    background: #EFE8D8; color: var(--ink);
+    font-size: 12px; font-weight: 800; cursor: pointer;
+    margin-bottom: 10px;
+  }
 
-  /* Story Event Overlay (Phase 2 Transition / Deer Pit) */
+  /* Story Event Overlay (Phase 2 Transition / Deer Pit — Single Layer!) */
   #story-modal {
     position: absolute; inset: 0;
-    background: rgba(30, 27, 24, 0.52);
+    background: rgba(30, 27, 24, 0.5);
     z-index: 45; display: none; align-items: center; justify-content: center;
     padding: 20px;
   }
@@ -436,9 +445,9 @@
     box-shadow: 0 14px 36px rgba(30, 27, 24, 0.32);
   }
   .story-inner { padding: 16px; }
-  .story-sub { font-size: 11px; font-weight: 800; color: var(--siraya-red); letter-spacing: 0.5px; }
+  .story-sub { font-size: 11px; font-weight: 800; color: var(--siraya-red); }
   .story-title { font-size: 18px; font-weight: 900; margin: 4px 0 10px; }
-  .story-text { font-size: 13px; line-height: 1.7; color: var(--ink); margin-bottom: 14px; }
+  .story-text { font-size: 13px; line-height: 1.68; color: var(--ink); margin-bottom: 14px; }
 </style>
 </head>
 <body>
@@ -448,9 +457,7 @@
   <div id="hud-top">
     <div class="hud-inner">
       <div class="title-block">
-        <div class="title-row">
-          <span class="title-text">麻豆社 1620s</span>
-        </div>
+        <span class="title-text">麻豆社 1620s</span>
         <div class="loc-text" id="loc-display">麻豆社（今・台南麻豆區）</div>
       </div>
       <div class="status-pill" id="phase-pill">1620s 初・田野漫遊</div>
@@ -458,7 +465,7 @@
     <div class="siraya-trim"></div>
   </div>
 
-  <div id="quest-pill" title="點擊查看探索小託付"></div>
+  <div id="quest-pill" title="點擊引導前往託付地點"></div>
 
   <div id="map-controls">
     <button class="ctrl-btn" id="btn-compass" aria-label="正北置中回到麻達" title="正北朝上・回到麻達">
@@ -477,9 +484,12 @@
 
   <div id="dialogue-box">
     <div class="dlg-header">
-      <div class="dlg-speaker">
-        <span id="dlg-name">麻豆社長老</span>
-        <span class="dlg-tag" id="dlg-loc">麻豆社</span>
+      <div class="dlg-speaker-wrap">
+        <div class="dlg-avatar" id="dlg-avatar"></div>
+        <div>
+          <div class="dlg-speaker" id="dlg-name">麻豆社長老</div>
+          <span class="dlg-tag" id="dlg-loc">麻豆社</span>
+        </div>
       </div>
       <span class="dlg-tag" id="dlg-page">1 / 3</span>
     </div>
@@ -489,7 +499,7 @@
 
   <div id="douzou-bar">
     <div style="font-size:14px;font-weight:900;">蕭壠社・麻達鬥走切磋</div>
-    <div style="font-size:11.5px;color:#5E564C;margin-top:2px;">快速點擊下方「跨步奔馳」跟鄰社麻達跑一段（無懲罰、純好玩！）</div>
+    <div style="font-size:11.5px;color:#5E564C;margin-top:2px;">連點下方「跨步奔馳」跟鄰社麻達跑一段（無懲罰、純好玩！）</div>
     <div class="race-track">
       <div class="race-fill" id="race-player"></div>
       <div class="race-rival" id="race-rival"></div>
@@ -508,7 +518,7 @@
     <div class="gn-desc" id="gn-desc"></div>
     <div class="gn-foot">
       <span class="gn-saved" id="gn-saved">已收錄至田野辭典</span>
-      <button class="btn-paper" id="btn-close-gloss">知道了</button>
+      <button class="btn-paper primary" id="btn-close-gloss">返回</button>
     </div>
   </div>
 
@@ -538,10 +548,13 @@
       <div class="siraya-trim"></div>
       <div class="modal-head">
         <span class="modal-title">倒風見聞錄</span>
-        <button class="btn-paper" id="btn-close-chronicle">關閉</button>
+        <div style="display:flex;gap:6px;">
+          <button class="btn-paper" id="btn-reset-progress" style="font-size:11px;color:#5E564C;">重置進度</button>
+          <button class="btn-paper primary" id="btn-close-chronicle">關閉</button>
+        </div>
       </div>
       <div class="modal-tabs">
-        <button class="tab-btn active" id="tab-postcards">地標明信片 (0/6)</button>
+        <button class="tab-btn active" id="tab-postcards">地標明信片 (1/6)</button>
         <button class="tab-btn" id="tab-glossary">田野辭典 (0/17)</button>
       </div>
       <div class="modal-body" id="chronicle-body"></div>
@@ -555,299 +568,321 @@
         <div class="story-sub" id="story-sub"></div>
         <div class="story-title" id="story-title"></div>
         <div class="story-text" id="story-text"></div>
-        <div style="text-align:right;">
-          <button class="btn-paper primary" id="btn-close-story">繼續探索</button>
-        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;" id="story-actions"></div>
       </div>
     </div>
   </div>
 </div>
 
 <script>
+// Prevent iOS Safari / Chrome gesture & double-tap zoom permanently
+['gesturestart', 'gesturechange', 'gestureend'].forEach(ev => {
+  document.addEventListener(ev, e => e.preventDefault(), { passive: false });
+});
+let lastTouchEnd = 0;
+document.addEventListener('touchend', e => {
+  const now = Date.now();
+  if (now - lastTouchEnd <= 280 && !e.target.closest('.modal-body')) {
+    e.preventDefault();
+  }
+  lastTouchEnd = now;
+}, { passive: false });
+
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
 
-const STORAGE_KEY = 'madou_1620s_fieldbook_v1';
+const STORAGE_KEY = 'madou_1620s_fieldbook_v2';
 const TW = 72;
 const TH = 36;
-let GRID = 24;
+let GRID = 22;
 
-// Data loaded dynamically from external JSON
 let MANIFEST = null;
 let WORLD = null;
 let GLOSSARY = null;
 const sprites = {};
 let assetsReady = false;
 
-// Terrain map: 0=paper/meadow, 1=village_path, 2=sand_shore, 3=water_shallow, 4=water_deep
+// Terrain: 0=meadow/paper, 1=crop_field, 2=sand_shore, 3=water_shallow, 4=water_deep
 let terrain = [];
-const staticObjects = []; // buildings, trees, props on map
-const wildlife = [];      // deer & egrets
-const waterRipples = [];  // {gx, gy, r, maxR, life}
-const inkSparkles = [];   // hand-drawn warm strokes above pet-dog action
+let shorelineLoops = []; // Smoothed organic shoreline polylines
+const staticObjects = [];
+const wildlife = [];
+const waterRipples = [];
+const dustPuffs = [];
+const inkSparkles = [];
 
-// Camera & viewport
 let viewW = 390, viewH = 844;
 let dpr = Math.min(window.devicePixelRatio || 1, 2);
-const cam = { x: 0, y: 0, targetX: 0, targetY: 0, zoom: 1.0, targetZoom: 1.0, manualPan: false };
+const cam = { x: 0, y: 0, targetX: 0, targetY: 0, zoom: 0.96, targetZoom: 0.96, manualPan: false };
 
-// Player (Mada - Option 3) & Dog
 const player = {
-  gx: 13.0, gy: 10.6,
-  path: [],       // [{gx, gy}, ...]
+  gx: 12.2, gy: 10.4,
+  path: [],
   dir: 1,
-  speed: 2.85,
+  speed: 2.9,
   inWater: false,
   moving: false,
   walkPhase: 0,
+  walkFrameIdx: 0,
   idleTimer: 0,
-  idlePose: 'normal', // 'normal' | 'scratch' | 'drink' | 'pet_dog'
+  idlePose: 'normal',
   idlePoseTimer: 0,
-  tapMarker: null // {gx, gy, life}
+  tapMarker: null
 };
 
 const dog = {
-  gx: 12.4, gy: 10.9,
+  gx: 11.6, gy: 10.7,
   dir: 1,
   moving: false,
   walkPhase: 0,
   sitting: false
 };
 
-// Game Progression State (auto-saved)
-let state = {
-  phase: 1,
-  unlockedLandmarks: ['madou_village'],
-  interviewedLandmarks: [],
-  unlockedGlossary: [],
-  acceptedQuests: [],
-  completedQuests: [],
-  deerPitFound: false,
-  shipsSeen: false
-};
+function defaultState() {
+  return {
+    phase: 1,
+    unlockedLandmarks: ['madou_village'],
+    interviewedLandmarks: [],
+    unlockedGlossary: [],
+    acceptedQuests: [],
+    completedQuests: [],
+    deerPitFound: false,
+    shipsSeen: false
+  };
+}
+let state = defaultState();
 
-// UI State
+// UI State (Strict Single-Layer Popup Discipline!)
 let tracingMode = false;
 let tracingAlpha = 0;
 let activeNpc = null;
 let activeDialogueLines = [];
 let activeDialogueIndex = 0;
+let restoreDialogueAfterGloss = false;
 let activeTab = 'postcards';
 let selectedPostcardId = null;
 let postcardFlipped = false;
+let showLockedGlossaryDrawer = false;
 let racing = false;
 let racePlayerProg = 0;
 let raceRivalProg = 0;
+let toastAction = null;
 
-// Real Tainan Modern Architectural Blueprint SVGs (Monochrome Blueprint-Indigo #3B5978 on Tracing Paper)
+// Three-Tier Line-Weight Engineering Blueprint SVGs (Single Deep Blueprint Blue #1D3E63 + Alpha!)
+// Tier 1 Outer Contour: stroke-width="2.2" opacity="0.92"
+// Tier 2 Structure:     stroke-width="1.2" opacity="0.72"
+// Tier 3 Fine Details:  stroke-width="0.65" opacity="0.48"
 const MODERN_SVGS = {
-  modern_madou: `<svg viewBox="0 0 260 150" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#3B5978" stroke-linecap="round" stroke-linejoin="round">
-    <!-- 總爺糖廠紅樓 (Meiji brick archway building) -->
-    <g transform="translate(14,18)">
-      <path d="M8 44 L56 22 L104 44 Z" fill="rgba(59,89,120,0.08)" stroke-width="1.6"/>
-      <rect x="14" y="44" width="84" height="44" fill="rgba(59,89,120,0.05)" stroke-width="1.5"/>
-      <line x1="14" y1="64" x2="98" y2="64" stroke-width="1.1"/>
-      <path d="M22 88 V70 A7 7 0 0 1 36 70 V88 M49 88 V70 A7 7 0 0 1 63 70 V88 M76 88 V70 A7 7 0 0 1 90 70 V88" stroke-width="1.3"/>
-      <rect x="24" y="49" width="10" height="10" stroke-width="1.1"/><rect x="51" y="49" width="10" height="10" stroke-width="1.1"/><rect x="78" y="49" width="10" height="10" stroke-width="1.1"/>
-      <text x="56" y="102" text-anchor="middle" font-size="9" fill="#3B5978" stroke="none" font-weight="700">總爺糖廠・紅樓</text>
+  modern_madou: `<svg viewBox="0 0 280 148" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#1D3E63" stroke-linecap="round" stroke-linejoin="round">
+    <!-- 總爺糖廠紅樓（雙層拱廊斜頂洋樓） -->
+    <g transform="translate(10,16)">
+      <path d="M8 44 L62 18 L116 44 V92 H8 Z" fill="rgba(29,62,99,0.05)" stroke-width="2.2" stroke-opacity="0.92"/>
+      <line x1="8" y1="44" x2="116" y2="44" stroke-width="1.2" stroke-opacity="0.78"/>
+      <line x1="12" y1="67" x2="112" y2="67" stroke-width="1.2" stroke-opacity="0.72"/>
+      <path d="M18 92 V74 A8 8 0 0 1 34 74 V92 M44 92 V74 A8 8 0 0 1 60 74 V92 M70 92 V74 A8 8 0 0 1 86 74 V92 M94 92 V74 A7 7 0 0 1 108 74 V92" stroke-width="1.2" stroke-opacity="0.78"/>
+      <path d="M20 67 V51 A6 6 0 0 1 32 51 V67 M46 67 V51 A6 6 0 0 1 58 51 V67 M72 67 V51 A6 6 0 0 1 84 51 V67 M95 67 V51 A6 6 0 0 1 107 51 V67" stroke-width="1.0" stroke-opacity="0.65"/>
+      <path d="M24 38 L62 21 L100 38 M38 32 L62 21 L86 32 M14 44 L110 44" stroke-width="0.65" stroke-opacity="0.45"/>
+      <text x="62" y="106" text-anchor="middle" font-size="9" fill="#1D3E63" stroke="none" font-weight="800">總爺糖廠・紅樓</text>
     </g>
     <!-- 國道1號麻豆交流道 -->
-    <g transform="translate(132,12)">
-      <path d="M6 52 Q52 46 112 36" stroke-width="2.2"/><path d="M8 58 Q54 52 114 42" stroke-width="1.2"/>
-      <path d="M56 12 L52 84" stroke-width="2"/><path d="M62 12 L58 84" stroke-width="1.1"/>
-      <path d="M36 48 C24 30 50 22 55 38" stroke-width="1.3" stroke-dasharray="3 2"/>
-      <path d="M78 44 C92 62 66 72 59 56" stroke-width="1.3" stroke-dasharray="3 2"/>
-      <rect x="78" y="12" width="32" height="15" rx="3" fill="rgba(59,89,120,0.1)" stroke-width="1.2"/>
-      <text x="94" y="23" text-anchor="middle" font-size="8" fill="#3B5978" stroke="none" font-weight="800">國1麻豆</text>
+    <g transform="translate(142,10)">
+      <path d="M4 46 Q56 40 124 30" stroke-width="2.2" stroke-opacity="0.92"/>
+      <path d="M6 53 Q58 47 126 37" stroke-width="1.2" stroke-opacity="0.72"/>
+      <path d="M62 8 L56 76" stroke-width="2.0" stroke-opacity="0.9"/>
+      <path d="M68 8 L62 76" stroke-width="1.1" stroke-opacity="0.7"/>
+      <path d="M38 43 C24 22 54 14 59 32 M86 38 C100 58 70 68 64 50" stroke-width="1.1" stroke-dasharray="3 2" stroke-opacity="0.68"/>
+      <rect x="86" y="8" width="36" height="16" rx="3" fill="rgba(29,62,99,0.08)" stroke-width="1.2" stroke-opacity="0.8"/>
+      <text x="104" y="19" text-anchor="middle" font-size="8" fill="#1D3E63" stroke="none" font-weight="800">國1麻豆</text>
     </g>
     <!-- 麻豆碗粿與文旦 -->
-    <g transform="translate(142,96)">
-      <path d="M6 16 Q22 32 38 16 Z" fill="rgba(59,89,120,0.08)" stroke-width="1.5"/>
-      <ellipse cx="22" cy="16" rx="16" ry="5" fill="rgba(59,89,120,0.12)" stroke-width="1.4"/>
-      <line x1="28" y1="14" x2="40" y2="3" stroke-width="1.5"/>
-      <path d="M62 24 C56 18 59 8 66 6 C73 8 76 18 70 24 Z" fill="rgba(59,89,120,0.08)" stroke-width="1.4"/>
-      <path d="M66 6 Q72 2 76 5" stroke-width="1.2"/>
-      <text x="44" y="38" text-anchor="middle" font-size="9" fill="#3B5978" stroke="none" font-weight="700">麻豆碗粿・文旦</text>
+    <g transform="translate(152,92)">
+      <path d="M6 15 Q24 33 42 15 Z" fill="rgba(29,62,99,0.06)" stroke-width="2.0" stroke-opacity="0.92"/>
+      <ellipse cx="24" cy="15" rx="18" ry="5" fill="rgba(29,62,99,0.09)" stroke-width="1.2" stroke-opacity="0.8"/>
+      <line x1="30" y1="13" x2="44" y2="2" stroke-width="1.4" stroke-opacity="0.85"/>
+      <path d="M12 20 Q24 26 36 20" stroke-width="0.65" stroke-opacity="0.48"/>
+      <path d="M74 28 C64 21 67 8 78 5 C89 8 92 21 82 28 Z" fill="rgba(29,62,99,0.06)" stroke-width="1.8" stroke-opacity="0.9"/>
+      <path d="M78 5 Q85 1 90 4" stroke-width="1.1" stroke-opacity="0.75"/>
+      <path d="M74 12 Q78 18 76 24" stroke-width="0.65" stroke-opacity="0.45"/>
+      <text x="50" y="42" text-anchor="middle" font-size="9" fill="#1D3E63" stroke="none" font-weight="800">麻豆碗粿・文旦</text>
     </g>
   </svg>`,
 
-  modern_harbor: `<svg viewBox="0 0 260 150" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#3B5978" stroke-linecap="round" stroke-linejoin="round">
-    <!-- 倒風內海故事館（傾斜波紋外牆建築） -->
-    <g transform="translate(22,22)">
-      <polygon points="18,24 114,12 104,76 8,76" fill="rgba(59,89,120,0.07)" stroke-width="1.7"/>
-      <path d="M16 34 Q42 28 64 34 T110 28" stroke-width="1.1"/><path d="M14 48 Q40 42 62 48 T108 42" stroke-width="1.1"/><path d="M12 62 Q38 56 60 62 T106 56" stroke-width="1.1"/>
-      <rect x="46" y="54" width="24" height="22" stroke-width="1.3"/>
-      <text x="60" y="92" text-anchor="middle" font-size="9.5" fill="#3B5978" stroke="none" font-weight="700">倒風內海故事館</text>
+  modern_harbor: `<svg viewBox="0 0 280 148" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#1D3E63" stroke-linecap="round" stroke-linejoin="round">
+    <!-- 倒風內海故事館（傾斜波紋立面） -->
+    <g transform="translate(16,18)">
+      <polygon points="22,20 128,8 116,84 10,84" fill="rgba(29,62,99,0.06)" stroke-width="2.2" stroke-opacity="0.92"/>
+      <path d="M18 32 Q46 25 72 32 T124 25 M16 47 Q44 40 70 47 T122 40 M14 62 Q42 55 68 62 T120 55" stroke-width="1.1" stroke-opacity="0.68"/>
+      <rect x="48" y="58" width="28" height="26" stroke-width="1.4" stroke-opacity="0.82"/>
+      <line x1="62" y1="58" x2="62" y2="84" stroke-width="0.65" stroke-opacity="0.5"/>
+      <line x1="6" y1="84" x2="126" y2="84" stroke-width="0.65" stroke-opacity="0.45"/>
+      <text x="66" y="100" text-anchor="middle" font-size="9.5" fill="#1D3E63" stroke="none" font-weight="800">倒風內海故事館</text>
     </g>
-    <!-- 水堀頭三合土喇叭狀古碼頭斜坡道 -->
-    <g transform="translate(148,36)">
-      <polygon points="10,20 82,12 96,68 4,62" fill="rgba(59,89,120,0.06)" stroke-width="1.4" stroke-dasharray="4 2"/>
-      <line x1="20" y1="26" x2="78" y2="20" stroke-width="1.1"/><line x1="16" y1="38" x2="84" y2="34" stroke-width="1.1"/><line x1="12" y1="50" x2="90" y2="48" stroke-width="1.1"/>
-      <path d="M18 76 Q48 70 80 76" stroke-width="1.3"/>
-      <text x="50" y="90" text-anchor="middle" font-size="9" fill="#3B5978" stroke="none" font-weight="700">水堀頭三合土古碼頭</text>
-    </g>
-  </svg>`,
-
-  modern_jiali: `<svg viewBox="0 0 260 150" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#3B5978" stroke-linecap="round" stroke-linejoin="round">
-    <!-- 佳里金唐殿（三川殿燕尾屋脊） -->
-    <g transform="translate(14,20)">
-      <path d="M8 46 Q28 38 42 22 L84 22 Q98 38 118 46" stroke-width="1.8" fill="rgba(59,89,120,0.07)"/>
-      <path d="M26 22 Q63 8 100 22" stroke-width="1.5"/>
-      <path d="M18 46 H108 V86 H18 Z" fill="rgba(59,89,120,0.05)" stroke-width="1.4"/>
-      <line x1="40" y1="46" x2="40" y2="86" stroke-width="1.2"/><line x1="86" y1="46" x2="86" y2="86" stroke-width="1.2"/>
-      <rect x="52" y="58" width="22" height="28" stroke-width="1.4"/>
-      <text x="63" y="102" text-anchor="middle" font-size="9.5" fill="#3B5978" stroke="none" font-weight="700">佳里・金唐殿</text>
-    </g>
-    <!-- 蕭壠文化園區（佳里糖廠連棟五分車倉庫） -->
-    <g transform="translate(144,36)">
-      <polygon points="4,36 28,18 52,36 52,70 4,70" fill="rgba(59,89,120,0.07)" stroke-width="1.5"/>
-      <polygon points="52,36 76,18 100,36 100,70 52,70" fill="rgba(59,89,120,0.07)" stroke-width="1.5"/>
-      <rect x="18" y="48" width="18" height="22" stroke-width="1.2"/><rect x="66" y="48" width="18" height="22" stroke-width="1.2"/>
-      <line x1="0" y1="78" x2="104" y2="78" stroke-width="1.2" stroke-dasharray="5 3"/>
-      <text x="52" y="92" text-anchor="middle" font-size="9" fill="#3B5978" stroke="none" font-weight="700">蕭壠文化園區倉庫</text>
+    <!-- 水堀頭三合土古碼頭斜坡道 -->
+    <g transform="translate(158,30)">
+      <polygon points="14,18 92,10 106,72 4,66" fill="rgba(29,62,99,0.05)" stroke-width="2.0" stroke-opacity="0.9"/>
+      <line x1="22" y1="26" x2="88" y2="20" stroke-width="1.1" stroke-opacity="0.72"/>
+      <line x1="18" y1="39" x2="94" y2="34" stroke-width="1.1" stroke-opacity="0.72"/>
+      <line x1="12" y1="52" x2="100" y2="48" stroke-width="1.1" stroke-opacity="0.72"/>
+      <path d="M16 78 Q54 72 94 78 M24 84 Q56 80 86 84" stroke-width="0.65" stroke-opacity="0.48"/>
+      <text x="55" y="96" text-anchor="middle" font-size="9" fill="#1D3E63" stroke="none" font-weight="800">水堀頭三合土古碼頭</text>
     </g>
   </svg>`,
 
-  modern_river: `<svg viewBox="0 0 260 150" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#3B5978" stroke-linecap="round" stroke-linejoin="round">
-    <!-- 曾文溪／將軍溪現代河堤自行車道與跨溪橋 -->
-    <path d="M12 108 Q86 86 146 66 T248 44" stroke-width="1.6" stroke="#B8533A" stroke-dasharray="5 3"/>
-    <path d="M12 118 Q86 96 146 76 T248 54" stroke-width="1.2"/>
-    <path d="M20 74 Q112 58 240 82" stroke-width="2.4" fill="none"/>
-    <line x1="64" y1="68" x2="64" y2="96" stroke-width="2"/><line x1="126" y1="66" x2="126" y2="98" stroke-width="2"/><line x1="188" y1="74" x2="188" y2="104" stroke-width="2"/>
-    <!-- 單車剪影 -->
-    <g transform="translate(88,82)">
-      <circle cx="8" cy="14" r="6" stroke-width="1.4"/><circle cx="26" cy="14" r="6" stroke-width="1.4"/>
-      <path d="M8 14 L15 6 L24 6 L26 14 M15 6 L17 14 L8 14" stroke-width="1.3"/>
+  modern_jiali: `<svg viewBox="0 0 280 148" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#1D3E63" stroke-linecap="round" stroke-linejoin="round">
+    <!-- 佳里金唐殿（三川殿燕尾重簷） -->
+    <g transform="translate(12,18)">
+      <path d="M6 48 Q28 40 42 22 H92 Q106 40 128 48 Z" fill="rgba(29,62,99,0.06)" stroke-width="2.2" stroke-opacity="0.92"/>
+      <path d="M24 22 Q67 6 110 22" stroke-width="1.8" stroke-opacity="0.88"/>
+      <rect x="18" y="48" width="98" height="42" fill="rgba(29,62,99,0.04)" stroke-width="1.8" stroke-opacity="0.88"/>
+      <line x1="42" y1="48" x2="42" y2="90" stroke-width="1.2" stroke-opacity="0.74"/><line x1="92" y1="48" x2="92" y2="90" stroke-width="1.2" stroke-opacity="0.74"/>
+      <rect x="54" y="60" width="26" height="30" stroke-width="1.3" stroke-opacity="0.8"/>
+      <path d="M26 38 H108 M34 30 H100 M67 60 V90" stroke-width="0.65" stroke-opacity="0.48"/>
+      <text x="67" y="106" text-anchor="middle" font-size="9.5" fill="#1D3E63" stroke="none" font-weight="800">佳里・金唐殿</text>
     </g>
-    <text x="130" y="134" text-anchor="middle" font-size="9.5" fill="#3B5978" stroke="none" font-weight="700">現代草坡河堤自行車道・跨溪水泥橋</text>
-  </svg>`,
-
-  modern_shanhua: `<svg viewBox="0 0 260 150" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#3B5978" stroke-linecap="round" stroke-linejoin="round">
-    <!-- 南科台積 Fab 18 水平科技立面＋屋頂排氣管線群 -->
-    <g transform="translate(14,24)">
-      <rect x="6" y="34" width="128" height="48" fill="rgba(59,89,120,0.07)" stroke-width="1.7"/>
-      <line x1="6" y1="48" x2="134" y2="48" stroke-width="1.2"/><line x1="6" y1="62" x2="134" y2="62" stroke-width="1.2"/>
-      <rect x="18" y="16" width="10" height="18" stroke-width="1.3"/><rect x="34" y="12" width="10" height="22" stroke-width="1.3"/><rect x="50" y="16" width="10" height="18" stroke-width="1.3"/>
-      <rect x="78" y="22" width="44" height="12" fill="rgba(59,89,120,0.1)" stroke-width="1.3"/>
-      <text x="70" y="98" text-anchor="middle" font-size="9.5" fill="#3B5978" stroke="none" font-weight="700">南科台積電 Fab 18</text>
-    </g>
-    <!-- 善化啤酒廠大台灣啤酒瓶地標 -->
-    <g transform="translate(174,14)">
-      <path d="M24 8 H34 V28 L42 42 V92 H16 V42 L24 28 Z" fill="rgba(59,89,120,0.09)" stroke-width="1.6"/>
-      <rect x="18" y="52" width="22" height="20" stroke-width="1.2"/>
-      <text x="29" y="65" text-anchor="middle" font-size="7.5" fill="#3B5978" stroke="none" font-weight="800">台啤</text>
-      <text x="30" y="108" text-anchor="middle" font-size="9.5" fill="#3B5978" stroke="none" font-weight="700">善化啤酒廠</text>
+    <!-- 蕭壠文化園區（連棟糖廠倉庫＋五分車道） -->
+    <g transform="translate(152,32)">
+      <path d="M4 38 L30 16 L56 38 L82 16 L108 38 V76 H4 Z" fill="rgba(29,62,99,0.05)" stroke-width="2.1" stroke-opacity="0.92"/>
+      <line x1="56" y1="38" x2="56" y2="76" stroke-width="1.2" stroke-opacity="0.76"/>
+      <rect x="18" y="50" width="22" height="26" stroke-width="1.2" stroke-opacity="0.76"/>
+      <rect x="70" y="50" width="22" height="26" stroke-width="1.2" stroke-opacity="0.76"/>
+      <path d="M12 38 V76 M44 38 V76 M64 38 V76 M96 38 V76" stroke-width="0.65" stroke-opacity="0.45"/>
+      <line x1="0" y1="84" x2="112" y2="84" stroke-width="1.2" stroke-dasharray="5 3" stroke-opacity="0.7"/>
+      <text x="56" y="98" text-anchor="middle" font-size="9" fill="#1D3E63" stroke="none" font-weight="800">蕭壠文化園區倉庫</text>
     </g>
   </svg>`,
 
-  modern_xiaying_xuejia: `<svg viewBox="0 0 260 150" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#3B5978" stroke-linecap="round" stroke-linejoin="round">
-    <!-- 學甲慈濟宮／茅港尾天后宮 -->
-    <g transform="translate(14,18)">
-      <path d="M6 42 Q26 34 38 18 H82 Q94 34 114 42" stroke-width="1.7" fill="rgba(59,89,120,0.07)"/>
-      <path d="M24 18 Q60 5 96 18" stroke-width="1.4"/>
-      <rect x="18" y="42" width="84" height="38" fill="rgba(59,89,120,0.05)" stroke-width="1.4"/>
-      <rect x="48" y="54" width="24" height="26" stroke-width="1.3"/>
-      <text x="60" y="96" text-anchor="middle" font-size="9" fill="#3B5978" stroke="none" font-weight="700">學甲慈濟宮・茅港尾天后宮</text>
+  modern_river: `<svg viewBox="0 0 280 148" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#1D3E63" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M10 104 Q92 84 156 64 T270 42" stroke-width="1.8" stroke-dasharray="6 3" stroke-opacity="0.82"/>
+    <path d="M10 116 Q92 96 156 76 T270 54" stroke-width="1.1" stroke-opacity="0.65"/>
+    <path d="M18 70 Q124 54 262 78" stroke-width="2.4" stroke-opacity="0.92"/>
+    <path d="M18 75 Q124 59 262 83" stroke-width="1.0" stroke-opacity="0.68"/>
+    <line x1="66" y1="66" x2="66" y2="98" stroke-width="2.0" stroke-opacity="0.88"/>
+    <line x1="138" y1="64" x2="138" y2="98" stroke-width="2.0" stroke-opacity="0.88"/>
+    <line x1="210" y1="72" x2="210" y2="104" stroke-width="2.0" stroke-opacity="0.88"/>
+    <path d="M24 98 Q82 94 140 100 T256 106" stroke-width="0.65" stroke-opacity="0.45"/>
+    <g transform="translate(94,84)">
+      <circle cx="8" cy="14" r="6" stroke-width="1.4" stroke-opacity="0.88"/><circle cx="26" cy="14" r="6" stroke-width="1.4" stroke-opacity="0.88"/>
+      <path d="M8 14 L15 6 L24 6 L26 14 M15 6 L17 14 L8 14" stroke-width="1.2" stroke-opacity="0.8"/>
     </g>
-    <!-- 魚塭水車與架高漁電共生光電板 -->
-    <g transform="translate(140,28)">
-      <polygon points="8,36 52,18 104,36 60,54" fill="rgba(59,89,120,0.08)" stroke-width="1.4"/>
-      <polygon points="18,62 62,44 106,62 62,80" fill="rgba(59,89,120,0.12)" stroke-width="1.4"/>
-      <line x1="34" y1="55" x2="78" y2="73" stroke-width="1.1"/><line x1="48" y1="50" x2="92" y2="68" stroke-width="1.1"/>
-      <line x1="38" y1="68" x2="82" y2="50" stroke-width="1.1"/>
-      <text x="56" y="96" text-anchor="middle" font-size="9" fill="#3B5978" stroke="none" font-weight="700">魚塭水車・漁電共生光電板</text>
+    <text x="140" y="132" text-anchor="middle" font-size="9.5" fill="#1D3E63" stroke="none" font-weight="800">草坡河堤自行車道・跨溪水泥大橋</text>
+  </svg>`,
+
+  modern_shanhua: `<svg viewBox="0 0 280 148" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#1D3E63" stroke-linecap="round" stroke-linejoin="round">
+    <!-- 南科台積 Fab 18 工程藍圖 -->
+    <g transform="translate(12,20)">
+      <rect x="6" y="34" width="144" height="52" fill="rgba(29,62,99,0.06)" stroke-width="2.2" stroke-opacity="0.92"/>
+      <rect x="18" y="14" width="12" height="20" stroke-width="1.4" stroke-opacity="0.84"/>
+      <rect x="36" y="10" width="12" height="24" stroke-width="1.4" stroke-opacity="0.84"/>
+      <rect x="54" y="14" width="12" height="20" stroke-width="1.4" stroke-opacity="0.84"/>
+      <rect x="86" y="20" width="52" height="14" fill="rgba(29,62,99,0.09)" stroke-width="1.3" stroke-opacity="0.8"/>
+      <line x1="6" y1="50" x2="150" y2="50" stroke-width="1.2" stroke-opacity="0.72"/>
+      <line x1="6" y1="66" x2="150" y2="66" stroke-width="1.2" stroke-opacity="0.72"/>
+      <path d="M26 34 V86 M52 34 V86 M78 34 V86 M104 34 V86 M130 34 V86" stroke-width="0.65" stroke-opacity="0.45"/>
+      <text x="78" y="102" text-anchor="middle" font-size="9.5" fill="#1D3E63" stroke="none" font-weight="800">南科台積電 Fab 18</text>
+    </g>
+    <!-- 善化啤酒廠大台灣啤酒瓶 -->
+    <g transform="translate(186,12)">
+      <path d="M26 8 H38 V28 L47 44 V96 H17 V44 L26 28 Z" fill="rgba(29,62,99,0.07)" stroke-width="2.1" stroke-opacity="0.92"/>
+      <rect x="20" y="54" width="24" height="22" stroke-width="1.2" stroke-opacity="0.76"/>
+      <line x1="26" y1="14" x2="38" y2="14" stroke-width="0.65" stroke-opacity="0.5"/>
+      <text x="32" y="68" text-anchor="middle" font-size="7.5" fill="#1D3E63" stroke="none" font-weight="800">台啤</text>
+      <text x="32" y="112" text-anchor="middle" font-size="9.5" fill="#1D3E63" stroke="none" font-weight="800">善化啤酒廠</text>
+    </g>
+  </svg>`,
+
+  modern_xiaying_xuejia: `<svg viewBox="0 0 280 148" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#1D3E63" stroke-linecap="round" stroke-linejoin="round">
+    <!-- 學甲慈濟宮・茅港尾天后宮 -->
+    <g transform="translate(12,18)">
+      <path d="M6 44 Q26 36 40 20 H86 Q100 36 120 44 Z" fill="rgba(29,62,99,0.06)" stroke-width="2.1" stroke-opacity="0.92"/>
+      <path d="M24 20 Q63 6 102 20" stroke-width="1.6" stroke-opacity="0.86"/>
+      <rect x="18" y="44" width="90" height="40" fill="rgba(29,62,99,0.04)" stroke-width="1.6" stroke-opacity="0.86"/>
+      <rect x="50" y="56" width="26" height="28" stroke-width="1.2" stroke-opacity="0.76"/>
+      <path d="M30 34 H96 M63 56 V84" stroke-width="0.65" stroke-opacity="0.46"/>
+      <text x="63" y="100" text-anchor="middle" font-size="9" fill="#1D3E63" stroke="none" font-weight="800">學甲慈濟宮・茅港尾天后宮</text>
+    </g>
+    <!-- 魚塭與架高漁電共生光電板 -->
+    <g transform="translate(148,26)">
+      <polygon points="8,36 56,16 112,36 64,56" fill="rgba(29,62,99,0.05)" stroke-width="1.6" stroke-opacity="0.82"/>
+      <polygon points="18,64 66,44 114,64 66,84" fill="rgba(29,62,99,0.1)" stroke-width="2.0" stroke-opacity="0.92"/>
+      <path d="M34 57 L82 77 M50 51 L98 71 M42 71 L90 51" stroke-width="0.75" stroke-opacity="0.56"/>
+      <text x="60" y="98" text-anchor="middle" font-size="9" fill="#1D3E63" stroke="none" font-weight="800">魚塭水車・漁電共生光電板</text>
     </g>
   </svg>`
 };
 
-// Persistence helpers
 function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      state = { ...state, ...parsed };
-    }
+    if (raw) state = { ...defaultState(), ...JSON.parse(raw) };
   } catch (e) {}
 }
 function saveState() {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
 }
 
-// Isometric projection (exact inverse, zero click offset!)
+// Exact Isometric Projection (zero click offset)
 function gridToScreen(gx, gy) {
   const wx = (gx - gy) * (TW / 2);
   const wy = (gx + gy) * (TH / 2);
   return {
     x: viewW / 2 + (wx + cam.x) * cam.zoom,
-    y: viewH * 0.44 + (wy + cam.y) * cam.zoom
+    y: viewH * 0.45 + (wy + cam.y) * cam.zoom
   };
 }
 function screenToGrid(sx, sy) {
   const wx = (sx - viewW / 2) / cam.zoom - cam.x;
-  const wy = (sy - viewH * 0.44) / cam.zoom - cam.y;
+  const wy = (sy - viewH * 0.45) / cam.zoom - cam.y;
   return {
     gx: (wx / (TW / 2) + wy / (TH / 2)) / 2,
     gy: (wy / (TH / 2) - wx / (TW / 2)) / 2
   };
 }
-
 function centerCameraOn(gx, gy, instant = false) {
   const wx = (gx - gy) * (TW / 2);
   const wy = (gx + gy) * (TH / 2);
   cam.targetX = -wx;
   cam.targetY = -wy;
-  if (instant) {
-    cam.x = cam.targetX;
-    cam.y = cam.targetY;
-  }
+  if (instant) { cam.x = cam.targetX; cam.y = cam.targetY; }
 }
 
-// Build 24x24 Compass-True Dafeng Lagoon Map
+// Build Rich, Lush, Spacious 22x22 Dafeng Lagoon Map
 function buildWorldMap() {
   terrain = Array.from({ length: GRID }, () => Array(GRID).fill(0));
 
   for (let y = 0; y < GRID; y++) {
     for (let x = 0; x < GRID; x++) {
-      // 1. Open Dafeng Lagoon in Northwest / West (今學甲區 & 外海)
+      // 1. Open Dafeng Lagoon in Northwest / West (今學甲區 & 西方水域)
       const inLagoon =
-        (x <= 7 && y <= 12) ||
-        (x <= 8 && y >= 4 && y <= 10) ||
-        (x <= 4 && y <= 20) ||
-        (x === 8 && y >= 5 && y <= 8);
-
-      // 2. Madou Harbor cove (麻豆港／水堀頭) poking east into Madou
-      const inHarborCove = (x >= 8 && x <= 10 && y >= 6 && y <= 8);
-
-      // 3. Maogangwei Creek (茅港尾溪口) in Northeast
-      const inMaogangwei = (y <= 4 && x >= 6 && x <= 9) || (y === 2 && x === 10);
-
-      // 4. Madou Creek (麻豆溪) separating Madou (13,10) & Sialong (7,15)
-      const inMadouCreek =
-        (x === 9 && y >= 9 && y <= 12) ||
-        (x === 10 && y >= 11 && y <= 13) ||
-        (x === 11 && y === 13);
-
-      // 5. Wanli Creek (灣裏溪／古曾文溪道) wide winding river south of Madou, north of Bakaloan
+        (x <= 6 && y <= 11) ||
+        (x <= 7 && y >= 4 && y <= 9) ||
+        (x <= 3 && y <= 19) ||
+        (x === 7 && y >= 5 && y <= 7);
+      // 2. Madou Harbor cove (麻豆港／水堀頭)
+      const inHarbor = (x >= 7 && x <= 8 && y >= 6 && y <= 8);
+      // 3. Maogangwei Estuary (茅港尾溪口)
+      const inMaogangwei = (y <= 4 && x >= 5 && x <= 8) || (y === 2 && x === 9);
+      // 4. Madou Creek separating Madou & Sialong
+      const inMadouCreek = (x === 8 && y >= 9 && y <= 11) || (x === 9 && y >= 11 && y <= 12);
+      // 5. Wanli Creek (灣裏溪) winding south of Madou, north of Bakaloan
       const s = x + y;
-      const inWanliCreek = (s >= 29 && s <= 31 && x >= 5 && x <= 22) || (x <= 5 && y >= 19);
+      const inWanli = (s >= 27 && s <= 29 && x >= 4 && x <= 20) || (x <= 4 && y >= 18);
 
-      if (inLagoon || inHarborCove || inMaogangwei || inMadouCreek || inWanliCreek) {
-        const isDeep = (x <= 5 && y >= 3 && y <= 18) || (s === 30 && x >= 8 && x <= 20);
+      if (inLagoon || inHarbor || inMaogangwei || inMadouCreek || inWanli) {
+        const isDeep = (x <= 4 && y >= 3 && y <= 17) || (s === 28 && x >= 7 && x <= 19);
         terrain[y][x] = isDeep ? 4 : 3;
       }
     }
   }
 
-  // Keep core village squares dry land
-  const dryCenters = [
-    [13, 10, 2.5], // 麻豆社
-    [17, 8, 1.5],  // 東側覆草獵鹿窟草地
-    [7, 15, 2.2],  // 蕭壠社
-    [19, 17, 2.3], // 目加溜灣社
-    [11, 3, 1.4]   // 茅港尾北岸
+  // Keep spacious dry village grounds
+  const dryZones = [
+    [12.4, 9.8, 2.7],  // 麻豆社
+    [16.2, 8.6, 1.8],  // 東側覆草鹿窟草地
+    [6.4, 15.2, 2.3],  // 蕭壠社
+    [17.4, 17.6, 2.5], // 目加溜灣社
+    [10.2, 3.6, 1.5]   // 茅港尾北岸
   ];
-  for (const [cx, cy, r] of dryCenters) {
+  for (const [cx, cy, r] of dryZones) {
     for (let y = 0; y < GRID; y++) {
       for (let x = 0; x < GRID; x++) {
         if (Math.hypot(x - cx, y - cy) <= r) terrain[y][x] = 0;
@@ -855,66 +890,137 @@ function buildWorldMap() {
     }
   }
 
-  // Soft sand shore along land tiles bordering water
+  // Upland rice & sugarcane crop patches around settlements
+  const cropCoords = [
+    [14.5, 7.5], [15.2, 8.0], [14.0, 12.2], [11.2, 12.6],
+    [4.6, 16.5], [5.4, 17.2], [15.0, 19.2], [19.4, 16.0]
+  ];
+  for (const [cx, cy] of cropCoords) {
+    const ix = Math.round(cx), iy = Math.round(cy);
+    if (ix >= 0 && iy >= 0 && ix < GRID && iy < GRID && terrain[iy][ix] === 0) {
+      terrain[iy][ix] = 1;
+    }
+  }
+
+  // Sandy shore border tiles
   for (let y = 0; y < GRID; y++) {
     for (let x = 0; x < GRID; x++) {
       if (terrain[y][x] === 0) {
-        let nearWater = false;
         for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) {
           const nx = x + dx, ny = y + dy;
           if (nx >= 0 && ny >= 0 && nx < GRID && ny < GRID && terrain[ny][nx] >= 3) {
-            nearWater = true;
+            terrain[y][x] = 2;
+            break;
           }
         }
-        if (nearWater) terrain[y][x] = 2;
       }
     }
   }
 
-  // Static Hand-Drawn Village Buildings & Vegetation (100% from assets/manifest.json!)
+  // Build continuous organic shoreline segments (marching-style edge chaining!)
+  buildShorelineContours();
+
+  // Distinct, Spaced-Out Village Layouts (ZERO overlapping roofs + rich vegetation density!)
   staticObjects.length = 0;
   staticObjects.push(
-    // 麻豆社 (起點大社)
-    { type: 'main_house', gx: 12.2, gy: 8.8, scale: 1.0 },
-    { type: 'gongxie',    gx: 14.0, gy: 10.2, scale: 1.02 },
-    { type: 'granary',    gx: 11.7, gy: 11.2, scale: 0.96 },
-    { type: 'bamboo_grove', gx: 14.8, gy: 7.8, scale: 1.0 },
-    { type: 'betel_trees',  gx: 15.6, gy: 9.8, scale: 0.95 },
-    { type: 'betel_trees',  gx: 11.2, gy: 8.2, scale: 0.85 },
+    // 1. 麻豆社（大社中心：三建築拉開 >3 格，環植大片莿竹林與檳榔樹）
+    { type: 'main_house',   gx: 10.6, gy: 8.2, scale: 0.96 },
+    { type: 'gongxie',      gx: 14.0, gy: 9.2, scale: 0.98 },
+    { type: 'granary',      gx: 10.6, gy: 11.6, scale: 0.92 },
+    { type: 'bamboo_grove', gx: 12.4, gy: 6.4, scale: 1.05 },
+    { type: 'bamboo_grove', gx: 14.4, gy: 6.8, scale: 0.96 },
+    { type: 'bamboo_grove', gx: 15.8, gy: 7.4, scale: 0.92 },
+    { type: 'betel_trees',  gx: 15.4, gy: 10.8, scale: 0.98 },
+    { type: 'betel_trees',  gx: 13.0, gy: 7.4, scale: 0.88 },
+    { type: 'betel_trees',  gx: 12.2, gy: 12.6, scale: 0.85 },
 
-    // 麻豆港／水堀頭
-    { type: 'coastal_tree', gx: 10.8, gy: 6.5, scale: 0.9 },
+    // 2. 麻豆港（水堀頭：濱海林投與竹林點綴，不放重複屋）
+    { type: 'coastal_tree', gx: 9.6, gy: 6.2, scale: 0.92 },
+    { type: 'coastal_tree', gx: 7.6, gy: 9.2, scale: 0.84 },
 
-    // 蕭壠社 (今佳里)
-    { type: 'gongxie',    gx: 6.4, gy: 14.3, scale: 0.95 },
-    { type: 'main_house', gx: 8.0, gy: 15.6, scale: 0.92 },
-    { type: 'betel_trees', gx: 5.7, gy: 16.0, scale: 0.9 },
-    { type: 'bamboo_grove', gx: 8.8, gy: 14.0, scale: 0.9 },
+    // 3. 蕭壠社（西方競走大社：單棟主屋＋大片開闊「鬥走」跑道＋莿竹林）
+    { type: 'main_house',   gx: 5.2, gy: 13.8, scale: 0.95 },
+    { type: 'bamboo_grove', gx: 4.0, gy: 14.8, scale: 1.02 },
+    { type: 'bamboo_grove', gx: 6.2, gy: 12.8, scale: 0.95 },
+    { type: 'betel_trees',  gx: 8.2, gy: 14.2, scale: 0.92 },
+    { type: 'betel_trees',  gx: 4.6, gy: 16.8, scale: 0.88 },
 
-    // 灣裏溪渡口岸邊
-    { type: 'coastal_tree', gx: 13.4, gy: 14.5, scale: 0.88 },
+    // 4. 灣裏溪渡口岸邊
+    { type: 'coastal_tree', gx: 12.4, gy: 13.8, scale: 0.90 },
+    { type: 'coastal_tree', gx: 15.2, gy: 13.0, scale: 0.86 },
 
-    // 目加溜灣社 (今善化)
-    { type: 'main_house', gx: 18.2, gy: 16.0, scale: 0.96 },
-    { type: 'gongxie',    gx: 19.8, gy: 17.4, scale: 0.95 },
-    { type: 'granary',    gx: 17.6, gy: 18.2, scale: 0.92 },
-    { type: 'betel_trees', gx: 20.6, gy: 16.2, scale: 0.95 },
+    // 5. 目加溜灣社（南方盟友：公廨＋禾間拉開，中間留出姑待酒庭院）
+    { type: 'gongxie',      gx: 18.8, gy: 16.0, scale: 0.96 },
+    { type: 'granary',      gx: 15.6, gy: 18.4, scale: 0.92 },
+    { type: 'betel_trees',  gx: 19.6, gy: 18.2, scale: 0.95 },
+    { type: 'bamboo_grove', gx: 17.6, gy: 19.8, scale: 0.98 },
+    { type: 'bamboo_grove', gx: 19.8, gy: 14.8, scale: 0.92 },
 
-    // 茅港尾溪口 (今下營)
-    { type: 'coastal_tree', gx: 10.6, gy: 2.8, scale: 0.9 },
-    { type: 'bamboo_grove', gx: 11.8, gy: 3.6, scale: 0.88 },
-    { type: 'coastal_tree', gx: 5.0, gy: 5.5, scale: 0.82 }
+    // 6. 茅港尾溪口與外圍濕地
+    { type: 'coastal_tree', gx: 10.4, gy: 2.6, scale: 0.92 },
+    { type: 'bamboo_grove', gx: 11.6, gy: 3.6, scale: 0.95 },
+    { type: 'betel_trees',  gx: 12.4, gy: 4.6, scale: 0.86 },
+    { type: 'coastal_tree', gx: 4.4, gy: 4.8, scale: 0.85 },
+    { type: 'coastal_tree', gx: 14.2, gy: 19.4, scale: 0.84 }
   );
 
-  // Living Wildlife (Sika Deer & White Egrets)
+  // Lush Living Wildlife (Deer herds + Egret flocks!)
   wildlife.length = 0;
   wildlife.push(
-    { type: 'deer', gx: 16.8, gy: 9.2, homeX: 16.8, homeY: 9.2, tx: 17.4, ty: 9.4, dir: 1, wait: 1.2 },
-    { type: 'deer', gx: 16.5, gy: 19.6, homeX: 16.5, homeY: 19.6, tx: 17.2, ty: 19.2, dir: -1, wait: 0.8 },
-    { type: 'egret', gx: 8.8, gy: 7.4, homeX: 8.8, homeY: 7.4, tx: 8.5, ty: 7.8, dir: -1, wait: 2.0 },
-    { type: 'egret', gx: 6.2, gy: 7.0, homeX: 6.2, homeY: 7.0, tx: 6.6, ty: 7.4, dir: 1, wait: 1.5 },
-    { type: 'egret', gx: 8.6, gy: 3.8, homeX: 8.6, homeY: 3.8, tx: 8.2, ty: 3.5, dir: -1, wait: 1.8 }
+    { type: 'deer', gx: 15.8, gy: 9.2, homeX: 15.8, homeY: 9.2, tx: 16.4, ty: 9.4, dir: 1, wait: 1.0 },
+    { type: 'deer', gx: 16.8, gy: 9.8, homeX: 16.8, homeY: 9.8, tx: 16.2, ty: 10.1, dir: -1, wait: 1.8 },
+    { type: 'deer', gx: 14.8, gy: 19.8, homeX: 14.8, homeY: 19.8, tx: 15.4, ty: 19.4, dir: 1, wait: 0.9 },
+    { type: 'deer', gx: 6.2, gy: 17.6, homeX: 6.2, homeY: 17.6, tx: 6.8, ty: 17.3, dir: -1, wait: 1.4 },
+    { type: 'egret', gx: 7.8, gy: 7.2, homeX: 7.8, homeY: 7.2, tx: 7.5, ty: 7.6, dir: -1, wait: 2.0 },
+    { type: 'egret', gx: 5.4, gy: 6.8, homeX: 5.4, homeY: 6.8, tx: 5.8, ty: 7.2, dir: 1, wait: 1.5 },
+    { type: 'egret', gx: 8.2, gy: 3.4, homeX: 8.2, homeY: 3.4, tx: 7.8, ty: 3.8, dir: -1, wait: 1.8 },
+    { type: 'egret', gx: 9.0, gy: 4.2, homeX: 9.0, homeY: 4.2, tx: 8.6, ty: 4.5, dir: 1, wait: 1.1 }
   );
+}
+
+// Chain adjacent water-land boundary edges into smooth organic hand-drawn shoreline polylines!
+function buildShorelineContours() {
+  const segs = [];
+  for (let y = 0; y < GRID; y++) {
+    for (let x = 0; x < GRID; x++) {
+      if (terrain[y][x] < 3) continue;
+      // Check 4 neighbors: add directed edge around water tile
+      if (y > 0 && terrain[y-1][x] < 3) segs.push([[x - 0.5, y - 0.5], [x + 0.5, y - 0.5]]);
+      if (x < GRID - 1 && terrain[y][x+1] < 3) segs.push([[x + 0.5, y - 0.5], [x + 0.5, y + 0.5]]);
+      if (y < GRID - 1 && terrain[y+1][x] < 3) segs.push([[x + 0.5, y + 0.5], [x - 0.5, y + 0.5]]);
+      if (x > 0 && terrain[y][x-1] < 3) segs.push([[x - 0.5, y + 0.5], [x - 0.5, y - 0.5]]);
+    }
+  }
+  const keyOf = p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`;
+  const adj = new Map();
+  for (const [a, b] of segs) {
+    const ka = keyOf(a);
+    if (!adj.has(ka)) adj.set(ka, []);
+    adj.get(ka).push(b);
+  }
+  const used = new Set();
+  shorelineLoops = [];
+  for (const [a, b] of segs) {
+    const edgeKey = `${keyOf(a)}->${keyOf(b)}`;
+    if (used.has(edgeKey)) continue;
+    const chain = [a, b];
+    used.add(edgeKey);
+    let cur = b;
+    while (true) {
+      const nexts = adj.get(keyOf(cur));
+      if (!nexts) break;
+      let found = null;
+      for (const n of nexts) {
+        const ek = `${keyOf(cur)}->${keyOf(n)}`;
+        if (!used.has(ek)) { found = n; used.add(ek); break; }
+      }
+      if (!found) break;
+      chain.push(found);
+      cur = found;
+      if (keyOf(cur) === keyOf(a)) break;
+    }
+    if (chain.length >= 3) shorelineLoops.push(chain);
+  }
 }
 
 function isWaterAt(gx, gy) {
@@ -923,20 +1029,35 @@ function isWaterAt(gx, gy) {
   return terrain[iy][ix] >= 3;
 }
 
-// Toast Notification
+// Toast Banner (supports clickable postcard-open reward!)
 let toastTimer = null;
-function showToast(msg) {
+function showToast(msg, onClick = null) {
   const el = document.getElementById('toast');
   el.textContent = msg;
+  toastAction = onClick;
+  el.classList.toggle('clickable', Boolean(onClick));
   el.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+  toastTimer = setTimeout(() => {
+    el.classList.remove('show');
+    toastAction = null;
+  }, onClick ? 3600 : 2400);
 }
+document.getElementById('toast').addEventListener('click', () => {
+  if (toastAction) {
+    const fn = toastAction;
+    toastAction = null;
+    document.getElementById('toast').classList.remove('show');
+    fn();
+  }
+});
 
-// Auto-highlight Field Glossary terms inside dialogue HTML
+// Highlight Glossary Terms in Dialogue
+function escapeHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
 function formatDialogueWithGlossary(text) {
   if (!GLOSSARY) return escapeHtml(text);
-  // Build sorted list of (alias, entry) longest-first
   const pairs = [];
   for (const entry of GLOSSARY.entries) {
     const terms = new Set([entry.term, ...(entry.aliases || [])]);
@@ -946,20 +1067,13 @@ function formatDialogueWithGlossary(text) {
   }
   pairs.sort((a, b) => b.alias.length - a.alias.length);
 
-  // Tokenize text without nested replacements
   let parts = [{ text, entry: null }];
   for (const { alias, entry } of pairs) {
     const nextParts = [];
     for (const p of parts) {
-      if (p.entry) {
-        nextParts.push(p);
-        continue;
-      }
+      if (p.entry) { nextParts.push(p); continue; }
       let idx = p.text.indexOf(alias);
-      if (idx === -1) {
-        nextParts.push(p);
-        continue;
-      }
+      if (idx === -1) { nextParts.push(p); continue; }
       let cur = p.text;
       while (idx !== -1) {
         if (idx > 0) nextParts.push({ text: cur.slice(0, idx), entry: null });
@@ -979,12 +1093,8 @@ function formatDialogueWithGlossary(text) {
   }).join('');
 }
 
-function escapeHtml(s) {
-  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-}
-
-// Open Lightweight Field Glossary Sticky Note & Unlock Term
-function openGlossaryNote(glossId) {
+// Single-Layer Glossary Note (hides dialogue while open, restores cleanly on close!)
+function openGlossaryNote(glossId, fromDialogue = false) {
   const entry = GLOSSARY.entries.find(e => e.id === glossId);
   if (!entry) return;
 
@@ -993,6 +1103,11 @@ function openGlossaryNote(glossId) {
     state.unlockedGlossary.push(entry.id);
     saveState();
     updateCountersUI();
+  }
+
+  restoreDialogueAfterGloss = fromDialogue && Boolean(activeNpc);
+  if (restoreDialogueAfterGloss) {
+    document.getElementById('dialogue-box').classList.remove('show');
   }
 
   const thumb = document.getElementById('gn-thumb');
@@ -1006,46 +1121,50 @@ function openGlossaryNote(glossId) {
   document.getElementById('gn-desc').textContent = entry.summary;
   document.getElementById('gn-saved').textContent = isNew ? '新收錄至田野辭典！' : '已收錄於田野辭典';
   document.getElementById('gloss-note').classList.add('show');
-
-  // Refresh underline color in dialogue if open
-  if (activeNpc) renderDialogueUI();
 }
 
-// Open NPC Dialogue
+function closeGlossaryNote() {
+  document.getElementById('gloss-note').classList.remove('show');
+  if (restoreDialogueAfterGloss && activeNpc) {
+    restoreDialogueAfterGloss = false;
+    renderDialogueUI();
+    document.getElementById('dialogue-box').classList.add('show');
+  }
+}
+
+// Resolve NPC Sprite Key (uses dedicated Step B sprite if present in manifest, else fallback)
+function getNpcSpriteKey(npc) {
+  if (MANIFEST && MANIFEST.sprites[`npc_${npc.sprite}`]) return `npc_${npc.sprite}`;
+  if (MANIFEST && MANIFEST.sprites[npc.sprite]) return npc.sprite;
+  return (npc.sprite === 'wangyi' || npc.sprite === 'villager_f') ? 'villager_f' : 'villager_f2';
+}
+
 function openNpcDialogue(npc) {
+  // Close other popups so only 1 layer is ever visible
+  document.getElementById('gloss-note').classList.remove('show');
+  restoreDialogueAfterGloss = false;
   activeNpc = npc;
 
-  // Mark landmark interviewed
   if (npc.landmarkId && !state.interviewedLandmarks.includes(npc.landmarkId)) {
     state.interviewedLandmarks.push(npc.landmarkId);
     saveState();
   }
-  // Ensure landmark itself is unlocked
   if (npc.landmarkId) unlockLandmark(npc.landmarkId, false);
 
-  // Check quest completion if this NPC is the target of an accepted quest (or auto-complete upon visiting!)
   if (npc.completesQuest && !state.completedQuests.includes(npc.completesQuest)) {
-    if (!state.acceptedQuests.includes(npc.completesQuest)) {
-      state.acceptedQuests.push(npc.completesQuest);
-    }
+    if (!state.acceptedQuests.includes(npc.completesQuest)) state.acceptedQuests.push(npc.completesQuest);
     completeQuest(npc.completesQuest);
   }
-  // Accept quest if this NPC gives one
   if (npc.questId && !state.acceptedQuests.includes(npc.questId) && !state.completedQuests.includes(npc.questId)) {
     state.acceptedQuests.push(npc.questId);
     saveState();
     updateQuestPill();
   }
 
-  // Choose phase-appropriate lines
   const dlgs = npc.dialogues;
-  if (state.phase >= 2 && dlgs.phase2) {
-    activeDialogueLines = dlgs.phase2;
-  } else if (npc.questId && state.completedQuests.includes(npc.questId) && dlgs.phase1_quest_done) {
-    activeDialogueLines = dlgs.phase1_quest_done;
-  } else {
-    activeDialogueLines = dlgs.phase1 || ['願祖靈保佑你一路平安。'];
-  }
+  if (state.phase >= 2 && dlgs.phase2) activeDialogueLines = dlgs.phase2;
+  else if (npc.questId && state.completedQuests.includes(npc.questId) && dlgs.phase1_quest_done) activeDialogueLines = dlgs.phase1_quest_done;
+  else activeDialogueLines = dlgs.phase1 || ['願祖靈保佑你一路平安。'];
   activeDialogueIndex = 0;
   renderDialogueUI();
   document.getElementById('dialogue-box').classList.add('show');
@@ -1054,17 +1173,17 @@ function openNpcDialogue(npc) {
 function renderDialogueUI() {
   if (!activeNpc) return;
   const lm = WORLD.landmarks.find(l => l.id === activeNpc.landmarkId);
+  const spKey = getNpcSpriteKey(activeNpc);
+  const spInfo = MANIFEST.sprites[spKey];
+  document.getElementById('dlg-avatar').innerHTML = spInfo ? `<img src="${spInfo.src}" alt="${escapeHtml(activeNpc.name)}">` : '';
   document.getElementById('dlg-name').textContent = activeNpc.name;
   document.getElementById('dlg-loc').textContent = lm ? lm.name : '倒風內海';
   document.getElementById('dlg-page').textContent = `${activeDialogueIndex + 1} / ${activeDialogueLines.length}`;
-
-  const line = activeDialogueLines[activeDialogueIndex] || '';
-  document.getElementById('dlg-body').innerHTML = formatDialogueWithGlossary(line);
+  document.getElementById('dlg-body').innerHTML = formatDialogueWithGlossary(activeDialogueLines[activeDialogueIndex] || '');
 
   const actions = document.getElementById('dlg-actions');
   actions.innerHTML = '';
 
-  // Special Douzou Mini-Race button at Sialong Rival
   if (activeNpc.id === 'npc_sialong_rival' && !state.completedQuests.includes('quest_betel_douzou')) {
     const raceBtn = document.createElement('button');
     raceBtn.className = 'btn-paper accent';
@@ -1077,10 +1196,7 @@ function renderDialogueUI() {
     const nextBtn = document.createElement('button');
     nextBtn.className = 'btn-paper primary';
     nextBtn.textContent = '下一句';
-    nextBtn.onclick = () => {
-      activeDialogueIndex++;
-      renderDialogueUI();
-    };
+    nextBtn.onclick = () => { activeDialogueIndex++; renderDialogueUI(); };
     actions.appendChild(nextBtn);
   }
 
@@ -1096,7 +1212,6 @@ function closeDialogue() {
   document.getElementById('dialogue-box').classList.remove('show');
 }
 
-// Douzou Lighthearted Sprint Mini-Game (No Penalty!)
 function startDouzouRace() {
   closeDialogue();
   racing = true;
@@ -1111,8 +1226,7 @@ document.getElementById('btn-sprint').addEventListener('click', () => {
   if (!racing) return;
   racePlayerProg = Math.min(100, racePlayerProg + 14);
   document.getElementById('race-player').style.width = racePlayerProg + '%';
-  // Give Mada a tiny energetic hop on canvas
-  player.walkPhase += 1.4;
+  player.walkPhase += 1.6;
   if (racePlayerProg >= 100) finishDouzouRace(true);
 });
 
@@ -1120,14 +1234,14 @@ function finishDouzouRace(playerWon) {
   racing = false;
   document.getElementById('douzou-bar').classList.remove('show');
   completeQuest('quest_betel_douzou');
-  showToast(playerWon ? '鬥走大勝！蕭壠社麻達豎起大拇指稱讚你！' : '跑輸也沒關係！鄰社麻達笑說你的黑土狗跑得超快！');
+  showToast(playerWon ? '鬥走大勝！蕭壠社麻達笑著對你豎起大拇指！' : '跑輸也沒關係！鄰社麻達笑說你的黑土狗跑得超快！');
 }
 
 function completeQuest(questId) {
   if (state.completedQuests.includes(questId)) return;
   state.completedQuests.push(questId);
   const q = WORLD.quests.find(x => x.id === questId);
-  if (q) showToast(`完成輕託付：${q.title}`);
+  if (q) showToast(`完成託付：${q.title}`);
   saveState();
   updateQuestPill();
   checkPhase2Trigger();
@@ -1138,6 +1252,7 @@ function checkPhase2Trigger() {
     state.phase = 2;
     saveState();
     updateCountersUI();
+    closeDialogue();
     openStoryModal(WORLD.phase2Banner.subtitle, WORLD.phase2Banner.title, WORLD.phase2Banner.text);
   }
 }
@@ -1149,28 +1264,82 @@ function unlockLandmark(lmId, showNotify = true) {
     updateCountersUI();
     const lm = WORLD.landmarks.find(l => l.id === lmId);
     if (showNotify && lm) {
-      showToast(`已收錄地標明信片：${lm.name}`);
+      showToast(`解鎖地標明信片：${lm.name}（點此翻看 400 年前 →）`, () => {
+        openChronicleModal('postcards', lm.id);
+      });
     }
   }
 }
 
-function openStoryModal(sub, title, text) {
+function openStoryModal(sub, title, text, extraAction = null) {
+  document.getElementById('gloss-note').classList.remove('show');
+  document.getElementById('dialogue-box').classList.remove('show');
   document.getElementById('story-sub').textContent = sub;
   document.getElementById('story-title').textContent = title;
   document.getElementById('story-text').innerHTML = formatDialogueWithGlossary(text);
+
+  const actions = document.getElementById('story-actions');
+  actions.innerHTML = '';
+  if (extraAction) {
+    const b = document.createElement('button');
+    b.className = 'btn-paper accent';
+    b.textContent = extraAction.label;
+    b.onclick = () => {
+      document.getElementById('story-modal').classList.remove('show');
+      extraAction.onClick();
+    };
+    actions.appendChild(b);
+  }
+  const ok = document.createElement('button');
+  ok.className = 'btn-paper primary';
+  ok.textContent = '繼續探索';
+  ok.onclick = () => document.getElementById('story-modal').classList.remove('show');
+  actions.appendChild(ok);
+
   document.getElementById('story-modal').classList.add('show');
+}
+
+function getActiveQuest() {
+  if (!WORLD) return null;
+  const accepted = WORLD.quests.find(q => state.acceptedQuests.includes(q.id) && !state.completedQuests.includes(q.id));
+  if (accepted) return accepted;
+  // If no quest accepted yet, suggest talking to Madou Elder or visiting nearest unvisited landmark
+  return null;
+}
+
+function getCompassDirLabel(dx, dy) {
+  // Screen dx = gx - gy, Screen dy = gx + gy
+  const sx = dx - dy;
+  const sy = dx + dy;
+  const ang = Math.atan2(sy, sx) * 180 / Math.PI;
+  if (ang >= -22.5 && ang < 22.5) return '正東';
+  if (ang >= 22.5 && ang < 67.5) return '東南';
+  if (ang >= 67.5 && ang < 112.5) return '正南';
+  if (ang >= 112.5 && ang < 157.5) return '西南';
+  if (ang >= 157.5 || ang < -157.5) return '正西';
+  if (ang >= -157.5 && ang < -112.5) return '西北';
+  if (ang >= -112.5 && ang < -67.5) return '正北';
+  return '東北';
 }
 
 function updateQuestPill() {
   const pill = document.getElementById('quest-pill');
-  const pending = WORLD.quests.find(q => state.acceptedQuests.includes(q.id) && !state.completedQuests.includes(q.id));
-  if (pending) {
-    pill.innerHTML = `<strong>託付：</strong>${escapeHtml(pending.hint)}`;
+  const q = getActiveQuest();
+  if (q) {
+    const dir = getCompassDirLabel(q.targetGx - player.gx, q.targetGy - player.gy);
+    pill.innerHTML = `<strong>託付（${dir}）：</strong>${escapeHtml(q.hint)}`;
     pill.classList.add('show');
   } else {
     pill.classList.remove('show');
   }
 }
+document.getElementById('quest-pill').addEventListener('click', () => {
+  const q = getActiveQuest();
+  if (!q) return;
+  cam.manualPan = false;
+  setPlayerDestination(q.targetGx, q.targetGy);
+  showToast(`麻達正朝「${q.title}」出發！`);
+});
 
 function updateCountersUI() {
   const lmTotal = WORLD ? WORLD.landmarks.length : 6;
@@ -1181,7 +1350,7 @@ function updateCountersUI() {
 
   const phasePill = document.getElementById('phase-pill');
   if (tracingMode) {
-    phasePill.textContent = '硫酸紙透視中';
+    phasePill.textContent = '工程藍圖透視中';
     phasePill.className = 'status-pill tracing-on';
   } else if (state.phase >= 2) {
     phasePill.textContent = '第二階段・大員白帆';
@@ -1192,10 +1361,12 @@ function updateCountersUI() {
   }
 }
 
-// Chronicle Modal Rendering (2 Tabs: Landmarks Dual-Sided Flip Postcards + Field Glossary)
-function openChronicleModal(tab = 'postcards') {
+// Chronicle Modal (Two Tabs + Smart Collapsed Glossary Drawer)
+function openChronicleModal(tab = 'postcards', openLmId = null) {
+  closeDialogue();
+  document.getElementById('gloss-note').classList.remove('show');
   activeTab = tab;
-  selectedPostcardId = null;
+  selectedPostcardId = openLmId;
   postcardFlipped = false;
   renderChronicleModal();
   document.getElementById('chronicle-modal').classList.add('show');
@@ -1217,16 +1388,16 @@ function renderChronicleModal() {
         <div class="flip-detail show">
           <div style="display:flex;justify-content:space-between;align-items:center;">
             <button class="btn-paper" id="btn-back-grid">← 返回明信片冊</button>
-            <button class="btn-paper accent" id="btn-flip-card">${postcardFlipped ? '翻回 2026 現代面 ↻' : '翻開 400 年前 ↻'}</button>
+            <button class="btn-paper accent" id="btn-flip-card">${postcardFlipped ? '翻回 2026 藍圖面 ↻' : '翻開 400 年前 ↻'}</button>
           </div>
           <div class="flip-scene">
             <div class="flip-card${postcardFlipped ? ' flipped' : ''}" id="active-flip-card">
               <div class="flip-face flip-front">
                 <div>
-                  <span class="face-badge mod">正面・2026 建築師硫酸紙速寫</span>
+                  <span class="face-badge mod">正面・2026 建築師藍圖速寫</span>
                   <div class="face-title">${escapeHtml(lm.modernName)}</div>
                   <div class="face-art">${modSvg}</div>
-                  <div style="font-size:12px;font-weight:800;color:#3B5978;margin-bottom:4px;">${escapeHtml(lm.modernTitle)}</div>
+                  <div style="font-size:12px;font-weight:800;color:#1D3E63;margin-bottom:4px;">${escapeHtml(lm.modernTitle)}</div>
                   <div class="face-text">${escapeHtml(lm.modernBlurb)}</div>
                 </div>
                 <div style="font-size:11px;color:#5E564C;text-align:right;margin-top:8px;">點右上角「翻開 400 年前」看 1620s 原貌 →</div>
@@ -1253,7 +1424,7 @@ function renderChronicleModal() {
       document.getElementById('btn-flip-card').onclick = () => {
         postcardFlipped = !postcardFlipped;
         document.getElementById('active-flip-card').classList.toggle('flipped', postcardFlipped);
-        document.getElementById('btn-flip-card').textContent = postcardFlipped ? '翻回 2026 現代面 ↻' : '翻開 400 年前 ↻';
+        document.getElementById('btn-flip-card').textContent = postcardFlipped ? '翻回 2026 藍圖面 ↻' : '翻開 400 年前 ↻';
       };
       document.getElementById('btn-goto-lm').onclick = () => {
         document.getElementById('chronicle-modal').classList.remove('show');
@@ -1267,11 +1438,12 @@ function renderChronicleModal() {
       const unlocked = state.unlockedLandmarks.includes(lm.id);
       const interviewed = state.interviewedLandmarks.includes(lm.id);
       if (!unlocked) {
+        const dir = getCompassDirLabel(lm.gx - player.gx, lm.gy - player.gy);
         return `
           <div class="lm-card locked">
             <div class="lm-thumb"><div class="q-mark">?</div></div>
-            <div class="lm-name">未探索地標</div>
-            <div class="lm-mod">漫步至「${escapeHtml(lm.name)}」自動收錄</div>
+            <div class="lm-name">${escapeHtml(lm.name)}</div>
+            <div class="lm-mod">往${dir}漫步即自動解鎖</div>
           </div>
         `;
       }
@@ -1287,25 +1459,16 @@ function renderChronicleModal() {
     }).join('')}</div>`;
 
     body.querySelectorAll('.lm-card[data-lm-id]').forEach(el => {
-      el.onclick = () => {
-        selectedPostcardId = el.dataset.lmId;
-        postcardFlipped = false;
-        renderChronicleModal();
-      };
+      el.onclick = () => { selectedPostcardId = el.dataset.lmId; postcardFlipped = false; renderChronicleModal(); };
     });
   } else {
-    // Tab 2: Field Glossary (17 entries)
-    body.innerHTML = `<div class="gloss-grid">${GLOSSARY.entries.map(e => {
-      const unlocked = state.unlockedGlossary.includes(e.id);
-      if (!unlocked) {
-        return `
-          <div class="gloss-card locked">
-            <div class="gloss-icon-box"><div class="q-mark">?</div></div>
-            <div class="gloss-term-title">？？？</div>
-            <div class="gloss-hint">線索：${escapeHtml(e.landmarkHint || '探索倒風內海對話')}</div>
-          </div>
-        `;
-      }
+    // Tab 2: Field Glossary — Unlocked cleanly on top + 2 Next Clues + Collapsible Drawer (No wall of ???)
+    const unlockedList = GLOSSARY.entries.filter(e => state.unlockedGlossary.includes(e.id));
+    const lockedList = GLOSSARY.entries.filter(e => !state.unlockedGlossary.includes(e.id));
+    const nextClues = lockedList.slice(0, 2);
+    const restLocked = lockedList.slice(2);
+
+    const renderUnlockedCard = e => {
       const thumbHtml = (e.illustration && e.illustration.src)
         ? `<img src="${e.illustration.src}" alt="${escapeHtml(e.term)}">`
         : `<div class="gn-thumb-concept">${escapeHtml(e.illustration ? e.illustration.concept : e.term)}</div>`;
@@ -1316,15 +1479,49 @@ function renderChronicleModal() {
           <div class="gloss-hint">${escapeHtml(e.category)}</div>
         </div>
       `;
-    }).join('')}</div>`;
+    };
+    const renderLockedCard = e => `
+      <div class="gloss-card locked">
+        <div class="gloss-icon-box"><div class="q-mark">?</div></div>
+        <div class="gloss-term-title">待探索詞條</div>
+        <div class="gloss-hint">線索：${escapeHtml(e.landmarkHint || '探索倒風內海對話')}</div>
+      </div>
+    `;
 
+    let html = '';
+    if (unlockedList.length > 0) {
+      html += `<div class="gloss-sec-title"><span>已收錄田野詞條</span><span>${unlockedList.length} / ${GLOSSARY.entries.length}</span></div>`;
+      html += `<div class="gloss-grid">${unlockedList.map(renderUnlockedCard).join('')}</div>`;
+    } else {
+      html += `<div style="background:#EFE8D8;border-radius:10px;padding:10px;font-size:12px;line-height:1.55;margin-bottom:10px;">靠近聚落族人對話，點擊句中帶<strong>虛線底線</strong>的西拉雅詞彙即可立刻收錄！</div>`;
+    }
+
+    if (nextClues.length > 0) {
+      html += `<div class="gloss-sec-title"><span>下一站可遇見的線索</span></div>`;
+      html += `<div class="gloss-grid">${nextClues.map(renderLockedCard).join('')}</div>`;
+    }
+
+    if (restLocked.length > 0) {
+      html += `<button class="drawer-btn" id="btn-toggle-locked">${showLockedGlossaryDrawer ? '收起其餘待探索線索 ▴' : `展開其餘 ${restLocked.length} 個待探索線索 ▾`}</button>`;
+      if (showLockedGlossaryDrawer) {
+        html += `<div class="gloss-grid">${restLocked.map(renderLockedCard).join('')}</div>`;
+      }
+    }
+
+    body.innerHTML = html;
     body.querySelectorAll('.gloss-card[data-gloss-card]').forEach(el => {
-      el.onclick = () => openGlossaryNote(el.dataset.glossCard);
+      el.onclick = () => {
+        document.getElementById('chronicle-modal').classList.remove('show');
+        openGlossaryNote(el.dataset.glossCard, false);
+      };
     });
+    const drawerBtn = document.getElementById('btn-toggle-locked');
+    if (drawerBtn) {
+      drawerBtn.onclick = () => { showLockedGlossaryDrawer = !showLockedGlossaryDrawer; renderChronicleModal(); };
+    }
   }
 }
 
-// Smooth Destination Pathing (supports free-roam land + automatic shallow-sea bamboo raft!)
 function setPlayerDestination(gx, gy) {
   const tx = Math.max(0.8, Math.min(GRID - 1.2, gx));
   const ty = Math.max(0.8, Math.min(GRID - 1.2, gy));
@@ -1335,33 +1532,27 @@ function setPlayerDestination(gx, gy) {
   dog.sitting = false;
 }
 
-// Update Loop
+// ============================================================
+// UPDATE LOOP
+// ============================================================
 let lastTime = performance.now();
 let elapsed = 0;
 
 function update(dt) {
   elapsed += dt;
-
-  // Smooth Tracing Paper alpha transition
-  const targetAlpha = tracingMode ? 1 : 0;
-  tracingAlpha += (targetAlpha - tracingAlpha) * Math.min(1, dt * 7);
-
-  // Smooth Camera Zoom & Follow
+  tracingAlpha += ((tracingMode ? 1 : 0) - tracingAlpha) * Math.min(1, dt * 7);
   cam.zoom += (cam.targetZoom - cam.zoom) * Math.min(1, dt * 8);
-  if (!cam.manualPan) {
-    centerCameraOn(player.gx, player.gy, false);
-  }
+  if (!cam.manualPan) centerCameraOn(player.gx, player.gy, false);
   cam.x += (cam.targetX - cam.x) * Math.min(1, dt * 5.5);
   cam.y += (cam.targetY - cam.y) * Math.min(1, dt * 5.5);
 
-  // Douzou mini-race rival progress
   if (racing) {
-    raceRivalProg += dt * 21;
+    raceRivalProg += dt * 20;
     document.getElementById('race-rival').style.left = Math.min(97, raceRivalProg) + '%';
     if (raceRivalProg >= 100) finishDouzouRace(false);
   }
 
-  // Player Movement
+  // Player Movement + Step Dust + Walk Cycle Phase
   if (player.path.length > 0) {
     const target = player.path[0];
     const dx = target.gx - player.gx;
@@ -1375,93 +1566,88 @@ function update(dt) {
       player.moving = false;
     } else {
       player.moving = true;
-      const spd = player.inWater ? player.speed * 1.12 : player.speed;
+      const spd = player.inWater ? player.speed * 1.15 : player.speed;
       const step = Math.min(dist, spd * dt);
       player.gx += (dx / dist) * step;
       player.gy += (dy / dist) * step;
-      // Screen horizontal direction: wx = (gx - gy)
       const screenDx = dx - dy;
       if (Math.abs(screenDx) > 0.01) player.dir = screenDx >= 0 ? 1 : -1;
-      player.walkPhase += dt * (player.inWater ? 4.2 : 9.5);
+      player.walkPhase += dt * (player.inWater ? 4.4 : 11.0);
+      player.walkFrameIdx = Math.floor(player.walkPhase / 1.5) % 4;
       player.idleTimer = 0;
       player.idlePose = 'normal';
+
+      if (!player.inWater && Math.random() < dt * 5.5) {
+        dustPuffs.push({ gx: player.gx, gy: player.gy, r: 2.5, life: 0.7 });
+      }
     }
   } else {
     player.moving = false;
     player.idleTimer += dt;
-    // Living Idle Actions on Land! (scratch, drink waxed gourd, pet dog)
-    if (!player.inWater && player.idleTimer > 3.0) {
+    if (!player.inWater && player.idleTimer > 2.8) {
       player.idlePoseTimer -= dt;
       if (player.idlePoseTimer <= 0) {
-        const poses = ['scratch', 'drink', 'pet_dog', 'normal'];
-        const nextPose = poses[Math.floor(Math.random() * 3)];
-        player.idlePose = (player.idlePose === 'normal') ? nextPose : 'normal';
-        player.idlePoseTimer = player.idlePose === 'normal' ? 2.4 : 3.2;
-        if (player.idlePose === 'pet_dog') {
-          spawnInkSparkles(player.gx, player.gy);
-        }
+        const poses = ['scratch', 'drink', 'pet_dog'];
+        player.idlePose = (player.idlePose === 'normal') ? poses[Math.floor(Math.random() * poses.length)] : 'normal';
+        player.idlePoseTimer = player.idlePose === 'normal' ? 2.2 : 3.2;
+        if (player.idlePose === 'pet_dog') spawnInkSparkles(player.gx, player.gy);
       }
     } else if (player.inWater) {
       player.idlePose = 'normal';
     }
   }
 
-  // Automatic Taiwanese Shallow-Sea Bamboo Raft transition!
+  // Automatic Taiwanese Shallow-Sea Bamboo Raft
   const nowWater = isWaterAt(player.gx, player.gy);
   if (nowWater !== player.inWater) {
     player.inWater = nowWater;
     waterRipples.push({ gx: player.gx, gy: player.gy, r: 8, maxR: 38, life: 1.0 });
-    if (nowWater) {
-      showToast('已自動踏上台灣淺海竹筏，黑土狗跳上船頭同行');
-    }
+    if (nowWater) showToast('自動踏上台灣淺海竹筏，黑土狗跳上船頭同行');
   }
   if (player.inWater && player.moving && Math.random() < dt * 4.5) {
     waterRipples.push({ gx: player.gx, gy: player.gy, r: 6, maxR: 30, life: 0.9 });
   }
 
-  // Companion Dog Follow & Living Behavior
+  // Companion Black Dog Follow
   if (!player.inWater) {
     const desiredGx = player.idlePose === 'pet_dog' ? player.gx + 0.35 * player.dir : player.gx - 0.55 * player.dir;
     const desiredGy = player.idlePose === 'pet_dog' ? player.gy + 0.25 : player.gy + 0.35;
-    const ddx = desiredGx - dog.gx;
-    const ddy = desiredGy - dog.gy;
+    const ddx = desiredGx - dog.gx, ddy = desiredGy - dog.gy;
     const ddist = Math.hypot(ddx, ddy);
     if (ddist > 0.16) {
-      const dstep = Math.min(ddist, 3.2 * dt);
+      const dstep = Math.min(ddist, 3.3 * dt);
       dog.gx += (ddx / ddist) * dstep;
       dog.gy += (ddy / ddist) * dstep;
       const sdx = ddx - ddy;
       if (Math.abs(sdx) > 0.01) dog.dir = sdx >= 0 ? 1 : -1;
       dog.moving = true;
       dog.sitting = false;
-      dog.walkPhase += dt * 11.5;
+      dog.walkPhase += dt * 13.0;
     } else {
       dog.moving = false;
-      dog.sitting = (!player.moving && player.idleTimer > 1.8) || player.idlePose === 'pet_dog';
+      dog.sitting = (!player.moving && player.idleTimer > 1.6) || player.idlePose === 'pet_dog';
     }
   } else {
-    // Dog is aboard the bamboo raft! Keep coordinates synced cleanly for landing
     dog.gx = player.gx;
     dog.gy = player.gy;
     dog.moving = false;
     dog.sitting = true;
   }
 
-  // Wildlife Gentle Wandering
+  // Wildlife Wandering
   for (const w of wildlife) {
     if (w.wait > 0) {
       w.wait -= dt;
       if (w.wait <= 0) {
-        w.tx = w.homeX + (Math.random() - 0.5) * 1.6;
-        w.ty = w.homeY + (Math.random() - 0.5) * 1.6;
+        w.tx = w.homeX + (Math.random() - 0.5) * 1.5;
+        w.ty = w.homeY + (Math.random() - 0.5) * 1.5;
       }
     } else {
       const dx = w.tx - w.gx, dy = w.ty - w.gy;
       const d = Math.hypot(dx, dy);
-      if (d < 0.08) {
-        w.wait = 2.0 + Math.random() * 3.0;
-      } else {
-        const spd = w.type === 'egret' ? 0.35 : 0.45;
+      if (d < 0.08) w.wait = 2.0 + Math.random() * 2.8;
+      else {
+        const spd = w.type === 'egret' ? 0.34 : 0.44;
         w.gx += (dx / d) * spd * dt;
         w.gy += (dy / d) * spd * dt;
         if (Math.abs(dx - dy) > 0.01) w.dir = (dx - dy) >= 0 ? 1 : -1;
@@ -1469,49 +1655,49 @@ function update(dt) {
     }
   }
 
-  // Update Ripples, Tap Marker, Sparkles
+  // Particles
   if (player.tapMarker) {
     player.tapMarker.life -= dt * 0.65;
     if (player.tapMarker.life <= 0) player.tapMarker = null;
   }
   for (let i = waterRipples.length - 1; i >= 0; i--) {
-    const rp = waterRipples[i];
-    rp.life -= dt * 0.7;
-    rp.r += dt * 26;
-    if (rp.life <= 0) waterRipples.splice(i, 1);
+    waterRipples[i].life -= dt * 0.7;
+    waterRipples[i].r += dt * 26;
+    if (waterRipples[i].life <= 0) waterRipples.splice(i, 1);
+  }
+  for (let i = dustPuffs.length - 1; i >= 0; i--) {
+    dustPuffs[i].life -= dt * 1.1;
+    dustPuffs[i].r += dt * 7;
+    if (dustPuffs[i].life <= 0) dustPuffs.splice(i, 1);
   }
   for (let i = inkSparkles.length - 1; i >= 0; i--) {
-    const sp = inkSparkles[i];
-    sp.life -= dt * 0.65;
-    sp.yOff -= dt * 14;
-    if (sp.life <= 0) inkSparkles.splice(i, 1);
+    inkSparkles[i].life -= dt * 0.65;
+    inkSparkles[i].yOff -= dt * 14;
+    if (inkSparkles[i].life <= 0) inkSparkles.splice(i, 1);
   }
 
-  // Proximity Checks: Landmark Auto-Unlock & Current Region Display
+  // Proximity & Location HUD
   if (WORLD) {
-    let nearestLm = null;
-    let minD = 999;
+    let nearestLm = null, minD = 999;
     for (const lm of WORLD.landmarks) {
       const d = Math.hypot(player.gx - lm.gx, player.gy - lm.gy);
       if (d < minD) { minD = d; nearestLm = lm; }
-      if (d <= lm.radius) {
-        unlockLandmark(lm.id, true);
-      }
+      if (d <= lm.radius) unlockLandmark(lm.id, true);
     }
     const locEl = document.getElementById('loc-display');
-    if (player.inWater && minD > 3.2) {
-      locEl.textContent = '倒風內海水域（今・學甲／麻豆內陸）';
+    if (player.inWater && minD > 3.1) {
+      locEl.textContent = '倒風內海（今・學甲／麻豆）';
     } else if (nearestLm && minD < 4.5) {
       locEl.textContent = `${nearestLm.name}（${nearestLm.modernName}）`;
     } else {
       locEl.textContent = '倒風內海周邊田野小徑';
     }
+    updateQuestPill();
 
-    // Proximity to Southwest Misty Ships Easter Egg
     const ships = WORLD.easterEggs.mistyShips;
     const sx = state.phase >= 2 ? ships.phase2Gx : ships.gx;
     const sy = state.phase >= 2 ? ships.phase2Gy : ships.gy;
-    if (!state.shipsSeen && Math.hypot(player.gx - sx, player.gy - sy) < 2.6) {
+    if (!state.shipsSeen && Math.hypot(player.gx - sx, player.gy - sy) < 2.5) {
       state.shipsSeen = true;
       saveState();
       showToast(state.phase >= 2 ? ships.narrationPhase2 : ships.narrationPhase1);
@@ -1522,8 +1708,8 @@ function update(dt) {
 function spawnInkSparkles(gx, gy) {
   for (let i = 0; i < 3; i++) {
     inkSparkles.push({
-      gx: gx + (Math.random() - 0.5) * 0.5,
-      gy: gy + (Math.random() - 0.5) * 0.5,
+      gx: gx + (Math.random() - 0.5) * 0.45,
+      gy: gy + (Math.random() - 0.5) * 0.45,
       yOff: -34 - i * 8,
       angle: (Math.random() - 0.5) * 0.8,
       life: 1.0
@@ -1532,20 +1718,18 @@ function spawnInkSparkles(gx, gy) {
 }
 
 // ============================================================
-// RENDERING: Taiwan Field-Notebook Hand-Drawn Style + Tracing Paper Overlay
+// RENDERING
 // ============================================================
 function render() {
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
 
-  // 1. Warm Off-White Sketchbook Paper Base
-  ctx.fillStyle = '#F5F1E6';
+  // 1. Warm Sketchbook Paper Base
+  ctx.fillStyle = '#F4EFE2';
   ctx.fillRect(0, 0, viewW, viewH);
-
-  // Subtle paper vignette
-  const vig = ctx.createRadialGradient(viewW/2, viewH/2, viewW*0.3, viewW/2, viewH/2, viewH*0.75);
-  vig.addColorStop(0, 'rgba(255,252,244,0)');
-  vig.addColorStop(1, 'rgba(218,207,186,0.34)');
+  const vig = ctx.createRadialGradient(viewW/2, viewH/2, viewW*0.32, viewW/2, viewH/2, viewH*0.76);
+  vig.addColorStop(0, 'rgba(255,252,245,0)');
+  vig.addColorStop(1, 'rgba(212,199,176,0.36)');
   ctx.fillStyle = vig;
   ctx.fillRect(0, 0, viewW, viewH);
 
@@ -1557,47 +1741,53 @@ function render() {
     return;
   }
 
-  // 2. Soft Localized Watercolor Terrain Washes (Zero harsh blocky grid lines!)
-  drawWatercolorTerrain();
+  // 2. Rich Watercolor Terrain + Continuous Organic Ink Shoreline + Hand-Drawn Crop Fields
+  drawLushWatercolorTerrain();
 
-  // 3. Hand-Drawn Static Dotted Footpaths connecting villages
-  drawStaticFootpaths();
+  // 3. Village Courtyards (Sialong Douzou Track, Bakaloan Wine Courtyard) & Static Dotted Footpaths
+  drawVillageFeaturesAndPaths();
 
-  // 4. Water Ripples & Hand-Drawn Coastal Props (Pier Docks, Bamboo Weirs, Deer Pit, Misty Ships)
-  drawWaterRipples();
-  drawHandDrawnProps();
+  // 4. Water Ripples, Footstep Dust, Coastal Props (Piers, Bamboo Weirs, Deer Pit)
+  drawWaterRipplesAndDust();
+  drawCoastalProps();
 
-  // 5. Dynamic Hand-Drawn Dotted Walking Trail (`鋼筆虛線足跡`)
+  // 5. Dynamic Hand-Drawn Dotted Walking Trail
   drawActiveDottedTrail();
 
-  // 6. Y-Sorted Entities: Buildings, Trees, NPCs, Wildlife, Mada & Black Dog!
+  // 6. Y-Sorted Hand-Drawn Sprites (Buildings, Trees, Wildlife, NPCs, Dog, Mada)
   drawYSortedEntities();
-
-  // 7. Hand-Drawn Ink Sparkles (pet dog warm motion strokes)
   drawInkSparkles();
 
-  // 8. Southwest Sea Mist & Distant 3-Masted Ship Silhouettes Easter Egg
+  // 7. Southwest Misty Ships Silhouette Easter Egg
   drawSouthwestMistyShips();
 
-  // 9. Architect's Tracing-Paper Past/Present Overlay (`今昔透視`)
-  if (tracingAlpha > 0.01) {
-    drawTracingPaperOverlay(tracingAlpha);
+  // 8. Dedicated Top Foreground Labels (NEVER clipped by roofs, auto-avoids right controls!)
+  if (tracingAlpha < 0.65) {
+    drawForegroundLabels(1 - tracingAlpha);
   }
+
+  // 9. Engineering-Blueprint Architect's Tracing-Paper Overlay (`今昔透視`)
+  if (tracingAlpha > 0.01) {
+    drawBlueprintTracingOverlay(tracingAlpha);
+  }
+
+  // 10. Subtle Edge Directional Pointer toward Active Quest Target!
+  drawQuestDirectionArrow();
 }
 
-function drawWatercolorTerrain() {
+function drawLushWatercolorTerrain() {
   const z = cam.zoom;
-  const rx = (TW * 0.72) * z;
-  const ry = (TH * 0.72) * z;
+  const rx = (TW * 0.74) * z;
+  const ry = (TH * 0.74) * z;
 
-  const fillLayer = (predicate, color, scaleMult = 1.08) => {
+  const fillLayer = (predicate, color, scaleMult = 1.1) => {
     ctx.fillStyle = color;
     ctx.beginPath();
     for (let y = 0; y < GRID; y++) {
       for (let x = 0; x < GRID; x++) {
         if (!predicate(x, y, terrain[y][x])) continue;
         const p = gridToScreen(x, y);
-        if (p.x < -140 || p.x > viewW + 140 || p.y < -140 || p.y > viewH + 140) continue;
+        if (p.x < -150 || p.x > viewW + 150 || p.y < -150 || p.y > viewH + 150) continue;
         ctx.moveTo(p.x + rx * scaleMult, p.y);
         ctx.ellipse(p.x, p.y, rx * scaleMult, ry * scaleMult, 0, 0, Math.PI * 2);
       }
@@ -1605,90 +1795,236 @@ function drawWatercolorTerrain() {
     ctx.fill();
   };
 
-  // Single unified fill per watercolor wash layer -> zero overlapping oval disc seams!
-  fillLayer((x, y, t) => t === 0 && (Math.hypot(x - 13, y - 10) < 3.6 || Math.hypot(x - 17, y - 8) < 2.4 || Math.hypot(x - 7, y - 15) < 2.8 || Math.hypot(x - 19, y - 17) < 2.8), 'rgba(184, 201, 154, 0.28)', 1.18);
-  fillLayer((x, y, t) => t === 2, 'rgba(223, 209, 181, 0.56)', 1.08);
-  fillLayer((x, y, t) => t >= 3, 'rgba(184, 214, 216, 0.74)', 1.10);
-  fillLayer((x, y, t) => t === 4, 'rgba(141, 182, 194, 0.42)', 1.02);
+  // Richer contrast between warm sage grassland, ochre sandy shore, and cerulean Dafeng Lagoon!
+  fillLayer((x, y, t) => t <= 1, 'rgba(186, 204, 152, 0.38)', 1.18);
+  fillLayer((x, y, t) => t === 0 && (Math.hypot(x-12.4,y-9.8)<4.2 || Math.hypot(x-6.4,y-15.2)<3.4 || Math.hypot(x-17.4,y-17.6)<3.6), 'rgba(164, 188, 128, 0.28)', 1.12);
+  fillLayer((x, y, t) => t === 2, 'rgba(224, 206, 170, 0.72)', 1.12);
+  fillLayer((x, y, t) => t >= 3, 'rgba(168, 208, 214, 0.84)', 1.12);
+  fillLayer((x, y, t) => t === 4, 'rgba(128, 174, 190, 0.48)', 1.04);
 
-  // Third pass: delicate hand-drawn ink shoreline contour strokes & gentle animated wave lines
-  ctx.strokeStyle = 'rgba(30, 27, 24, 0.45)';
-  ctx.lineWidth = 1.25 * z;
+  // Hand-drawn Upland Rice / Sugarcane Crop Rows (`t === 1`)
+  ctx.save();
+  for (let y = 0; y < GRID; y++) {
+    for (let x = 0; x < GRID; x++) {
+      if (terrain[y][x] !== 1) continue;
+      const p = gridToScreen(x, y);
+      if (p.x < -80 || p.x > viewW + 80 || p.y < -80 || p.y > viewH + 80) continue;
+      // Soft golden-straw crop patch wash
+      ctx.fillStyle = 'rgba(218, 194, 130, 0.45)';
+      ctx.beginPath();
+      ctx.ellipse(p.x, p.y, 24 * z, 12 * z, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // Fine hand-drawn rice stalk pen strokes
+      ctx.strokeStyle = 'rgba(84, 96, 54, 0.72)';
+      ctx.lineWidth = 1.05 * z;
+      for (let i = -2; i <= 2; i++) {
+        const sx = p.x + i * 7 * z;
+        const sy = p.y + (i % 2) * 3 * z;
+        ctx.beginPath();
+        ctx.moveTo(sx, sy + 2 * z);
+        ctx.quadraticCurveTo(sx - 2 * z, sy - 6 * z, sx - 5 * z, sy - 8 * z);
+        ctx.moveTo(sx, sy + 2 * z);
+        ctx.quadraticCurveTo(sx + 2 * z, sy - 7 * z, sx + 4 * z, sy - 9 * z);
+        ctx.stroke();
+      }
+    }
+  }
+  ctx.restore();
+
+  // Continuous Organic Hand-Inked Coastlines (matching style_guide.png variable-weight ink edge!)
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  for (const chain of shorelineLoops) {
+    const pts = chain.map(([gx, gy]) => gridToScreen(gx, gy));
+    // Double-pass ink stroke: crisp primary coastline + subtle inner shore shadow line
+    ctx.strokeStyle = 'rgba(30, 27, 24, 0.62)';
+    ctx.lineWidth = 1.65 * z;
+    ctx.beginPath();
+    for (let i = 0; i < pts.length; i++) {
+      const curr = pts[i];
+      const next = pts[Math.min(i + 1, pts.length - 1)];
+      if (i === 0) ctx.moveTo(curr.x, curr.y);
+      else ctx.quadraticCurveTo(curr.x, curr.y, (curr.x + next.x) / 2, (curr.y + next.y) / 2);
+    }
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // Gentle Hand-Drawn Water Wave Hatching & Meadow Grass Tufts
+  ctx.save();
   ctx.lineCap = 'round';
   for (let y = 0; y < GRID; y++) {
     for (let x = 0; x < GRID; x++) {
-      if (terrain[y][x] < 3) continue;
+      const t = terrain[y][x];
       const p = gridToScreen(x, y);
-      if (p.x < -80 || p.x > viewW + 80 || p.y < -80 || p.y > viewH + 80) continue;
-
-      // Animated subtle hand-drawn water ripple wave strokes
-      if ((x * 5 + y * 11) % 4 === 0) {
-        const waveShift = Math.sin(elapsed * 1.4 + x + y) * 3 * z;
-        ctx.strokeStyle = 'rgba(42, 76, 88, 0.34)';
+      if (p.x < -50 || p.x > viewW + 50 || p.y < -50 || p.y > viewH + 50) continue;
+      if (t >= 3 && (x * 3 + y * 7) % 3 === 0) {
+        const shift = Math.sin(elapsed * 1.3 + x * 0.7 + y * 0.5) * 3.5 * z;
+        ctx.strokeStyle = 'rgba(36, 74, 88, 0.36)';
         ctx.lineWidth = 1.0 * z;
         ctx.beginPath();
-        ctx.moveTo(p.x - 10 * z + waveShift, p.y);
-        ctx.quadraticCurveTo(p.x + waveShift, p.y - 2.5 * z, p.x + 10 * z + waveShift, p.y);
+        ctx.moveTo(p.x - 11*z + shift, p.y);
+        ctx.quadraticCurveTo(p.x - 3*z + shift, p.y - 2.6*z, p.x + 5*z + shift, p.y);
+        ctx.quadraticCurveTo(p.x + 10*z + shift, p.y + 1.8*z, p.x + 15*z + shift, p.y - 0.5*z);
         ctx.stroke();
-      }
-      // Ink shoreline edge where water borders sand/land
-      for (const [dx, dy] of [[1,0],[0,1],[-1,0],[0,-1]]) {
-        const nx = x + dx, ny = y + dy;
-        if (nx >= 0 && ny >= 0 && nx < GRID && ny < GRID && terrain[ny][nx] < 3) {
-          const p2 = gridToScreen(x + dx * 0.5, y + dy * 0.5);
-          ctx.strokeStyle = 'rgba(30, 27, 24, 0.48)';
-          ctx.lineWidth = 1.15 * z;
-          ctx.beginPath();
-          const tx = (dy - dx) * 9 * z;
-          const ty = (dy + dx) * 4.5 * z;
-          ctx.moveTo(p2.x - tx, p2.y - ty);
-          ctx.lineTo(p2.x + tx, p2.y + ty);
-          ctx.stroke();
-        }
-      }
-    }
-  }
-
-  // Tiny hand-drawn grass tuft ink strokes on meadow tiles
-  ctx.strokeStyle = 'rgba(65, 78, 52, 0.42)';
-  ctx.lineWidth = 1.0 * z;
-  for (let y = 0; y < GRID; y++) {
-    for (let x = 0; x < GRID; x++) {
-      if (terrain[y][x] === 0 && (x * 17 + y * 31) % 7 === 0) {
-        const p = gridToScreen(x, y);
-        if (p.x < -40 || p.x > viewW + 40 || p.y < -40 || p.y > viewH + 40) continue;
+      } else if (t === 0 && (x * 11 + y * 19) % 4 === 0) {
+        ctx.strokeStyle = 'rgba(72, 86, 54, 0.48)';
+        ctx.lineWidth = 1.05 * z;
         ctx.beginPath();
-        ctx.moveTo(p.x - 4 * z, p.y);
-        ctx.lineTo(p.x - 6 * z, p.y - 5 * z);
-        ctx.moveTo(p.x, p.y + 1 * z);
-        ctx.lineTo(p.x + 1 * z, p.y - 6 * z);
-        ctx.moveTo(p.x + 4 * z, p.y);
-        ctx.lineTo(p.x + 7 * z, p.y - 4 * z);
+        ctx.moveTo(p.x - 4*z, p.y); ctx.lineTo(p.x - 6*z, p.y - 6*z);
+        ctx.moveTo(p.x, p.y + 1*z); ctx.lineTo(p.x + 1*z, p.y - 7*z);
+        ctx.moveTo(p.x + 4*z, p.y); ctx.lineTo(p.x + 7*z, p.y - 5*z);
         ctx.stroke();
       }
     }
   }
+  ctx.restore();
 }
 
-function drawStaticFootpaths() {
+function drawVillageFeaturesAndPaths() {
+  const z = cam.zoom;
+
+  // Distinct Landmark Ground Features!
+  // (A) 蕭壠社「鬥走」沙土競跑道＋竹製起跑樁
+  const sp1 = gridToScreen(6.2, 15.6);
+  const sp2 = gridToScreen(8.2, 15.8);
+  ctx.save();
+  ctx.strokeStyle = 'rgba(202, 178, 134, 0.78)';
+  ctx.lineWidth = 18 * z;
+  ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(sp1.x, sp1.y); ctx.lineTo(sp2.x, sp2.y); ctx.stroke();
+  ctx.strokeStyle = 'rgba(30, 27, 24, 0.5)';
+  ctx.lineWidth = 1.1 * z;
+  ctx.setLineDash([4*z, 4*z]);
+  ctx.beginPath(); ctx.moveTo(sp1.x, sp1.y); ctx.lineTo(sp2.x, sp2.y); ctx.stroke();
+  ctx.setLineDash([]);
+  // Bamboo finish stakes
+  ctx.strokeStyle = '#1E1B18'; ctx.lineWidth = 1.6 * z;
+  ctx.beginPath();
+  ctx.moveTo(sp2.x, sp2.y - 4*z); ctx.lineTo(sp2.x, sp2.y - 20*z);
+  ctx.moveTo(sp2.x + 8*z, sp2.y + 4*z); ctx.lineTo(sp2.x + 8*z, sp2.y - 12*z);
+  ctx.stroke();
+  ctx.restore();
+
+  // (B) 目加溜灣社「姑待酒甕」宴客庭院
+  const bp = gridToScreen(17.6, 17.0);
+  ctx.save();
+  ctx.fillStyle = 'rgba(218, 200, 166, 0.55)';
+  ctx.beginPath(); ctx.ellipse(bp.x, bp.y, 26*z, 13*z, 0, 0, Math.PI*2); ctx.fill();
+  // Two clay Gudai wine jars in courtyard
+  ctx.fillStyle = '#B87D56'; ctx.strokeStyle = '#1E1B18'; ctx.lineWidth = 1.3 * z;
+  for (const [ox, oy, r] of [[-8, -2, 5], [4, 2, 4.2]]) {
+    ctx.beginPath(); ctx.ellipse(bp.x + ox*z, bp.y + oy*z, r*z, r*1.15*z, 0, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+  }
+  ctx.restore();
+
+  // Static Hand-Drawn Dotted Footpaths
   const trails = [
-    [[13, 10], [11.5, 9.2], [10.4, 8.3]],               // 麻豆社 -> 麻豆港
-    [[13, 10], [15.0, 9.2], [17.2, 8.5]],               // 麻豆社 -> 東側覆草鹿窟
-    [[13, 10], [13.8, 12.2], [14.7, 14.3]],             // 麻豆社 -> 灣裏溪渡口
-    [[15.5, 16.0], [17.2, 16.6], [19.0, 17.0]]          // 灣裏溪南岸 -> 目加溜灣社
+    [[12.2, 9.8], [10.6, 8.8], [9.2, 7.9]],
+    [[12.2, 9.8], [14.2, 9.2], [16.0, 8.6]],
+    [[12.2, 9.8], [12.9, 11.8], [13.6, 13.6]],
+    [[14.6, 15.6], [16.0, 16.5], [17.4, 17.4]]
   ];
   ctx.save();
-  ctx.strokeStyle = 'rgba(94, 86, 76, 0.35)';
-  ctx.lineWidth = 1.4 * cam.zoom;
-  ctx.setLineDash([4 * cam.zoom, 5 * cam.zoom]);
+  ctx.strokeStyle = 'rgba(78, 70, 60, 0.45)';
+  ctx.lineWidth = 1.45 * z;
+  ctx.setLineDash([4 * z, 5 * z]);
   for (const trail of trails) {
     ctx.beginPath();
     trail.forEach(([gx, gy], idx) => {
       const p = gridToScreen(gx, gy);
-      if (idx === 0) ctx.moveTo(p.x, p.y);
-      else ctx.lineTo(p.x, p.y);
+      if (idx === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
     });
     ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawWaterRipplesAndDust() {
+  const z = cam.zoom;
+  for (const rp of waterRipples) {
+    const p = gridToScreen(rp.gx, rp.gy);
+    ctx.save();
+    ctx.strokeStyle = `rgba(250, 247, 240, ${rp.life * 0.85})`;
+    ctx.lineWidth = 1.5 * z;
+    ctx.beginPath();
+    ctx.ellipse(p.x, p.y + 4*z, rp.r*z, rp.r*0.45*z, 0, 0, Math.PI*2);
+    ctx.stroke();
+    ctx.restore();
+  }
+  for (const dp of dustPuffs) {
+    const p = gridToScreen(dp.gx, dp.gy);
+    ctx.save();
+    ctx.strokeStyle = `rgba(94, 86, 76, ${dp.life * 0.45})`;
+    ctx.lineWidth = 1.1 * z;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y + 2*z, dp.r * z, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
+function drawCoastalProps() {
+  const z = cam.zoom;
+
+  // Timber & Bamboo Piers at Madou Harbor & Wanli Ferry
+  for (const [gx, gy] of [[8.5, 7.6], [13.8, 14.3]]) {
+    const p = gridToScreen(gx, gy);
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.fillStyle = '#D8C299'; ctx.strokeStyle = '#1E1B18'; ctx.lineWidth = 1.4 * z;
+    ctx.beginPath();
+    ctx.moveTo(-22*z, -3*z); ctx.lineTo(14*z, -13*z); ctx.lineTo(24*z, -6*z); ctx.lineTo(-12*z, 5*z);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    for (let i = -14; i <= 12; i += 7) {
+      ctx.beginPath();
+      ctx.moveTo(i*z, (-3 - i*0.28)*z); ctx.lineTo((i+9)*z, (3 - i*0.28)*z);
+      ctx.stroke();
+    }
+    ctx.fillStyle = '#9E7E52';
+    ctx.fillRect(-20*z, -12*z, 3.5*z, 14*z); ctx.strokeRect(-20*z, -12*z, 3.5*z, 14*z);
+    ctx.fillRect(14*z, -21*z, 3.5*z, 14*z); ctx.strokeRect(14*z, -21*z, 3.5*z, 14*z);
+    ctx.restore();
+  }
+
+  // Curved Bamboo Tidal Fishing Weirs (竹滬魚柵 at Maogangwei Estuary & Madou Creek)
+  for (const [gx, gy] of [[7.8, 3.3], [8.8, 4.2], [8.2, 10.4]]) {
+    const p = gridToScreen(gx, gy);
+    ctx.save();
+    ctx.strokeStyle = '#1E1B18'; ctx.lineWidth = 1.45 * z;
+    for (let i = -3; i <= 3; i++) {
+      const sx = p.x + i * 7 * z;
+      const sy = p.y + Math.abs(i) * 2.2 * z;
+      ctx.beginPath(); ctx.moveTo(sx, sy + 2*z); ctx.lineTo(sx, sy - 14*z); ctx.stroke();
+    }
+    ctx.strokeStyle = 'rgba(138, 114, 78, 0.9)'; ctx.lineWidth = 1.4 * z;
+    ctx.beginPath();
+    ctx.moveTo(p.x - 21*z, p.y - 2*z); ctx.quadraticCurveTo(p.x, p.y - 12*z, p.x + 21*z, p.y - 2*z);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // East Meadow Easter Egg: 覆草獵鹿窟
+  const pit = WORLD.easterEggs.deerPit;
+  const pp = gridToScreen(pit.gx, pit.gy);
+  ctx.save();
+  ctx.translate(pp.x, pp.y);
+  ctx.fillStyle = 'rgba(176, 152, 116, 0.72)';
+  ctx.strokeStyle = '#1E1B18'; ctx.lineWidth = 1.35 * z;
+  ctx.beginPath(); ctx.ellipse(0, 0, 19*z, 9.5*z, 0, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = '#7E6438'; ctx.lineWidth = 1.4 * z;
+  for (let i = -2; i <= 2; i++) {
+    ctx.beginPath();
+    ctx.moveTo((-13 + i*3)*z, (-4 + Math.abs(i))*z); ctx.lineTo((13 + i*2)*z, (4 - Math.abs(i))*z);
+    ctx.moveTo((-11 + i*4)*z, 4*z); ctx.lineTo((10 + i*3)*z, -5*z);
+    ctx.stroke();
+  }
+  if (!state.deerPitFound) {
+    const pulse = Math.sin(elapsed * 2.4) * 0.5 + 0.5;
+    ctx.strokeStyle = `rgba(184, 74, 57, ${0.28 + pulse * 0.42})`;
+    ctx.setLineDash([3*z, 3*z]);
+    ctx.beginPath(); ctx.ellipse(0, 0, (23 + pulse*4)*z, (11.5 + pulse*2)*z, 0, 0, Math.PI*2); ctx.stroke();
   }
   ctx.restore();
 }
@@ -1702,16 +2038,13 @@ function drawActiveDottedTrail() {
     ctx.strokeStyle = '#1E1B18';
     ctx.lineWidth = 2.0 * z;
     ctx.setLineDash([5 * z, 6 * z]);
-    ctx.lineDashOffset = -elapsed * 18 * z;
+    ctx.lineDashOffset = -elapsed * 20 * z;
     ctx.beginPath();
     ctx.moveTo(start.x, start.y);
-    const midX = (start.x + end.x) / 2;
-    const midY = (start.y + end.y) / 2 - 8 * z;
-    ctx.quadraticCurveTo(midX, midY, end.x, end.y);
+    ctx.quadraticCurveTo((start.x + end.x)/2, (start.y + end.y)/2 - 8*z, end.x, end.y);
     ctx.stroke();
     ctx.restore();
   }
-
   if (player.tapMarker) {
     const p = gridToScreen(player.tapMarker.gx, player.tapMarker.gy);
     const a = Math.max(0, player.tapMarker.life);
@@ -1719,133 +2052,13 @@ function drawActiveDottedTrail() {
     ctx.strokeStyle = `rgba(184, 74, 57, ${a * 0.85})`;
     ctx.lineWidth = 1.8 * z;
     ctx.beginPath();
-    ctx.ellipse(p.x, p.y, (12 - a * 5) * z, (6 - a * 2.5) * z, 0, 0, Math.PI * 2);
+    ctx.ellipse(p.x, p.y, (12 - a*5)*z, (6 - a*2.5)*z, 0, 0, Math.PI*2);
     ctx.stroke();
     ctx.restore();
   }
 }
 
-function drawWaterRipples() {
-  const z = cam.zoom;
-  for (const rp of waterRipples) {
-    const p = gridToScreen(rp.gx, rp.gy);
-    ctx.save();
-    ctx.strokeStyle = `rgba(250, 247, 240, ${rp.life * 0.85})`;
-    ctx.lineWidth = 1.5 * z;
-    ctx.beginPath();
-    ctx.ellipse(p.x, p.y + 4 * z, rp.r * z, rp.r * 0.45 * z, 0, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.restore();
-  }
-}
-
-function drawHandDrawnProps() {
-  const z = cam.zoom;
-
-  // 1. Bamboo Piers (麻豆港 & 灣裏溪渡口)
-  const piers = [
-    { gx: 10.0, gy: 8.1, label: '麻豆港渡口' },
-    { gx: 15.0, gy: 15.0, label: '灣裏溪渡口' }
-  ];
-  for (const pr of piers) {
-    const p = gridToScreen(pr.gx, pr.gy);
-    ctx.save();
-    ctx.translate(p.x, p.y);
-    ctx.fillStyle = '#D8C299';
-    ctx.strokeStyle = '#1E1B18';
-    ctx.lineWidth = 1.4 * z;
-    ctx.beginPath();
-    ctx.moveTo(-22*z, -4*z); ctx.lineTo(14*z, -14*z); ctx.lineTo(24*z, -7*z); ctx.lineTo(-12*z, 4*z);
-    ctx.closePath();
-    ctx.fill(); ctx.stroke();
-    // Planks & mooring posts
-    for (let i = -14; i <= 12; i += 7) {
-      ctx.beginPath();
-      ctx.moveTo(i*z, (-4 - i*0.28)*z);
-      ctx.lineTo((i+9)*z, (2 - i*0.28)*z);
-      ctx.stroke();
-    }
-    ctx.fillStyle = '#9E7E52';
-    ctx.fillRect(-20*z, -12*z, 3.5*z, 14*z); ctx.strokeRect(-20*z, -12*z, 3.5*z, 14*z);
-    ctx.fillRect(14*z, -21*z, 3.5*z, 14*z); ctx.strokeRect(14*z, -21*z, 3.5*z, 14*z);
-    ctx.restore();
-  }
-
-  // 2. Curved Bamboo Tidal Fishing Weirs (竹滬魚柵 at Maogangwei & Madou Creek)
-  const weirs = [
-    { gx: 8.5, gy: 3.4 },
-    { gx: 9.2, gy: 10.6 }
-  ];
-  for (const w of weirs) {
-    const p = gridToScreen(w.gx, w.gy);
-    ctx.save();
-    ctx.strokeStyle = '#1E1B18';
-    ctx.lineWidth = 1.5 * z;
-    for (let i = -3; i <= 3; i++) {
-      const sx = p.x + i * 7 * z;
-      const sy = p.y + Math.abs(i) * 2.2 * z;
-      ctx.beginPath();
-      ctx.moveTo(sx, sy + 2 * z);
-      ctx.lineTo(sx, sy - 14 * z);
-      ctx.stroke();
-    }
-    ctx.strokeStyle = 'rgba(138, 114, 78, 0.85)';
-    ctx.lineWidth = 1.4 * z;
-    ctx.beginPath();
-    ctx.moveTo(p.x - 21*z, p.y - 2*z);
-    ctx.quadraticCurveTo(p.x, p.y - 12*z, p.x + 21*z, p.y - 2*z);
-    ctx.stroke();
-    ctx.restore();
-  }
-
-  // 3. East Meadow Easter Egg: 覆草獵鹿窟 (Grass-Covered Hunting Pit)
-  const pit = WORLD.easterEggs.deerPit;
-  const pp = gridToScreen(pit.gx, pit.gy);
-  ctx.save();
-  ctx.translate(pp.x, pp.y);
-  ctx.fillStyle = 'rgba(176, 152, 116, 0.65)';
-  ctx.strokeStyle = '#1E1B18';
-  ctx.lineWidth = 1.3 * z;
-  ctx.beginPath();
-  ctx.ellipse(0, 0, 20 * z, 10 * z, 0, 0, Math.PI * 2);
-  ctx.fill(); ctx.stroke();
-  // Criss-crossed dry straw stalks camouflaging the pit
-  ctx.strokeStyle = '#8A7042';
-  ctx.lineWidth = 1.4 * z;
-  for (let i = -2; i <= 2; i++) {
-    ctx.beginPath();
-    ctx.moveTo((-14 + i * 3) * z, (-4 + Math.abs(i)) * z);
-    ctx.lineTo((14 + i * 2) * z, (4 - Math.abs(i)) * z);
-    ctx.moveTo((-12 + i * 4) * z, 4 * z);
-    ctx.lineTo((10 + i * 3) * z, -5 * z);
-    ctx.stroke();
-  }
-  // Subtle pulsing ink ring to invite curiosity without noisy UI
-  if (!state.deerPitFound) {
-    const pulse = (Math.sin(elapsed * 2.4) * 0.5 + 0.5);
-    ctx.strokeStyle = `rgba(184, 74, 57, ${0.25 + pulse * 0.4})`;
-    ctx.setLineDash([3 * z, 3 * z]);
-    ctx.beginPath();
-    ctx.ellipse(0, 0, (24 + pulse * 4) * z, (12 + pulse * 2) * z, 0, 0, Math.PI * 2);
-    ctx.stroke();
-  }
-  ctx.restore();
-
-  // Subtle Landmark Nameplates on 1620s Map (muted when tracing paper is ON)
-  if (tracingAlpha < 0.7) {
-    ctx.save();
-    ctx.globalAlpha = 1 - tracingAlpha;
-    for (const lm of WORLD.landmarks) {
-      const p = gridToScreen(lm.gx, lm.gy);
-      if (p.x < -60 || p.x > viewW + 60 || p.y < -40 || p.y > viewH + 40) continue;
-      const unlocked = state.unlockedLandmarks.includes(lm.id);
-      drawPaperTag(p.x, p.y + 24 * z, lm.name, unlocked ? '#FAF7F0' : '#EFE8D8', '#1E1B18', unlocked ? '#B84A39' : null);
-    }
-    ctx.restore();
-  }
-}
-
-function drawSpriteAt(spriteKey, gx, gy, scale = 1, flipX = false, yOffsetPx = 0, scaleYMult = 1) {
+function drawSpriteAt(spriteKey, gx, gy, scale = 1, flipX = false, yOffsetPx = 0, scaleYMult = 1, tiltRad = 0) {
   const info = MANIFEST.sprites[spriteKey];
   const img = sprites[spriteKey];
   if (!info || !img || !img.complete || img.naturalWidth === 0) return;
@@ -1858,6 +2071,7 @@ function drawSpriteAt(spriteKey, gx, gy, scale = 1, flipX = false, yOffsetPx = 0
 
   ctx.save();
   ctx.translate(p.x, p.y + yOffsetPx * cam.zoom);
+  if (tiltRad) ctx.rotate(tiltRad);
   if (flipX) ctx.scale(-1, 1);
   ctx.drawImage(img, -w * ax, -h * ay, w, h);
   ctx.restore();
@@ -1866,141 +2080,174 @@ function drawSpriteAt(spriteKey, gx, gy, scale = 1, flipX = false, yOffsetPx = 0
 function drawYSortedEntities() {
   const list = [];
 
-  // Static buildings & trees
   for (const obj of staticObjects) {
     list.push({ depth: obj.gx + obj.gy, draw: () => drawSpriteAt(obj.type, obj.gx, obj.gy, obj.scale || 1) });
   }
 
-  // Wildlife (deer & egrets)
   for (const w of wildlife) {
-    const breath = 1 + Math.sin(elapsed * 2.4 + w.gx) * 0.025;
+    const breath = 1 + Math.sin(elapsed * 2.4 + w.gx) * 0.028;
     list.push({
       depth: w.gx + w.gy,
       draw: () => drawSpriteAt(w.type, w.gx, w.gy, 1.0, w.dir < 0, 0, breath)
     });
   }
 
-  // NPCs (using our authentic hand-drawn sprites + distinct hand-inked role accessories & name tags!)
+  // NPCs (automatically picks dedicated Step B hand-drawn NPC sprite if registered!)
   for (const npc of WORLD.npcs) {
-    const breath = 1 + Math.sin(elapsed * 2.2 + npc.gx * 2) * 0.028;
-    const nearPlayer = Math.hypot(player.gx - npc.gx, player.gy - npc.gy) < 2.6;
+    const breath = 1 + Math.sin(elapsed * 2.2 + npc.gx * 2) * 0.03;
     list.push({
       depth: npc.gx + npc.gy,
       draw: () => {
-        // Choose base hand-drawn sprite cleanly from manifest
-        const baseKey =
-          npc.sprite === 'wangyi' || npc.sprite === 'villager_f' ? 'villager_f' :
-          npc.sprite === 'elder' ? 'villager_f2' :
-          npc.sprite === 'han_trader' ? 'villager_f2' : 'villager_f';
-        drawSpriteAt(baseKey, npc.gx, npc.gy, 1.05, false, 0, breath);
+        const spKey = getNpcSpriteKey(npc);
+        const hasDedicated = spKey.startsWith('npc_');
+        drawSpriteAt(spKey, npc.gx, npc.gy, hasDedicated ? 1.02 : 1.08, false, 0, breath);
 
-        // Delicate role-specific hand-drawn ink accessories (conical bamboo hat / elder staff / pheasant plumes / herb sprig)
-        const p = gridToScreen(npc.gx, npc.gy);
-        const z = cam.zoom;
-        ctx.save();
-        ctx.strokeStyle = '#1E1B18';
-        ctx.lineWidth = 1.4 * z;
-        if (npc.sprite === 'han_trader') {
-          // Ming coastal bamboo conical hat (斗笠)
-          ctx.fillStyle = '#DFC68E';
-          ctx.beginPath();
-          ctx.moveTo(p.x - 14*z, p.y - 40*z);
-          ctx.lineTo(p.x, p.y - 49*z);
-          ctx.lineTo(p.x + 14*z, p.y - 40*z);
-          ctx.closePath();
-          ctx.fill(); ctx.stroke();
-        } else if (npc.sprite === 'elder') {
-          // Bamboo walking staff
-          ctx.beginPath();
-          ctx.moveTo(p.x + 11*z, p.y - 2*z);
-          ctx.lineTo(p.x + 13*z, p.y - 42*z);
-          ctx.stroke();
-        } else if (npc.sprite === 'wangyi') {
-          // Green ritual herb sprig
-          ctx.strokeStyle = '#4A6E35';
-          ctx.beginPath();
-          ctx.moveTo(p.x - 10*z, p.y - 16*z);
-          ctx.lineTo(p.x - 16*z, p.y - 28*z);
-          ctx.moveTo(p.x - 10*z, p.y - 16*z);
-          ctx.lineTo(p.x - 12*z, p.y - 30*z);
-          ctx.stroke();
-        } else if (npc.sprite === 'villager_m_rival') {
-          // Long pheasant tail feathers
-          ctx.strokeStyle = '#B84A39';
-          ctx.beginPath();
-          ctx.moveTo(p.x + 2*z, p.y - 42*z);
-          ctx.quadraticCurveTo(p.x + 10*z, p.y - 58*z, p.x + 16*z, p.y - 54*z);
-          ctx.stroke();
-        }
-
-        // Subtle clickable talk indicator dot above NPC when nearby or holding a quest
-        const hasQuest = (npc.questId && !state.completedQuests.includes(npc.questId)) ||
-                         (npc.completesQuest && state.acceptedQuests.includes(npc.completesQuest) && !state.completedQuests.includes(npc.completesQuest));
-        if (tracingAlpha < 0.5) {
-          const bob = Math.sin(elapsed * 3.2 + npc.gx) * 2.5 * z;
-          if (nearPlayer || hasQuest) {
-            ctx.fillStyle = hasQuest ? '#B84A39' : '#FAF7F0';
-            ctx.strokeStyle = '#1E1B18';
-            ctx.lineWidth = 1.3 * z;
+        // If dedicated Step B sprite not yet loaded, draw crisp hand-inked distinguishing accessory
+        if (!hasDedicated) {
+          const p = gridToScreen(npc.gx, npc.gy);
+          const z = cam.zoom;
+          ctx.save();
+          ctx.strokeStyle = '#1E1B18'; ctx.lineWidth = 1.4 * z;
+          if (npc.sprite === 'han_trader' || npc.sprite === 'beard_headman') {
+            ctx.fillStyle = '#DFC68E';
             ctx.beginPath();
-            ctx.roundRect(p.x - 13*z, p.y - 64*z + bob, 26*z, 15*z, 6*z);
-            ctx.fill(); ctx.stroke();
-            ctx.fillStyle = hasQuest ? '#FAF7F0' : '#1E1B18';
-            ctx.beginPath();
-            ctx.arc(p.x - 5*z, p.y - 56.5*z + bob, 1.5*z, 0, Math.PI*2);
-            ctx.arc(p.x, p.y - 56.5*z + bob, 1.5*z, 0, Math.PI*2);
-            ctx.arc(p.x + 5*z, p.y - 56.5*z + bob, 1.5*z, 0, Math.PI*2);
-            ctx.fill();
+            ctx.moveTo(p.x - 14*z, p.y - 40*z); ctx.lineTo(p.x, p.y - 49*z); ctx.lineTo(p.x + 14*z, p.y - 40*z);
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+          } else if (npc.sprite === 'elder' || npc.sprite === 'ferry_hunter') {
+            ctx.beginPath(); ctx.moveTo(p.x + 11*z, p.y - 2*z); ctx.lineTo(p.x + 13*z, p.y - 42*z); ctx.stroke();
+          } else if (npc.sprite === 'wangyi') {
+            ctx.strokeStyle = '#4A6E35';
+            ctx.beginPath(); ctx.moveTo(p.x - 10*z, p.y - 16*z); ctx.lineTo(p.x - 16*z, p.y - 29*z); ctx.stroke();
+          } else if (npc.sprite === 'villager_m_rival') {
+            ctx.strokeStyle = '#B84A39';
+            ctx.beginPath(); ctx.moveTo(p.x + 2*z, p.y - 42*z); ctx.quadraticCurveTo(p.x + 10*z, p.y - 58*z, p.x + 16*z, p.y - 54*z); ctx.stroke();
           }
-          // Compact NPC ink label below feet
-          ctx.font = `700 ${Math.max(9, Math.round(10 * z))}px sans-serif`;
-          ctx.textAlign = 'center';
-          ctx.fillStyle = 'rgba(30, 27, 24, 0.78)';
-          ctx.fillText(npc.name, p.x, p.y + 11 * z);
+          ctx.restore();
         }
-        ctx.restore();
       }
     });
   }
 
-  // Companion Black Dog (on land; aboard raft when player.inWater)
+  // Companion Black Dog (supports 4-frame Step B run animation automatically!)
   if (!player.inWater) {
-    const dogBob = dog.moving ? -Math.abs(Math.sin(dog.walkPhase)) * 3.5 : 0;
-    const dogBreath = 1 + Math.sin(elapsed * 3.1) * 0.03;
-    const dogKey = dog.sitting ? 'dog_sit' : 'dog';
+    const dogStep = dog.moving ? Math.sin(dog.walkPhase) : 0;
+    const dogBob = dog.moving ? -Math.abs(dogStep) * 4.5 : 0;
+    const dogTilt = dog.moving ? dogStep * 0.08 * dog.dir : 0;
+    const dogBreath = 1 + Math.sin(elapsed * 3.1) * 0.032;
+    const dogRunIdx = Math.floor(dog.walkPhase / 1.4) % 4 + 1;
+    const dogKey = dog.sitting
+      ? 'dog_sit'
+      : (dog.moving && sprites[`dog_run_${dogRunIdx}`] ? `dog_run_${dogRunIdx}` : 'dog');
     list.push({
       depth: dog.gx + dog.gy,
-      draw: () => drawSpriteAt(dogKey, dog.gx, dog.gy, 1.0, dog.dir < 0, dogBob, dogBreath)
+      draw: () => drawSpriteAt(dogKey, dog.gx, dog.gy, 1.0, dog.dir < 0, dogBob, dogBreath, dogTilt)
     });
   }
 
-  // Protagonist Mada (Land Walking / Living Idle Poses / Automatic Bamboo Raft!)
+  // Protagonist Mada (supports 4-frame Step B walk animation automatically + expressive stride!)
   list.push({
     depth: player.gx + player.gy + 0.05,
     draw: () => {
       if (player.inWater) {
         const raftBob = Math.sin(elapsed * 2.6) * 2.8;
-        drawSpriteAt('mada_raft', player.gx, player.gy, 1.04, player.dir > 0, raftBob, 1);
+        const raftTilt = Math.sin(elapsed * 1.9) * 0.035;
+        drawSpriteAt('mada_raft', player.gx, player.gy, 1.04, player.dir > 0, raftBob, 1, raftTilt);
       } else {
-        const walkBob = player.moving ? -Math.abs(Math.sin(player.walkPhase)) * 4.0 : 0;
-        const breath = 1 + Math.sin(elapsed * 2.7) * 0.028;
+        const stride = player.moving ? Math.sin(player.walkPhase) : 0;
+        const walkBob = player.moving ? -Math.abs(stride) * 5.0 : 0;
+        const walkTilt = player.moving ? stride * 0.075 * player.dir : 0;
+        const squash = player.moving ? 1 + Math.abs(stride) * 0.04 : 1 + Math.sin(elapsed * 2.7) * 0.03;
+        const fIdx = player.walkFrameIdx + 1;
         let poseKey = 'hunter';
         let leanY = walkBob;
-        if (!player.moving) {
+        if (player.moving && sprites[`hunter_walk_${fIdx}`]) {
+          poseKey = `hunter_walk_${fIdx}`;
+        } else if (!player.moving) {
           if (player.idlePose === 'drink') poseKey = 'hunter_drink';
           else if (player.idlePose === 'scratch') poseKey = 'hunter_scratch';
           else if (player.idlePose === 'pet_dog') {
-            poseKey = 'hunter_scratch';
-            leanY = 3.5; // leans slightly down toward the sitting dog beside him
+            poseKey = sprites['hunter_pet_dog'] ? 'hunter_pet_dog' : 'hunter_scratch';
+            leanY = sprites['hunter_pet_dog'] ? 0 : 3.5;
           }
         }
-        drawSpriteAt(poseKey, player.gx, player.gy, 1.05, player.dir < 0, leanY, breath);
+        drawSpriteAt(poseKey, player.gx, player.gy, 1.05, player.dir < 0, leanY, squash, walkTilt);
       }
     }
   });
 
   list.sort((a, b) => a.depth - b.depth);
   for (const item of list) item.draw();
+}
+
+// Dedicated Top Foreground Label Pass (Zero roof clipping + auto-avoid top-right buttons + zoom declutter!)
+function drawForegroundLabels(alpha) {
+  const z = cam.zoom;
+  ctx.save();
+  ctx.globalAlpha = alpha;
+
+  const placedRects = [];
+  const inRightControls = (x, y) => (x > viewW - 72 && y < 226) || (y < 76) || (y > viewH - 82);
+
+  // 1. Landmark Nameplates (always rendered cleanly ON TOP of roofs!)
+  for (const lm of WORLD.landmarks) {
+    const p = gridToScreen(lm.gx, lm.gy);
+    let lx = p.x, ly = p.y + 34 * z;
+    if (lx < -50 || lx > viewW + 50 || ly < 60 || ly > viewH - 70) continue;
+    if (inRightControls(lx, ly)) continue;
+
+    // Collision nudge
+    for (const r of placedRects) {
+      if (Math.abs(lx - r.x) < 76 && Math.abs(ly - r.y) < 24) ly = r.y + 25;
+    }
+    placedRects.push({ x: lx, y: ly });
+    const unlocked = state.unlockedLandmarks.includes(lm.id);
+    drawPaperTag(lx, ly, lm.name, unlocked ? 'rgba(250,247,240,0.96)' : 'rgba(239,232,216,0.92)', '#1E1B18', unlocked ? '#B84A39' : null);
+  }
+
+  // 2. NPC Speech Indicators & Names (auto-hide small NPC names when zoomed far out!)
+  for (const npc of WORLD.npcs) {
+    const p = gridToScreen(npc.gx, npc.gy);
+    if (p.x < 10 || p.x > viewW - 10 || p.y < 78 || p.y > viewH - 84) continue;
+    if (inRightControls(p.x, p.y - 54 * z)) continue;
+
+    const nearPlayer = Math.hypot(player.gx - npc.gx, player.gy - npc.gy) < 2.6;
+    const hasQuest = (npc.questId && !state.completedQuests.includes(npc.questId)) ||
+                     (npc.completesQuest && state.acceptedQuests.includes(npc.completesQuest) && !state.completedQuests.includes(npc.completesQuest));
+    if (nearPlayer || hasQuest) {
+      const bob = Math.sin(elapsed * 3.2 + npc.gx) * 2.5 * z;
+      const by = p.y - 68 * z + bob;
+      ctx.fillStyle = hasQuest ? '#B84A39' : '#FAF7F0';
+      ctx.strokeStyle = '#1E1B18'; ctx.lineWidth = 1.3 * z;
+      ctx.beginPath();
+      ctx.roundRect(p.x - 13*z, by, 26*z, 15*z, 6*z);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = hasQuest ? '#FAF7F0' : '#1E1B18';
+      ctx.beginPath();
+      ctx.arc(p.x - 5*z, by + 7.5*z, 1.4*z, 0, Math.PI*2);
+      ctx.arc(p.x, by + 7.5*z, 1.4*z, 0, Math.PI*2);
+      ctx.arc(p.x + 5*z, by + 7.5*z, 1.4*z, 0, Math.PI*2);
+      ctx.fill();
+    }
+
+    if (z >= 0.78) {
+      let ny = p.y + 12 * z;
+      let overlaps = false;
+      for (const r of placedRects) {
+        if (Math.abs(p.x - r.x) < 60 && Math.abs(ny - r.y) < 18) overlaps = true;
+      }
+      if (!overlaps) {
+        placedRects.push({ x: p.x, y: ny });
+        ctx.font = `700 ${Math.max(9.5, Math.round(10 * z))}px -apple-system, "Noto Sans TC", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.fillStyle = 'rgba(250, 247, 240, 0.86)';
+        const nw = ctx.measureText(npc.name).width;
+        ctx.beginPath(); ctx.roundRect(p.x - nw/2 - 4, ny - 7, nw + 8, 14, 4); ctx.fill();
+        ctx.fillStyle = '#1E1B18';
+        ctx.fillText(npc.name, p.x, ny + 3.5);
+      }
+    }
+  }
+  ctx.restore();
 }
 
 function drawInkSparkles() {
@@ -2020,7 +2267,6 @@ function drawInkSparkles() {
   }
 }
 
-// Southwest Sea Mist & Faint 3-Masted Ship Silhouettes (Easter Egg #1)
 function drawSouthwestMistyShips() {
   const ships = WORLD.easterEggs.mistyShips;
   const gx = state.phase >= 2 ? ships.phase2Gx : ships.gx;
@@ -2030,29 +2276,21 @@ function drawSouthwestMistyShips() {
   if (p.x < -120 || p.x > viewW + 120 || p.y < -120 || p.y > viewH + 120) return;
 
   ctx.save();
-  // Soft cream sea mist
   const mist = ctx.createRadialGradient(p.x, p.y, 10*z, p.x, p.y, 85*z);
-  mist.addColorStop(0, 'rgba(245, 241, 230, 0.72)');
-  mist.addColorStop(1, 'rgba(245, 241, 230, 0)');
+  mist.addColorStop(0, 'rgba(244, 239, 226, 0.74)');
+  mist.addColorStop(1, 'rgba(244, 239, 226, 0)');
   ctx.fillStyle = mist;
-  ctx.beginPath();
-  ctx.arc(p.x, p.y, 85*z, 0, Math.PI*2);
-  ctx.fill();
+  ctx.beginPath(); ctx.arc(p.x, p.y, 85*z, 0, Math.PI*2); ctx.fill();
 
-  // 2 ultra-faint black ink 3-masted silhouettes (uncolored, quiet foreshadowing!)
   const bob = Math.sin(elapsed * 1.1) * 1.8 * z;
-  const offsets = [[0, 0, 1.0], [-26*z, 12*z, 0.72]];
-  for (const [ox, oy, sc] of offsets) {
+  for (const [ox, oy, sc] of [[0, 0, 1.0], [-26*z, 12*z, 0.72]]) {
     ctx.save();
     ctx.translate(p.x + ox, p.y + oy + bob);
     ctx.scale(sc * z, sc * z);
-    ctx.strokeStyle = state.phase >= 2 ? 'rgba(30, 27, 24, 0.45)' : 'rgba(30, 27, 24, 0.28)';
+    ctx.strokeStyle = state.phase >= 2 ? 'rgba(30, 27, 24, 0.48)' : 'rgba(30, 27, 24, 0.28)';
     ctx.lineWidth = 1.2;
-    // Hull
     ctx.beginPath();
-    ctx.moveTo(-14, 2); ctx.lineTo(-10, 7); ctx.lineTo(11, 7); ctx.lineTo(15, 0); ctx.closePath();
-    ctx.stroke();
-    // 3 Masts & sails
+    ctx.moveTo(-14, 2); ctx.lineTo(-10, 7); ctx.lineTo(11, 7); ctx.lineTo(15, 0); ctx.closePath(); ctx.stroke();
     for (const [mx, mh] of [[-7, 16], [0, 22], [7, 15]]) {
       ctx.beginPath();
       ctx.moveTo(mx, 2); ctx.lineTo(mx, -mh);
@@ -2064,141 +2302,221 @@ function drawSouthwestMistyShips() {
   ctx.restore();
 }
 
-// Architect's Tracing-Paper Past/Present Overlay (`今昔透視`)
-function drawTracingPaperOverlay(alpha) {
+// ============================================================
+// ENGINEERING BLUEPRINT TRACING-PAPER OVERLAY
+// Strictly ONE deep blueprint blue (#1D3E63) + 3 Line-Weight Tiers + Zero Duplicate Labels!
+// ============================================================
+function drawBlueprintTracingOverlay(alpha) {
   const z = cam.zoom;
   ctx.save();
   ctx.globalAlpha = alpha;
 
-  // 1. Frosted Translucent Architect's Tracing Paper Wash (gently softens 1620s layer beneath)
-  ctx.fillStyle = 'rgba(247, 248, 250, 0.46)';
+  // 1. Translucent Architect's Tracing Vellum Wash + Ultra-faint Drafting Grid
+  ctx.fillStyle = 'rgba(244, 247, 251, 0.54)';
   ctx.fillRect(0, 0, viewW, viewH);
 
-  // 2. Ground-Projected Modern Tainan 5-District Dashed Boundaries
+  ctx.strokeStyle = 'rgba(29, 62, 99, 0.055)';
+  ctx.lineWidth = 0.65;
+  const gStep = 28;
+  ctx.beginPath();
+  for (let x = 0; x < viewW; x += gStep) { ctx.moveTo(x, 0); ctx.lineTo(x, viewH); }
+  for (let y = 0; y < viewH; y += gStep) { ctx.moveTo(0, y); ctx.lineTo(viewW, y); }
+  ctx.stroke();
+
+  // 2. Smooth Organic Curved Modern District Outlines (Soft Blueprint Blue Dash — NO Red Triangles!)
   for (const d of WORLD.modernDistricts) {
+    const pts = d.curvePoly.map(([gx, gy]) => gridToScreen(gx, gy));
     ctx.save();
-    ctx.strokeStyle = 'rgba(184, 83, 58, 0.78)';
-    ctx.fillStyle = 'rgba(59, 89, 120, 0.045)';
-    ctx.lineWidth = 1.8 * z;
+    ctx.strokeStyle = 'rgba(29, 62, 99, 0.34)';
+    ctx.fillStyle = 'rgba(29, 62, 99, 0.035)';
+    ctx.lineWidth = 1.2 * z;
     ctx.setLineDash([6 * z, 5 * z]);
     ctx.beginPath();
-    d.poly.forEach(([gx, gy], idx) => {
-      const p = gridToScreen(gx, gy);
-      if (idx === 0) ctx.moveTo(p.x, p.y);
-      else ctx.lineTo(p.x, p.y);
-    });
+    const n = pts.length;
+    for (let i = 0; i < n; i++) {
+      const p0 = pts[i], p1 = pts[(i + 1) % n];
+      const mx = (p0.x + p1.x) / 2, my = (p0.y + p1.y) / 2;
+      if (i === 0) ctx.moveTo((pts[n-1].x + p0.x)/2, (pts[n-1].y + p0.y)/2);
+      ctx.quadraticCurveTo(p0.x, p0.y, mx, my);
+    }
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
     ctx.restore();
   }
 
-  // 3. Modern Riverside Bike Path (`河堤自行車道`) along Wanli Creek
+  // 3. Modern Riverside Bike Path (Single Blueprint Blue Dash along Wanli Creek)
   ctx.save();
-  ctx.strokeStyle = '#B8533A';
-  ctx.lineWidth = 2.0 * z;
-  ctx.setLineDash([4 * z, 4 * z]);
-  const bikePts = [[10,19],[13,16.5],[15,15],[18,12.5],[21,10.5]];
+  ctx.strokeStyle = 'rgba(29, 62, 99, 0.68)';
+  ctx.lineWidth = 1.6 * z;
+  ctx.setLineDash([5 * z, 4 * z]);
+  const bikePts = [[9,18.2],[12,15.8],[14,14.2],[17,11.6],[19.5,9.6]];
   ctx.beginPath();
   bikePts.forEach(([gx, gy], i) => {
     const p = gridToScreen(gx, gy);
-    if (i === 0) ctx.moveTo(p.x, p.y);
-    else ctx.lineTo(p.x, p.y);
+    if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
   });
   ctx.stroke();
-  const bp = gridToScreen(15.2, 14.8);
-  drawBlueprintTag(bp.x, bp.y - 16*z, '河堤自行車道');
+  const bp = gridToScreen(14.0, 14.2);
+  drawSingleBlueprintBadge(bp.x, bp.y - 16*z, '河堤自行車道', null);
   ctx.restore();
 
-  // 4. Monochrome Blueprint-Indigo (#3B5978) Real Tainan Landmark Architectural Sketches on Ground!
-  drawModernMapSketches(z);
+  // 4. Three-Tier Line-Weight Engineering Blueprint Buildings (Aligned Directly Over Each 1620s Village!)
+  drawAlignedBlueprintBuildings(z);
 
-  // 5. Modern District Exhibition Pill Labels
+  // 5. Exactly ONE Clean Blueprint Pill per Modern District (Zero Duplicates!)
   for (const d of WORLD.modernDistricts) {
-    const p = gridToScreen(d.labelPos.gx, d.labelPos.gy);
-    if (p.x < -90 || p.x > viewW + 90 || p.y < -60 || p.y > viewH + 60) continue;
-    drawModernDistrictPill(p.x, p.y, d.label, d.sub);
+    const p = gridToScreen(d.alignGx, d.alignGy);
+    if (p.x < -80 || p.x > viewW + 80 || p.y < 74 || p.y > viewH - 80) continue;
+    drawSingleBlueprintBadge(p.x, p.y + 30 * z, d.label, d.sub);
   }
 
   ctx.restore();
 }
 
-function drawModernMapSketches(z) {
-  ctx.save();
-  ctx.strokeStyle = '#3B5978';
-  ctx.fillStyle = 'rgba(59, 89, 120, 0.08)';
-  ctx.lineWidth = 1.35 * z;
+function drawAlignedBlueprintBuildings(z) {
+  const outer  = () => { ctx.strokeStyle = 'rgba(29, 62, 99, 0.92)'; ctx.lineWidth = 2.1 * z; };
+  const struct = () => { ctx.strokeStyle = 'rgba(29, 62, 99, 0.72)'; ctx.lineWidth = 1.15 * z; };
+  const detail = () => { ctx.strokeStyle = 'rgba(29, 62, 99, 0.46)'; ctx.lineWidth = 0.65 * z; };
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
 
-  // (A) 學甲：學甲慈濟宮＋魚塭方格與少許光電板
-  const px = gridToScreen(4.8, 10.2);
-  ctx.save();
-  ctx.translate(px.x, px.y);
-  // Fishpond grid + solar panel slanted lines
-  for (let i = 0; i < 2; i++) {
-    ctx.beginPath();
-    ctx.moveTo((-30 + i*26)*z, 4*z); ctx.lineTo((-10 + i*26)*z, -6*z);
-    ctx.lineTo((10 + i*26)*z, 4*z); ctx.lineTo((-10 + i*26)*z, 14*z);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
+  // (1) 麻豆區（對齊麻豆社 12.6, 9.6）：總爺紅樓拱廊＋麻豆交流道＋麻豆碗粿
+  {
+    const p = gridToScreen(12.6, 9.6);
+    ctx.save(); ctx.translate(p.x, p.y);
+    // Zongye Red Hall (Tier 1 outer contour)
+    outer(); ctx.fillStyle = 'rgba(29,62,99,0.06)';
+    ctx.beginPath(); ctx.moveTo(-42*z,-6*z); ctx.lineTo(-14*z,-22*z); ctx.lineTo(14*z,-6*z); ctx.lineTo(14*z,14*z); ctx.lineTo(-42*z,14*z); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    // Tier 2 structure (2-story balcony + arches)
+    struct();
+    ctx.beginPath(); ctx.moveTo(-42*z,-6*z); ctx.lineTo(14*z,-6*z); ctx.moveTo(-40*z,4*z); ctx.lineTo(12*z,4*z); ctx.stroke();
+    for (const ax of [-32, -19, -6, 6]) {
+      ctx.beginPath(); ctx.arc(ax*z, 10*z, 4*z, Math.PI, 0); ctx.stroke();
+    }
+    // Tier 3 fine hatching + Highway 1 interchange curves + bowl of Madou Wa-Guei
+    detail();
+    ctx.beginPath(); ctx.moveTo(-34*z,-10*z); ctx.lineTo(-14*z,-20*z); ctx.lineTo(6*z,-10*z); ctx.stroke();
+    // Interchange right beside it
+    outer(); ctx.beginPath(); ctx.moveTo(18*z,-12*z); ctx.quadraticCurveTo(38*z,-18*z,54*z,-8*z); ctx.moveTo(36*z,-26*z); ctx.lineTo(32*z,6*z); ctx.stroke();
+    struct(); ctx.beginPath(); ctx.arc(34*z,-12*z,8*z,0,Math.PI*1.35); ctx.stroke();
+    // Bowl of Wa-Guei (麻豆碗粿)
+    struct(); ctx.beginPath(); ctx.arc(36*z, 10*z, 7*z, 0, Math.PI); ctx.stroke();
+    detail(); ctx.beginPath(); ctx.ellipse(36*z, 10*z, 7*z, 2.5*z, 0, 0, Math.PI*2); ctx.moveTo(39*z,9*z); ctx.lineTo(45*z,3*z); ctx.stroke();
+    ctx.restore();
   }
-  ctx.beginPath();
-  ctx.moveTo(-2*z, 10*z); ctx.lineTo(14*z, 2*z); ctx.moveTo(4*z, 13*z); ctx.lineTo(20*z, 5*z);
-  ctx.stroke();
-  drawBlueprintTag(0, 26*z, '學甲慈濟宮・魚塭光電板');
-  ctx.restore();
 
-  // (B) 麻豆：總爺紅樓＋國道1號交流道＋麻豆碗粿
-  const pm = gridToScreen(14.8, 9.6);
+  // (2) 麻豆港（對齊水堀頭 8.6, 7.6）：倒風內海故事館斜牆
+  {
+    const p = gridToScreen(8.6, 7.6);
+    ctx.save(); ctx.translate(p.x, p.y);
+    outer(); ctx.fillStyle = 'rgba(29,62,99,0.06)';
+    ctx.beginPath(); ctx.moveTo(-24*z,-12*z); ctx.lineTo(26*z,-18*z); ctx.lineTo(20*z,10*z); ctx.lineTo(-28*z,10*z); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    struct(); ctx.strokeRect(-6*z, -1*z, 12*z, 11*z);
+    detail();
+    for (const wy of [-8, -2, 4]) {
+      ctx.beginPath(); ctx.moveTo(-24*z, wy*z); ctx.quadraticCurveTo(0, (wy-3)*z, 22*z, (wy-1)*z); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // (3) 佳里區（對齊蕭壠社 6.4, 15.0）：金唐殿重簷燕尾＋蕭壠倉庫
+  {
+    const p = gridToScreen(6.4, 15.0);
+    ctx.save(); ctx.translate(p.x, p.y);
+    outer(); ctx.fillStyle = 'rgba(29,62,99,0.06)';
+    ctx.beginPath(); ctx.moveTo(-38*z,-4*z); ctx.quadraticCurveTo(-18*z,-20*z,2*z,-4*z); ctx.lineTo(2*z,12*z); ctx.lineTo(-38*z,12*z); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    struct(); ctx.beginPath(); ctx.moveTo(-32*z,-10*z); ctx.quadraticCurveTo(-18*z,-24*z,-4*z,-10*z); ctx.stroke();
+    ctx.strokeRect(-24*z, 1*z, 12*z, 11*z);
+    detail(); ctx.beginPath(); ctx.moveTo(-30*z,-4*z); ctx.lineTo(-30*z,12*z); ctx.moveTo(-6*z,-4*z); ctx.lineTo(-6*z,12*z); ctx.stroke();
+    // Sialong twin warehouse next to it
+    outer(); ctx.beginPath(); ctx.moveTo(8*z,0); ctx.lineTo(22*z,-12*z); ctx.lineTo(36*z,0); ctx.lineTo(36*z,12*z); ctx.lineTo(8*z,12*z); ctx.closePath(); ctx.stroke();
+    detail(); ctx.strokeRect(17*z, 3*z, 10*z, 9*z);
+    ctx.restore();
+  }
+
+  // (4) 善化區（對齊目加溜灣社 17.6, 17.2）：南科台積 Fab 18 ＋ 善化啤酒廠大酒瓶
+  {
+    const p = gridToScreen(17.6, 17.2);
+    ctx.save(); ctx.translate(p.x, p.y);
+    outer(); ctx.fillStyle = 'rgba(29,62,99,0.06)';
+    ctx.fillRect(-44*z, -10*z, 56*z, 22*z); ctx.strokeRect(-44*z, -10*z, 56*z, 22*z);
+    struct();
+    ctx.strokeRect(-38*z, -20*z, 6*z, 10*z); ctx.strokeRect(-28*z, -23*z, 6*z, 13*z); ctx.strokeRect(-18*z, -20*z, 6*z, 10*z);
+    ctx.beginPath(); ctx.moveTo(-44*z,-2*z); ctx.lineTo(12*z,-2*z); ctx.moveTo(-44*z,5*z); ctx.lineTo(12*z,5*z); ctx.stroke();
+    detail();
+    for (const fx of [-30, -16, -2]) { ctx.beginPath(); ctx.moveTo(fx*z,-10*z); ctx.lineTo(fx*z,12*z); ctx.stroke(); }
+    // Shanhua Brewery Giant Beer Bottle
+    outer();
+    ctx.beginPath();
+    ctx.moveTo(24*z,-26*z); ctx.lineTo(30*z,-26*z); ctx.lineTo(30*z,-16*z); ctx.lineTo(35*z,-9*z);
+    ctx.lineTo(35*z,12*z); ctx.lineTo(19*z,12*z); ctx.lineTo(19*z,-9*z); ctx.lineTo(24*z,-16*z);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    struct(); ctx.strokeRect(21*z,-3*z,12*z,9*z);
+    ctx.restore();
+  }
+
+  // (5) 學甲區（對齊西北倒風內海 4.8, 9.4）：學甲慈濟宮＋魚塭與架高光電板
+  {
+    const p = gridToScreen(4.8, 9.4);
+    ctx.save(); ctx.translate(p.x, p.y);
+    // Solar-panel fishpond isometric grid
+    outer(); ctx.fillStyle = 'rgba(29,62,99,0.07)';
+    ctx.beginPath(); ctx.moveTo(-36*z,0); ctx.lineTo(-10*z,-13*z); ctx.lineTo(16*z,0); ctx.lineTo(-10*z,13*z); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    struct();
+    ctx.beginPath(); ctx.moveTo(6*z,2*z); ctx.lineTo(32*z,-11*z); ctx.lineTo(54*z,0); ctx.lineTo(28*z,13*z); ctx.closePath(); ctx.stroke();
+    detail();
+    ctx.beginPath();
+    ctx.moveTo(-24*z,-6*z); ctx.lineTo(2*z,7*z); ctx.moveTo(-14*z,-10*z); ctx.lineTo(12*z,3*z);
+    ctx.moveTo(-24*z,6*z); ctx.lineTo(2*z,-7*z);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // (6) 下營區（對齊茅港尾 9.6, 3.6）：茅港尾天后宮
+  {
+    const p = gridToScreen(9.6, 3.6);
+    ctx.save(); ctx.translate(p.x, p.y);
+    outer(); ctx.fillStyle = 'rgba(29,62,99,0.06)';
+    ctx.beginPath(); ctx.moveTo(-24*z,0); ctx.quadraticCurveTo(0,-16*z,24*z,0); ctx.lineTo(24*z,12*z); ctx.lineTo(-24*z,12*z); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    struct(); ctx.strokeRect(-8*z, 2*z, 16*z, 10*z);
+    detail(); ctx.beginPath(); ctx.moveTo(-14*z,-6*z); ctx.lineTo(14*z,-6*z); ctx.stroke();
+    ctx.restore();
+  }
+}
+
+function drawSingleBlueprintBadge(x, y, title, sub) {
   ctx.save();
-  ctx.translate(pm.x, pm.y);
-  // Highway interchange curve
-  ctx.beginPath();
-  ctx.moveTo(-36*z, -16*z); ctx.quadraticCurveTo(0, -24*z, 36*z, -12*z);
-  ctx.moveTo(-4*z, -34*z); ctx.lineTo(4*z, -2*z);
-  ctx.stroke();
-  // Zongye Red Hall archways
-  ctx.strokeRect(10*z, -4*z, 28*z, 16*z);
-  ctx.beginPath(); ctx.moveTo(6*z, -4*z); ctx.lineTo(24*z, -13*z); ctx.lineTo(42*z, -4*z); ctx.stroke();
-  drawBlueprintTag(4*z, 24*z, '麻豆交流道・總爺紅樓・碗粿');
-  ctx.restore();
+  ctx.font = '800 11.5px -apple-system, "Noto Sans TC", sans-serif';
+  const t1 = ctx.measureText(title).width;
+  ctx.font = '600 9.5px -apple-system, "Noto Sans TC", sans-serif';
+  const t2 = sub ? ctx.measureText(sub).width : 0;
+  const bw = Math.max(t1 + 16, t2 + 12) + 8;
+  const bh = sub ? 32 : 20;
 
-  // (C) 佳里：金唐殿＋蕭壠文化園區倉庫
-  const pj = gridToScreen(7.2, 16.4);
-  ctx.save();
-  ctx.translate(pj.x, pj.y);
-  ctx.beginPath();
-  ctx.moveTo(-24*z, 0); ctx.quadraticCurveTo(0, -16*z, 24*z, 0);
-  ctx.stroke();
-  ctx.strokeRect(-18*z, 0, 36*z, 14*z);
-  drawBlueprintTag(0, 26*z, '金唐殿・蕭壠文化園區');
-  ctx.restore();
+  ctx.fillStyle = 'rgba(250, 252, 255, 0.94)';
+  ctx.strokeStyle = 'rgba(29, 62, 99, 0.88)';
+  ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.roundRect(x - bw/2, y - bh/2, bw, bh, 8); ctx.fill(); ctx.stroke();
 
-  // (D) 善化：南科台積 Fab 18 ＋ 善化啤酒廠大酒瓶
-  const ps = gridToScreen(19.0, 18.4);
-  ctx.save();
-  ctx.translate(ps.x, ps.y);
-  // TSMC Fab 18 horizontal building + roof exhaust stacks
-  ctx.fillRect(-32*z, -10*z, 42*z, 20*z); ctx.strokeRect(-32*z, -10*z, 42*z, 20*z);
-  ctx.strokeRect(-26*z, -18*z, 5*z, 8*z); ctx.strokeRect(-17*z, -20*z, 5*z, 10*z);
-  // Giant Shanhua Brewery beer bottle silhouette
-  ctx.beginPath();
-  ctx.moveTo(20*z, -24*z); ctx.lineTo(25*z, -24*z); ctx.lineTo(25*z, -15*z);
-  ctx.lineTo(29*z, -9*z); ctx.lineTo(29*z, 10*z); ctx.lineTo(16*z, 10*z); ctx.lineTo(16*z, -9*z); ctx.lineTo(20*z, -15*z);
-  ctx.closePath(); ctx.fill(); ctx.stroke();
-  drawBlueprintTag(0, 24*z, '南科台積 Fab 18・善化啤酒廠');
-  ctx.restore();
-
-  // (E) 下營：茅港尾天后宮
-  const px2 = gridToScreen(10.6, 4.4);
-  ctx.save();
-  ctx.translate(px2.x, px2.y);
-  ctx.beginPath();
-  ctx.moveTo(-18*z, 0); ctx.quadraticCurveTo(0, -12*z, 18*z, 0); ctx.stroke();
-  ctx.strokeRect(-13*z, 0, 26*z, 11*z);
-  drawBlueprintTag(0, 22*z, '茅港尾天后宮');
-  ctx.restore();
-
+  ctx.fillStyle = '#1D3E63';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  if (sub) {
+    ctx.font = '800 11.5px -apple-system, "Noto Sans TC", sans-serif';
+    ctx.fillText(title, x, y - 6);
+    ctx.font = '600 9.5px -apple-system, "Noto Sans TC", sans-serif';
+    ctx.fillStyle = 'rgba(29, 62, 99, 0.78)';
+    ctx.fillText(sub, x, y + 7.5);
+  } else {
+    ctx.font = '700 10px -apple-system, "Noto Sans TC", sans-serif';
+    ctx.fillText(title, x, y + 0.5);
+  }
   ctx.restore();
 }
 
@@ -2206,85 +2524,65 @@ function drawPaperTag(x, y, text, bg, fg, dotColor) {
   ctx.save();
   ctx.font = '800 11px -apple-system, "Noto Sans TC", sans-serif';
   const tw = ctx.measureText(text).width;
-  const padX = dotColor ? 18 : 10;
-  const bw = tw + padX + 8;
-  const bh = 21;
-  ctx.fillStyle = bg;
-  ctx.strokeStyle = fg;
-  ctx.lineWidth = 1.3;
-  ctx.beginPath();
-  ctx.roundRect(x - bw / 2, y - bh / 2, bw, bh, 99);
-  ctx.fill(); ctx.stroke();
+  const bw = tw + (dotColor ? 24 : 16);
+  const bh = 20;
+  ctx.fillStyle = bg; ctx.strokeStyle = fg; ctx.lineWidth = 1.3;
+  ctx.beginPath(); ctx.roundRect(x - bw/2, y - bh/2, bw, bh, 99); ctx.fill(); ctx.stroke();
   if (dotColor) {
-    // Tiny Siraya diamond accent mark
-    const dx = x - bw / 2 + 10;
+    const dx = x - bw/2 + 9.5;
     ctx.fillStyle = dotColor;
     ctx.beginPath();
     ctx.moveTo(dx, y - 3.5); ctx.lineTo(dx + 3.5, y); ctx.lineTo(dx, y + 3.5); ctx.lineTo(dx - 3.5, y);
     ctx.closePath(); ctx.fill();
   }
   ctx.fillStyle = fg;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(text, x + (dotColor ? 5 : 0), y + 0.5);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(text, x + (dotColor ? 4 : 0), y + 0.5);
   ctx.restore();
 }
 
-function drawBlueprintTag(x, y, text) {
-  ctx.save();
-  ctx.font = '700 10px -apple-system, "Noto Sans TC", sans-serif';
-  const tw = ctx.measureText(text).width;
-  ctx.fillStyle = 'rgba(250, 252, 255, 0.9)';
-  ctx.strokeStyle = '#3B5978';
-  ctx.lineWidth = 1.1;
-  ctx.beginPath();
-  ctx.roundRect(x - tw/2 - 6, y - 9, tw + 12, 18, 6);
-  ctx.fill(); ctx.stroke();
-  ctx.fillStyle = '#2B4661';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(text, x, y + 0.5);
-  ctx.restore();
-}
+// Edge Directional Pointer Arrow toward Off-Screen Active Quest Target
+function drawQuestDirectionArrow() {
+  const q = getActiveQuest();
+  if (!q || tracingAlpha > 0.5) return;
+  const tp = gridToScreen(q.targetGx, q.targetGy);
+  const marginX = 30, topPad = 112, botPad = 96;
+  if (tp.x >= marginX && tp.x <= viewW - marginX && tp.y >= topPad && tp.y <= viewH - botPad) return;
 
-function drawModernDistrictPill(x, y, title, sub) {
-  ctx.save();
-  ctx.font = '800 12px -apple-system, "Noto Sans TC", sans-serif';
-  const tw = Math.max(ctx.measureText(title).width + 16, ctx.measureText(sub).width * 0.85);
-  const bw = tw + 18;
-  const bh = 34;
-  ctx.fillStyle = 'rgba(252, 250, 245, 0.96)';
-  ctx.strokeStyle = '#1E1B18';
-  ctx.lineWidth = 1.6;
-  ctx.beginPath();
-  ctx.roundRect(x - bw/2, y - bh/2, bw, bh, 10);
-  ctx.fill(); ctx.stroke();
+  const cx = viewW / 2, cy = viewH / 2;
+  const ang = Math.atan2(tp.y - cy, tp.x - cx);
+  const maxRx = viewW / 2 - 26;
+  const maxRy = viewH / 2 - 108;
+  const cos = Math.cos(ang), sin = Math.sin(ang);
+  const scale = Math.min(
+    Math.abs(cos) > 0.01 ? maxRx / Math.abs(cos) : 9999,
+    Math.abs(sin) > 0.01 ? maxRy / Math.abs(sin) : 9999
+  );
+  const ax = cx + cos * scale;
+  const ay = Math.max(114, Math.min(viewH - 96, cy + sin * scale));
 
-  // Tiny Siraya red diamond on left
-  const dx = x - bw/2 + 10;
+  ctx.save();
+  ctx.translate(ax, ay);
+  ctx.rotate(ang);
   ctx.fillStyle = '#B84A39';
+  ctx.strokeStyle = '#FAF7F0';
+  ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(dx, y - 9); ctx.lineTo(dx + 3.5, y - 5.5); ctx.lineTo(dx, y - 2); ctx.lineTo(dx - 3.5, y - 5.5);
-  ctx.closePath(); ctx.fill();
-
-  ctx.fillStyle = '#1E1B18';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(title, x + 5, y - 5.5);
-
-  ctx.font = '600 9.5px -apple-system, "Noto Sans TC", sans-serif';
-  ctx.fillStyle = '#3B5978';
-  ctx.fillText(sub, x, y + 8.5);
+  ctx.moveTo(11, 0); ctx.lineTo(-7, -7); ctx.lineTo(-3, 0); ctx.lineTo(-7, 7);
+  ctx.closePath();
+  ctx.fill(); ctx.stroke();
   ctx.restore();
 }
 
 // ============================================================
-// INPUT HANDLING (Single-Handed Tap-to-Roam + Smooth Drag Pan)
+// INPUT: Single-Handed Tap + Smooth Drag + In-Canvas Two-Finger Pinch Zoom!
 // ============================================================
-let pointerDown = false;
+const activePointers = new Map();
 let isDragging = false;
+let isPinching = false;
 let dragStartX = 0, dragStartY = 0;
 let camStartX = 0, camStartY = 0;
+let pinchStartDist = 0, pinchStartZoom = 1;
 
 function getCanvasCoords(clientX, clientY) {
   const rect = canvas.getBoundingClientRect();
@@ -2292,41 +2590,63 @@ function getCanvasCoords(clientX, clientY) {
 }
 
 canvas.addEventListener('pointerdown', e => {
-  pointerDown = true;
-  isDragging = false;
-  dragStartX = e.clientX;
-  dragStartY = e.clientY;
-  camStartX = cam.targetX;
-  camStartY = cam.targetY;
+  activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
   canvas.setPointerCapture(e.pointerId);
+
+  if (activePointers.size === 2) {
+    const pts = Array.from(activePointers.values());
+    pinchStartDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+    pinchStartZoom = cam.targetZoom;
+    isPinching = true;
+    isDragging = true;
+  } else if (activePointers.size === 1) {
+    isDragging = false;
+    isPinching = false;
+    dragStartX = e.clientX;
+    dragStartY = e.clientY;
+    camStartX = cam.targetX;
+    camStartY = cam.targetY;
+  }
 });
 
 canvas.addEventListener('pointermove', e => {
-  if (!pointerDown) return;
-  const dx = e.clientX - dragStartX;
-  const dy = e.clientY - dragStartY;
-  if (!isDragging && Math.hypot(dx, dy) > 8) {
-    isDragging = true;
-    cam.manualPan = true;
+  if (!activePointers.has(e.pointerId)) return;
+  activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+  if (isPinching && activePointers.size === 2) {
+    const pts = Array.from(activePointers.values());
+    const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+    if (pinchStartDist > 10) {
+      cam.targetZoom = Math.max(0.55, Math.min(1.65, pinchStartZoom * (dist / pinchStartDist)));
+    }
+    return;
   }
-  if (isDragging) {
-    cam.targetX = camStartX + dx / cam.zoom;
-    cam.targetY = camStartY + dy / cam.zoom;
-    cam.x = cam.targetX;
-    cam.y = cam.targetY;
+  if (activePointers.size === 1) {
+    const dx = e.clientX - dragStartX;
+    const dy = e.clientY - dragStartY;
+    if (!isDragging && Math.hypot(dx, dy) > 8) {
+      isDragging = true;
+      cam.manualPan = true;
+    }
+    if (isDragging) {
+      cam.targetX = camStartX + dx / cam.zoom;
+      cam.targetY = camStartY + dy / cam.zoom;
+      cam.x = cam.targetX;
+      cam.y = cam.targetY;
+    }
   }
 });
 
-canvas.addEventListener('pointerup', e => {
-  if (!pointerDown) return;
-  pointerDown = false;
-  if (isDragging) return;
-  if (!WORLD) return;
+function handlePointerEnd(e) {
+  const wasDragging = isDragging || isPinching;
+  activePointers.delete(e.pointerId);
+  if (activePointers.size < 2) isPinching = false;
+  if (activePointers.size > 0 || wasDragging || !WORLD) return;
 
   const pt = getCanvasCoords(e.clientX, e.clientY);
   const g = screenToGrid(pt.x, pt.y);
 
-  // 1. Check click on Southwest Misty Ships Easter Egg
+  // 1. Southwest Misty Ships Easter Egg
   const ships = WORLD.easterEggs.mistyShips;
   const sx = state.phase >= 2 ? ships.phase2Gx : ships.gx;
   const sy = state.phase >= 2 ? ships.phase2Gy : ships.gy;
@@ -2337,32 +2657,39 @@ canvas.addEventListener('pointerup', e => {
     return;
   }
 
-  // 2. Check click on East Meadow 覆草獵鹿窟 Easter Egg
+  // 2. East Meadow 覆草獵鹿窟 Easter Egg (Single-layer story card + button to inspect glossary!)
   const pit = WORLD.easterEggs.deerPit;
-  if (Math.hypot(g.gx - pit.gx, g.gy - pit.gy) < 1.4) {
+  if (Math.hypot(g.gx - pit.gx, g.gy - pit.gy) < 1.35) {
     setPlayerDestination(pit.gx - 0.6, pit.gy + 0.5);
     cam.manualPan = false;
     state.deerPitFound = true;
+    if (!state.unlockedGlossary.includes(pit.glossaryId)) {
+      state.unlockedGlossary.push(pit.glossaryId);
+    }
     saveState();
-    openStoryModal('麻豆社東側草地・田野彩蛋', pit.title, pit.text);
-    openGlossaryNote(pit.glossaryId);
+    updateCountersUI();
+    openStoryModal('麻豆社東側草地・田野彩蛋', pit.title, pit.text, {
+      label: '查看「覆草鹿窟」辭典卡',
+      onClick: () => openGlossaryNote(pit.glossaryId, false)
+    });
     return;
   }
 
-  // 3. Check click on any NPC
+  // 3. Click on any NPC (covers both character body and floating speech bubble above head!)
   for (const npc of WORLD.npcs) {
     const np = gridToScreen(npc.gx, npc.gy);
-    if (Math.hypot(pt.x - np.x, pt.y - (np.y - 22 * cam.zoom)) < 36 * cam.zoom) {
-      setPlayerDestination(npc.gx + 0.7, npc.gy + 0.7);
+    const z = cam.zoom;
+    if (Math.abs(pt.x - np.x) < 30 * z && pt.y >= np.y - 78 * z && pt.y <= np.y + 18 * z) {
+      setPlayerDestination(npc.gx + 0.65, npc.gy + 0.65);
       cam.manualPan = false;
       openNpcDialogue(npc);
       return;
     }
   }
 
-  // 4. Tap directly on Mada or Black Dog -> trigger instant cute pet-dog idle interaction!
+  // 4. Tap directly on Mada / Dog -> instant pet-dog animation!
   const mp = gridToScreen(player.gx, player.gy);
-  if (!player.inWater && Math.hypot(pt.x - mp.x, pt.y - (mp.y - 20 * cam.zoom)) < 30 * cam.zoom) {
+  if (!player.inWater && Math.hypot(pt.x - mp.x, pt.y - (mp.y - 20 * cam.zoom)) < 28 * cam.zoom) {
     player.path = [];
     player.idleTimer = 5;
     player.idlePose = 'pet_dog';
@@ -2372,37 +2699,41 @@ canvas.addEventListener('pointerup', e => {
     return;
   }
 
-  // 5. Normal tap-to-roam anywhere on map (draws animated hand-drawn dotted path!)
+  // 5. Free-roam tap anywhere on map
   closeDialogue();
+  document.getElementById('gloss-note').classList.remove('show');
   cam.manualPan = false;
   setPlayerDestination(g.gx, g.gy);
-});
+}
+canvas.addEventListener('pointerup', handlePointerEnd);
+canvas.addEventListener('pointercancel', e => { activePointers.delete(e.pointerId); isPinching = false; isDragging = false; });
 
 // UI Button Bindings
 document.getElementById('btn-tracing').addEventListener('click', () => {
   tracingMode = !tracingMode;
   document.getElementById('btn-tracing').classList.toggle('active', tracingMode);
   updateCountersUI();
-  showToast(tracingMode ? '已覆上建築師硫酸描圖紙：對照今日台南五區' : '收起硫酸描圖紙，回到 1620s 倒風內海');
+  showToast(tracingMode ? '已覆上深藍工程藍圖硫酸紙：對照今日台南五區' : '收起硫酸紙，回到 1620s 倒風內海');
 });
-
 document.getElementById('btn-chronicle').addEventListener('click', () => openChronicleModal('postcards'));
 document.getElementById('btn-close-chronicle').addEventListener('click', () => {
   document.getElementById('chronicle-modal').classList.remove('show');
 });
+document.getElementById('btn-reset-progress').addEventListener('click', () => {
+  state = defaultState();
+  saveState();
+  updateCountersUI();
+  updateQuestPill();
+  renderChronicleModal();
+  showToast('已重置探索進度，回到 1620s 初麻豆社');
+});
 document.getElementById('tab-postcards').addEventListener('click', () => { activeTab = 'postcards'; selectedPostcardId = null; renderChronicleModal(); });
 document.getElementById('tab-glossary').addEventListener('click', () => { activeTab = 'glossary'; renderChronicleModal(); });
-
-document.getElementById('btn-close-gloss').addEventListener('click', () => {
-  document.getElementById('gloss-note').classList.remove('show');
-});
-document.getElementById('btn-close-story').addEventListener('click', () => {
-  document.getElementById('story-modal').classList.remove('show');
-});
+document.getElementById('btn-close-gloss').addEventListener('click', closeGlossaryNote);
 
 document.getElementById('btn-compass').addEventListener('click', () => {
   cam.manualPan = false;
-  cam.targetZoom = 1.0;
+  cam.targetZoom = 0.96;
   centerCameraOn(player.gx, player.gy, false);
   showToast('正北朝上・已回到麻達與黑土狗身邊');
 });
@@ -2413,17 +2744,18 @@ document.getElementById('btn-zoom-out').addEventListener('click', () => {
   cam.targetZoom = Math.max(0.55, cam.targetZoom - 0.18);
 });
 
-// Delegate clicks on underlined glossary terms inside dialogue & story modal
 document.getElementById('dialogue-box').addEventListener('click', e => {
   const btn = e.target.closest('.gloss-link');
-  if (btn) openGlossaryNote(btn.dataset.glossId);
+  if (btn) openGlossaryNote(btn.dataset.glossId, true);
 });
 document.getElementById('story-modal').addEventListener('click', e => {
   const btn = e.target.closest('.gloss-link');
-  if (btn) openGlossaryNote(btn.dataset.glossId);
+  if (btn) {
+    document.getElementById('story-modal').classList.remove('show');
+    openGlossaryNote(btn.dataset.glossId, false);
+  }
 });
 
-// Resize handler
 function resize() {
   const app = document.getElementById('app');
   viewW = app.clientWidth;
@@ -2435,7 +2767,6 @@ function resize() {
 }
 window.addEventListener('resize', resize);
 
-// Bootstrap: Load JSON & Sprites dynamically from assets/manifest.json
 async function boot() {
   resize();
   loadState();
@@ -2448,9 +2779,8 @@ async function boot() {
   MANIFEST = await mRes.json();
   WORLD = await wRes.json();
   GLOSSARY = await gRes.json();
-  GRID = WORLD.gridSize || 24;
+  GRID = WORLD.gridSize || 22;
 
-  // Load all PNG sprites listed in assets/manifest.json
   const entries = Object.entries(MANIFEST.sprites);
   await Promise.all(entries.map(([key, info]) => new Promise(resolve => {
     const img = new Image();
@@ -2461,7 +2791,7 @@ async function boot() {
 
   buildWorldMap();
   player.gx = WORLD.startTile.gx;
-  player.gy = WORLD.startTile.gy + 0.8;
+  player.gy = WORLD.startTile.gy;
   dog.gx = player.gx - 0.6;
   dog.gy = player.gy + 0.3;
   centerCameraOn(player.gx, player.gy, true);

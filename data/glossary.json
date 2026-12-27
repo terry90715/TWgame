@@ -18,9 +18,9 @@
       "summary": "西拉雅族未婚青年，善於奔跑，負責狩獵與跨社傳訊。",
       "landmarkHint": "麻豆社、蕭壠社",
       "illustration": {
-        "status": "planned",
-        "spriteId": "gloss_mada",
-        "src": null,
+        "status": "ready",
+        "spriteId": "hunter",
+        "src": "assets/sprites/hunter.png",
         "concept": "奔跑中的青年剪影",
         "artPromptHint": "running Siraya young man silhouette with feather headpiece in fountain-pen ink sketch and pale wash"
       }
@@ -75,9 +75,9 @@
       "summary": "又稱社寮，部落公共集會與祭祀廳堂，三面編竹、正面敞開。",
       "landmarkHint": "麻豆社、目加溜灣社",
       "illustration": {
-        "status": "planned",
-        "spriteId": "gloss_gongxie",
-        "src": null,
+        "status": "ready",
+        "spriteId": "gongxie",
+        "src": "assets/sprites/gongxie.png",
         "concept": "敞開式茅草屋簷與酒甕鹿角",
         "artPromptHint": "open-front thatched bamboo Siraya meeting hall eaves with deer antlers and earthenware jars, field-sketch style"
       }
@@ -93,9 +93,9 @@
       "summary": "西拉雅女性祭司，專職祭祀、溝通神靈與施作向術。",
       "landmarkHint": "麻豆社公廨",
       "illustration": {
-        "status": "planned",
-        "spriteId": "gloss_wangyi",
-        "src": null,
+        "status": "ready",
+        "spriteId": "npc_wangyi",
+        "src": "assets/sprites/npc_wangyi.png",
         "concept": "手持青草束與陶罐的長輩女性",
         "artPromptHint": "elderly Siraya female priestess holding a bundle of green herbs and ceremonial clay pot, delicate ink and light wash"
       }
@@ -184,9 +184,9 @@
       "summary": "西拉雅傳統口嚼米酒，微酸帶甜，常摻水招待親友。",
       "landmarkHint": "目加溜灣社",
       "illustration": {
-        "status": "planned",
-        "spriteId": "gloss_gudai_wine",
-        "src": null,
+        "status": "ready",
+        "spriteId": "dict_gudai_wine",
+        "src": "assets/sprites/dict_gudai_wine.png",
         "concept": "粗陶酒甕與竹筒杯",
         "artPromptHint": "rustic clay fermentation wine jar with a bamboo drinking cup beside it, ink sketch with warm earthen wash"
       }
@@ -203,9 +203,9 @@
       "summary": "早於荷蘭人來台、常駐部落貿易的華人領袖，史載曾與部落結盟。",
       "landmarkHint": "麻豆港、目加溜灣社",
       "illustration": {
-        "status": "planned",
-        "spriteId": "gloss_han_headman",
-        "src": null,
+        "status": "ready",
+        "spriteId": "npc_beard_headman",
+        "src": "assets/sprites/npc_beard_headman.png",
         "concept": "戴斗笠留長鬍的商旅",
         "artPromptHint": "17th-century Ming Chinese coastal merchant headman with bamboo conical hat and long beard, pen ink and muted indigo wash"
       }
@@ -222,9 +222,9 @@
       "summary": "當時對荷蘭人與大員沙洲上熱蘭遮城的稱呼。",
       "landmarkHint": "第二階段・目加溜灣社與南方傳聞",
       "illustration": {
-        "status": "planned",
-        "spriteId": "gloss_red_hair_fort",
-        "src": null,
+        "status": "ready",
+        "spriteId": "dict_red_fort",
+        "src": "assets/sprites/dict_red_fort.png",
         "concept": "遠方帆船與紅磚碉堡",
         "artPromptHint": "distant 17th-century Dutch East India sailing ship and coastal red-brick bastion fort on sandbar, fine ink and muted brick-red wash"
       }
@@ -241,9 +241,9 @@
       "summary": "在淺海或溪口插設成排竹柵，利用潮汐攔魚的設施。",
       "landmarkHint": "茅港尾溪口、麻豆溪",
       "illustration": {
-        "status": "planned",
-        "spriteId": "gloss_fishing_weir",
-        "src": null,
+        "status": "ready",
+        "spriteId": "dict_bamboo_weir",
+        "src": "assets/sprites/dict_bamboo_weir.png",
         "concept": "水面弧形竹樁",
         "artPromptHint": "curved row of woven bamboo tidal fishing weir stakes standing in shallow lagoon water, black ink and pale blue-green wash"
       }
@@ -261,9 +261,9 @@
       "summary": "「贌」為承租漁場或港道經營權；「里爾」為 17 世紀東亞通用銀幣單位。",
       "landmarkHint": "茅港尾溪口、麻豆港",
       "illustration": {
-        "status": "planned",
-        "spriteId": "gloss_ba_rial",
-        "src": null,
+        "status": "ready",
+        "spriteId": "dict_silver_coin",
+        "src": "assets/sprites/dict_silver_coin.png",
         "concept": "銀幣與竹魚簍",
         "artPromptHint": "hand-struck 17th-century Spanish silver real coins next to a woven bamboo fish creel basket, ink sketch and subtle warm wash"
       }
@@ -279,9 +279,9 @@
       "summary": "17 世紀台南麻豆、佳里、下營一帶的遼闊潟湖，日後淤積成陸地與魚塭。",
       "landmarkHint": "麻豆港、茅港尾溪口",
       "illustration": {
-        "status": "planned",
-        "spriteId": "gloss_dafeng_lagoon",
-        "src": null,
+        "status": "ready",
+        "spriteId": "dict_daofeng_sea",
+        "src": "assets/sprites/dict_daofeng_sea.png",
         "concept": "古今海岸線與白鷺鷥",
         "artPromptHint": "miniature field-notebook sketch of lagoon shoreline with dotted shoreline shift line and a white egret, ink and soft lagoon wash"
       }
@@ -301,9 +301,9 @@
       "summary": "17 世紀對平埔族村落的稱呼，如麻豆社、蕭壠社、目加溜灣社。",
       "landmarkHint": "麻豆社與各鄰社",
       "illustration": {
-        "status": "planned",
-        "spriteId": "gloss_she",
-        "src": null,
+        "status": "ready",
+        "spriteId": "main_house",
+        "src": "assets/sprites/main_house.png",
         "concept": "竹林圍繞的聚落簡圖",
         "artPromptHint": "tiny diagrammatic sketch of thatched Siraya houses encircled by bamboo grove and betel palms, fountain-pen ink and soft green wash"
       }
@@ -322,9 +322,9 @@
       "summary": "西拉雅獵人在荒野挖出土坑並以乾草掩蓋，夜裡潛伏其中模仿鹿鳴，吸引梅花鹿靠近的傳統伏擊獵法。",
       "landmarkHint": "麻豆社東側草地邊緣（覆草獵鹿窟彩蛋）",
       "illustration": {
-        "status": "planned",
-        "spriteId": "gloss_deer_pit",
-        "src": null,
+        "status": "ready",
+        "spriteId": "dict_deer_pit",
+        "src": "assets/sprites/dict_deer_pit.png",
         "concept": "蓋著乾草束的淺土坑與遠處探頭的梅花鹿",
         "artPromptHint": "shallow hand-dug earthen pit covered with dry grass bundles in tall meadow with a curious Formosan sika deer peeking from afar, fine fountain-pen ink and pale straw-green wash"
       }
