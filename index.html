@@ -194,23 +194,47 @@
   .btn-paper.accent { background: var(--slate-line); color: #FAF7F0; }
   .btn-paper:active { transform: translateY(1px); }
 
-  /* Douzou Mini-Race Bar */
+  /* Instant Field-Notebook Loading Veil (zero blank-page flash on boot!) */
+  #loading-veil {
+    position: absolute; inset: 0; z-index: 60;
+    background: #F4EFE2;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+    transition: opacity 0.28s ease;
+  }
+  #loading-veil.hidden { opacity: 0; pointer-events: none; }
+  .load-compass {
+    width: 44px; height: 44px;
+    animation: gentleSpin 2.6s linear infinite;
+  }
+  @keyframes gentleSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  .load-text { font-size: 13.5px; font-weight: 800; color: #5E564C; letter-spacing: 0.4px; }
+
+  /* Real On-Canvas Douzou Race HUD Bar */
   #douzou-bar {
-    position: absolute; left: 12px; right: 12px; bottom: 72px;
+    position: absolute; left: 10px; right: 10px; bottom: 72px;
     background: var(--paper-card);
     border: 2px solid var(--ink);
-    border-radius: 14px; padding: 12px;
-    z-index: 30; display: none; text-align: center;
-    box-shadow: 0 6px 20px rgba(30,27,24,0.2);
+    border-radius: 14px; padding: 11px 12px;
+    z-index: 30; display: none;
+    box-shadow: 0 8px 22px rgba(30,27,24,0.22);
   }
-  #douzou-bar.show { display: block; }
+  #douzou-bar.show { display: block; animation: popUp 0.16s ease-out; }
+  .race-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+  .race-title { font-size: 14px; font-weight: 900; color: var(--ink); }
+  .race-status { font-size: 11.5px; font-weight: 700; color: var(--ink-muted); margin-bottom: 8px; }
+  .race-lane-row { display: flex; align-items: center; gap: 6px; margin-bottom: 5px; }
+  .race-lane-lbl { font-size: 10.5px; font-weight: 800; width: 64px; text-align: right; flex-shrink: 0; color: var(--ink); }
   .race-track {
-    position: relative; height: 14px; background: #EAE2D0;
-    border: 1.5px solid var(--ink); border-radius: 999px;
-    margin: 8px 0 10px; overflow: hidden;
+    position: relative; flex: 1; height: 11px; background: #EAE2D0;
+    border: 1.4px solid var(--ink); border-radius: 999px; overflow: hidden;
   }
-  .race-fill { height: 100%; background: var(--siraya-red); width: 0%; transition: width 0.08s linear; }
-  .race-rival { position: absolute; top: 0; bottom: 0; width: 5px; background: var(--slate-line); left: 0%; }
+  .race-fill { height: 100%; background: var(--siraya-red); width: 0%; transition: width 0.08s ease-out; }
+  .race-fill.rival { background: var(--slate-line); }
+  .sprint-pulse { animation: sprintPop 0.14s ease-out; }
+  @keyframes sprintPop { 0% { transform: scale(0.96); } 50% { transform: scale(1.03); } 100% { transform: scale(1); } }
+  .race-result-box { display: none; text-align: left; }
+  .race-result-box.show { display: block; }
+  .race-result-text { font-size: 13px; line-height: 1.6; color: var(--ink); margin: 6px 0 10px; }
 
   /* Single-Layer Field Glossary Sticky Note */
   #gloss-note {
@@ -454,6 +478,15 @@
 <div id="app">
   <canvas id="game"></canvas>
 
+  <div id="loading-veil">
+    <svg class="load-compass" viewBox="0 0 48 48" fill="none">
+      <circle cx="24" cy="24" r="19" stroke="#1E1B18" stroke-width="2" stroke-dasharray="4 3"/>
+      <polygon points="24,6 28.5,24 24,21 19.5,24" fill="#B84A39"/>
+      <polygon points="24,42 28.5,24 24,27 19.5,24" fill="#1E1B18"/>
+    </svg>
+    <div class="load-text">正在展開 1620 年代倒風內海古地圖繪本…</div>
+  </div>
+
   <div id="hud-top">
     <div class="hud-inner">
       <div class="title-block">
@@ -498,13 +531,29 @@
   </div>
 
   <div id="douzou-bar">
-    <div style="font-size:14px;font-weight:900;">蕭壠社・麻達鬥走切磋</div>
-    <div style="font-size:11.5px;color:#5E564C;margin-top:2px;">連點下方「跨步奔馳」跟鄰社麻達跑一段（無懲罰、純好玩！）</div>
-    <div class="race-track">
-      <div class="race-fill" id="race-player"></div>
-      <div class="race-rival" id="race-rival"></div>
+    <div class="race-head">
+      <span class="race-title">蕭壠社・麻達鬥走</span>
+      <button class="btn-paper" id="btn-exit-race" style="padding:3px 10px;font-size:11px;">退出</button>
     </div>
-    <button class="btn-paper primary" id="btn-sprint" style="width:100%;padding:9px;font-size:14px;">跨步奔馳！</button>
+    <div id="douzou-live">
+      <div class="race-status" id="race-status">準備就緒！點擊下方「跨步奔馳！」立即開跑</div>
+      <div class="race-lane-row">
+        <span class="race-lane-lbl">麻達（你）</span>
+        <div class="race-track"><div class="race-fill" id="race-player"></div></div>
+      </div>
+      <div class="race-lane-row" style="margin-bottom:9px;">
+        <span class="race-lane-lbl">蕭壠社麻達</span>
+        <div class="race-track"><div class="race-fill rival" id="race-rival"></div></div>
+      </div>
+      <button class="btn-paper primary" id="btn-sprint" style="width:100%;padding:9px;font-size:14px;">跨步奔馳！</button>
+    </div>
+    <div class="race-result-box" id="douzou-result">
+      <div class="race-result-text" id="race-result-text"></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button class="btn-paper accent" id="btn-race-again">再比一場</button>
+        <button class="btn-paper primary" id="btn-race-done">返回地圖</button>
+      </div>
+    </div>
   </div>
 
   <div id="gloss-note">
@@ -627,12 +676,15 @@ const cam = {
 };
 
 const player = {
-  gx: 43.2, gy: 38.2,
+  gx: 43.0, gy: 38.6,
   path: [],
   dir: 1,
+  flipScaleX: 1,       // Smooth Paper-Mario flip (-1..+1) — zero instant snap!
+  moveBlend: 0,        // Smooth run↔idle blend (0..1) — zero hard cut!
   speed: 7.4,
   inWater: false,
   raftTransition: 0,
+  dogLeap: 0,          // Animated arc of black dog jumping onto raft bow
   lastRaftToastTime: -99,
   hasMoved: false,
   moving: false,
@@ -645,8 +697,10 @@ const player = {
 };
 
 const dog = {
-  gx: 42.3, gy: 38.7,
+  gx: 41.6, gy: 39.4,
   dir: 1,
+  flipScaleX: 1,
+  moveBlend: 0,
   moving: false,
   walkPhase: 0,
   sitting: false
@@ -677,9 +731,17 @@ let activeTab = 'postcards';
 let selectedPostcardId = null;
 let postcardFlipped = false;
 let showLockedGlossaryDrawer = false;
-let racing = false;
+
+// Real On-Canvas Douzou Race State Machine ('idle' | 'ready' | 'running' | 'finished')
+let raceState = 'idle';
 let racePlayerProg = 0;
+let racePlayerSmooth = 0;
 let raceRivalProg = 0;
+let raceRivalPhase = 0;
+let raceBurst = 0;
+let raceRivalOrig = null;
+const RACE_START = { gx: 31.2, gy: 52.0 };
+const RACE_END   = { gx: 37.6, gy: 50.8 };
 let toastAction = null;
 
 // Postcard Front Monochrome Vellum Architectural Sketches (#2C3F52)
@@ -1112,13 +1174,13 @@ function buildWorldMap() {
     { type: 'bamboo_grove', gx: 44.2, gy: 31.8, scale: 1.02 },
     { type: 'bamboo_grove', gx: 47.4, gy: 31.4, scale: 0.96 },
     { type: 'bamboo_grove', gx: 49.0, gy: 35.4, scale: 0.98 },
-    { type: 'bamboo_grove', gx: 47.2, gy: 40.4, scale: 0.96 },
-    { type: 'bamboo_grove', gx: 37.6, gy: 39.2, scale: 0.94 },
+    { type: 'bamboo_grove', gx: 50.4, gy: 40.6, scale: 0.96 },
+    { type: 'bamboo_grove', gx: 37.2, gy: 39.6, scale: 0.94 },
     { type: 'betel_trees',  gx: 42.4, gy: 33.4, scale: 0.96 },
-    { type: 'betel_trees',  gx: 47.6, gy: 37.8, scale: 1.0 },
-    { type: 'betel_trees',  gx: 42.6, gy: 41.4, scale: 0.94 },
-    { type: 'betel_trees',  gx: 38.0, gy: 36.8, scale: 0.92 },
-    { type: 'betel_trees',  gx: 45.4, gy: 41.8, scale: 0.90 },
+    { type: 'betel_trees',  gx: 49.6, gy: 37.4, scale: 1.0 },
+    { type: 'betel_trees',  gx: 40.0, gy: 43.2, scale: 0.94 },
+    { type: 'betel_trees',  gx: 37.4, gy: 36.6, scale: 0.92 },
+    { type: 'betel_trees',  gx: 49.2, gy: 42.8, scale: 0.90 },
 
     // 2. 麻豆港／水堀頭（麻豆社北側內海岸：濱海林投＋竹叢）
     { type: 'coastal_tree', gx: 32.0, gy: 30.8, scale: 0.96 },
@@ -1132,10 +1194,10 @@ function buildWorldMap() {
     { type: 'bamboo_grove', gx: 29.8, gy: 48.8, scale: 1.02 },
     { type: 'bamboo_grove', gx: 31.4, gy: 45.4, scale: 0.96 },
     { type: 'bamboo_grove', gx: 34.4, gy: 45.6, scale: 0.94 },
-    { type: 'bamboo_grove', gx: 38.4, gy: 49.8, scale: 0.96 },
-    { type: 'betel_trees',  gx: 37.6, gy: 48.4, scale: 0.95 },
-    { type: 'betel_trees',  gx: 31.0, gy: 51.8, scale: 0.92 },
-    { type: 'betel_trees',  gx: 35.0, gy: 53.6, scale: 0.90 },
+    { type: 'bamboo_grove', gx: 39.2, gy: 49.6, scale: 0.96 },
+    { type: 'betel_trees',  gx: 38.2, gy: 47.6, scale: 0.95 },
+    { type: 'betel_trees',  gx: 28.8, gy: 50.0, scale: 0.92 },
+    { type: 'betel_trees',  gx: 35.6, gy: 56.0, scale: 0.90 },
 
     // 4. 灣裏溪渡口（南／西南水界兩岸林投與樹叢）
     { type: 'coastal_tree', gx: 49.8, gy: 47.6, scale: 0.94 },
@@ -1161,7 +1223,7 @@ function buildWorldMap() {
     { type: 'bamboo_grove', gx: 30.2, gy: 13.0, scale: 0.94 },
     { type: 'betel_trees',  gx: 28.4, gy: 14.8, scale: 0.92 },
 
-    // 7. 沿途草原與林叢（讓長途行旅沿路皆有豐富台灣田野地景）
+    // 7. 沿途草原與林叢（填補蕭壠社西南側與長途行旅沿路地景，杜絕大片空白草原）
     { type: 'bamboo_grove', gx: 38.8, gy: 44.2, scale: 0.94 },
     { type: 'betel_trees',  gx: 40.4, gy: 45.6, scale: 0.90 },
     { type: 'bamboo_grove', gx: 46.2, gy: 45.2, scale: 0.96 },
@@ -1172,20 +1234,38 @@ function buildWorldMap() {
     { type: 'bamboo_grove', gx: 34.4, gy: 42.4, scale: 0.92 },
     { type: 'coastal_tree', gx: 41.2, gy: 24.4, scale: 0.90 },
     { type: 'betel_trees',  gx: 42.4, gy: 25.6, scale: 0.88 },
+    // 蕭壠社外圍西側與南側過渡樹叢（自然融入草原，消除聚落硬邊界與大片空地）
+    { type: 'coastal_tree', gx: 28.0, gy: 51.2, scale: 0.90 },
+    { type: 'bamboo_grove', gx: 26.8, gy: 53.6, scale: 0.94 },
+    { type: 'betel_trees',  gx: 29.8, gy: 55.2, scale: 0.88 },
+    { type: 'coastal_tree', gx: 33.2, gy: 56.6, scale: 0.90 },
+    { type: 'bamboo_grove', gx: 36.8, gy: 56.8, scale: 0.92 },
+    { type: 'betel_trees',  gx: 39.6, gy: 54.4, scale: 0.88 },
+    { type: 'coastal_tree', gx: 42.2, gy: 52.4, scale: 0.86 },
+    { type: 'bamboo_grove', gx: 44.6, gy: 50.8, scale: 0.90 },
+    { type: 'coastal_tree', gx: 38.8, gy: 58.6, scale: 0.84 },
+    { type: 'betel_trees',  gx: 31.8, gy: 59.2, scale: 0.86 },
+    { type: 'coastal_tree', gx: 26.0, gy: 56.6, scale: 0.84 },
+    // 南方草原點景（灣裏溪與目加溜灣社周邊）
+    { type: 'betel_trees',  gx: 55.2, gy: 57.6, scale: 0.88 },
+    { type: 'bamboo_grove', gx: 58.4, gy: 59.8, scale: 0.92 },
+    { type: 'coastal_tree', gx: 53.2, gy: 60.4, scale: 0.86 },
     // Western Barrier Sandbar coastal pandanus trees
     { type: 'coastal_tree', gx: 10.2, gy: 36.8, scale: 0.88 },
     { type: 'coastal_tree', gx: 15.6, gy: 42.2, scale: 0.84 },
     { type: 'coastal_tree', gx: 29.8, gy: 57.0, scale: 0.86 }
   );
 
-  // Wildlife (Sika deer herds on east/south prairies + white egrets along lagoon & creeks)
+  // Wildlife (Sika deer herds on east/west/south prairies + white egrets along lagoon & creeks)
   wildlife.length = 0;
   wildlife.push(
     { type: 'deer',  gx: 47.4, gy: 33.4, homeX: 47.4, homeY: 33.4, tx: 48.6, ty: 33.8, dir: 1, wait: 1.0 },
     { type: 'deer',  gx: 49.4, gy: 31.2, homeX: 49.4, homeY: 31.2, tx: 48.4, ty: 31.8, dir: -1, wait: 1.7 },
     { type: 'deer',  gx: 50.8, gy: 37.8, homeX: 50.8, homeY: 37.8, tx: 49.8, ty: 38.4, dir: -1, wait: 1.2 },
     { type: 'deer',  gx: 43.4, gy: 46.0, homeX: 43.4, homeY: 46.0, tx: 44.4, ty: 45.4, dir: 1, wait: 1.4 },
-    { type: 'deer',  gx: 37.2, gy: 52.8, homeX: 37.2, homeY: 52.8, tx: 38.4, ty: 52.2, dir: 1, wait: 1.5 },
+    { type: 'deer',  gx: 37.2, gy: 54.4, homeX: 37.2, homeY: 54.4, tx: 38.4, ty: 53.8, dir: 1, wait: 1.5 },
+    { type: 'deer',  gx: 30.8, gy: 54.2, homeX: 30.8, homeY: 54.2, tx: 32.0, ty: 54.8, dir: -1, wait: 1.3 },
+    { type: 'deer',  gx: 34.4, gy: 58.2, homeX: 34.4, homeY: 58.2, tx: 35.6, ty: 57.6, dir: 1, wait: 1.8 },
     { type: 'deer',  gx: 62.0, gy: 61.4, homeX: 62.0, homeY: 61.4, tx: 63.2, ty: 60.8, dir: 1, wait: 0.9 },
     { type: 'egret', gx: 28.2, gy: 27.6, homeX: 28.2, homeY: 27.6, tx: 27.6, ty: 28.2, dir: -1, wait: 1.9 },
     { type: 'egret', gx: 24.4, gy: 30.2, homeX: 24.4, homeY: 30.2, tx: 25.0, ty: 30.8, dir: 1, wait: 1.4 },
@@ -1364,10 +1444,11 @@ function renderDialogueUI() {
   const actions = document.getElementById('dlg-actions');
   actions.innerHTML = '';
 
-  if (activeNpc.id === 'npc_sialong_rival' && !state.completedQuests.includes('quest_betel_douzou')) {
+  if (activeNpc.id === 'npc_sialong_rival') {
+    const done = state.completedQuests.includes('quest_betel_douzou');
     const raceBtn = document.createElement('button');
     raceBtn.className = 'btn-paper accent';
-    raceBtn.textContent = '來場鬥走！';
+    raceBtn.textContent = done ? '再比一場鬥走！' : '來場鬥走！';
     raceBtn.onclick = startDouzouRace;
     actions.appendChild(raceBtn);
   }
@@ -1393,30 +1474,114 @@ function closeDialogue() {
   document.getElementById('dialogue-box').classList.remove('show');
 }
 
+// ============================================================
+// REAL ON-CANVAS DOUZOU RACE (Wait-for-first-tap, live running, exit & replay!)
+// ============================================================
+function getSialongRivalNpc() {
+  return WORLD ? WORLD.npcs.find(n => n.id === 'npc_sialong_rival') : null;
+}
+
 function startDouzouRace() {
   closeDialogue();
   hideToast();
-  racing = true;
+  const rival = getSialongRivalNpc();
+  if (rival && !raceRivalOrig) {
+    raceRivalOrig = { gx: rival.gx, gy: rival.gy };
+  }
+  raceState = 'ready';
   racePlayerProg = 0;
+  racePlayerSmooth = 0;
   raceRivalProg = 0;
+  raceRivalPhase = 0;
+  raceBurst = 0;
+
+  // Position Mada, Black Dog, and Sialong Rival side-by-side at the Start Line of the grass track!
+  player.path = [];
+  player.inWater = false;
+  player.gx = RACE_START.gx;
+  player.gy = RACE_START.gy;
+  player.dir = 1;
+  player.flipScaleX = 1;
+  dog.gx = RACE_START.gx - 0.3;
+  dog.gy = RACE_START.gy + 0.95;
+  dog.dir = 1;
+  dog.sitting = false;
+  if (rival) {
+    rival.gx = RACE_START.gx + 0.1;
+    rival.gy = RACE_START.gy - 1.15;
+  }
+
+  cam.manualPan = false;
+  cam.targetSafeOffsetY = -88;
+  cam.targetZoom = 1.02;
+
   document.getElementById('race-player').style.width = '0%';
-  document.getElementById('race-rival').style.left = '0%';
+  document.getElementById('race-rival').style.width = '0%';
+  document.getElementById('race-status').textContent = '準備就緒！點擊下方「跨步奔馳！」立即開跑';
+  document.getElementById('douzou-live').style.display = 'block';
+  document.getElementById('douzou-result').classList.remove('show');
   document.getElementById('douzou-bar').classList.add('show');
 }
 
+function exitDouzouRace() {
+  const rival = getSialongRivalNpc();
+  if (rival && raceRivalOrig) {
+    rival.gx = raceRivalOrig.gx;
+    rival.gy = raceRivalOrig.gy;
+  }
+  // Place Mada safely beside Sialong Rival (zero overlap!)
+  if (rival) {
+    const stand = getNpcStandPoint(rival);
+    player.gx = stand.gx;
+    player.gy = stand.gy;
+    dog.gx = stand.gx - 1.1;
+    dog.gy = stand.gy + 0.85;
+  }
+  raceState = 'idle';
+  cam.targetSafeOffsetY = 0;
+  document.getElementById('douzou-bar').classList.remove('show');
+}
+
+document.getElementById('btn-exit-race').addEventListener('click', exitDouzouRace);
+document.getElementById('btn-race-done').addEventListener('click', exitDouzouRace);
+document.getElementById('btn-race-again').addEventListener('click', startDouzouRace);
+
 document.getElementById('btn-sprint').addEventListener('click', () => {
-  if (!racing) return;
-  racePlayerProg = Math.min(100, racePlayerProg + 14);
-  document.getElementById('race-player').style.width = racePlayerProg + '%';
-  player.walkPhase += 1.6;
+  if (raceState !== 'ready' && raceState !== 'running') return;
+  if (raceState === 'ready') {
+    raceState = 'running';
+    document.getElementById('race-status').textContent = '衝刺中！快速連點「跨步奔馳！」超越蕭壠社麻達！';
+  }
+  racePlayerProg = Math.min(100, racePlayerProg + 11.5);
+  raceBurst = 1.0;
+  player.walkPhase += 2.1;
+  player.walkFrameIdx = Math.floor(player.walkPhase / 1.4) % 4;
+  document.getElementById('race-player').style.width = racePlayerProg.toFixed(0) + '%';
+
+  // Instant tactile button bounce + ground dust & ink speed burst!
+  const btn = document.getElementById('btn-sprint');
+  btn.classList.remove('sprint-pulse');
+  void btn.offsetWidth;
+  btn.classList.add('sprint-pulse');
+  dustPuffs.push({ gx: player.gx - 0.3, gy: player.gy + 0.1, r: 3.0, life: 0.75 });
+  spawnInkSparkles(player.gx - 0.3, player.gy);
+
   if (racePlayerProg >= 100) finishDouzouRace(true);
 });
 
 function finishDouzouRace(playerWon) {
-  racing = false;
-  document.getElementById('douzou-bar').classList.remove('show');
+  raceState = 'finished';
+  racePlayerProg = playerWon ? 100 : racePlayerProg;
+  raceRivalProg = playerWon ? raceRivalProg : 100;
+  document.getElementById('race-player').style.width = Math.min(100, racePlayerProg).toFixed(0) + '%';
+  document.getElementById('race-rival').style.width = Math.min(100, raceRivalProg).toFixed(0) + '%';
   completeQuest('quest_betel_douzou');
-  showToast(playerWon ? '鬥走大勝！蕭壠社麻達笑著對你豎起大拇指！' : '跑輸也沒關係！鄰社麻達笑說你的黑土狗跑得超快！');
+
+  document.getElementById('douzou-live').style.display = 'none';
+  document.getElementById('race-result-text').textContent = playerWon
+    ? '蕭壠社麻達氣喘吁吁地豎起大拇指：「太俐落啦！你的腳力簡直快過奔馬！這串新鮮檳榔送你當作這場鬥走的冠軍賀禮！」'
+    : '蕭壠社麻達笑著拍拍你的肩膀：「哈哈，這次慢了我半步——不過你身旁那隻台灣黑土狗四條腿衝刺得比咱們兩個都還快啊！要不要喘口氣再比一場？」';
+  document.getElementById('douzou-result').classList.add('show');
 }
 
 function completeQuest(questId) {
@@ -1704,6 +1869,58 @@ function renderChronicleModal() {
   }
 }
 
+// Compute side-by-side conversational stand point (never overlaps NPC body!)
+function getNpcStandPoint(npc) {
+  // Isometric horizontal offset: (-1.15, +1.05) = ~79px screen-left; (+1.15, -1.05) = ~79px screen-right
+  const leftCand  = { gx: npc.gx - 1.15, gy: npc.gy + 1.05 };
+  const rightCand = { gx: npc.gx + 1.15, gy: npc.gy - 1.05 };
+  const southCand = { gx: npc.gx + 0.55, gy: npc.gy + 1.55 };
+  const cands = [leftCand, rightCand, southCand].filter(c => sampleWaterField(c.gx, c.gy) < 0.45);
+  if (cands.length === 0) return leftCand;
+  cands.sort((a, b) => Math.hypot(a.gx - player.gx, a.gy - player.gy) - Math.hypot(b.gx - player.gx, b.gy - player.gy));
+  return cands[0];
+}
+
+// Keep Mada & Black Dog smoothly separated from every NPC (zero overlap at start, during dialogue, or roaming!)
+function resolveCharacterCollisions(dt) {
+  if (!WORLD || player.inWater || raceState !== 'idle') return;
+  const minNpcDist = 1.55;
+  for (const npc of WORLD.npcs) {
+    const dx = player.gx - npc.gx;
+    const dy = player.gy - npc.gy;
+    const d = Math.hypot(dx, dy);
+    if (d < minNpcDist) {
+      const push = (minNpcDist - d) * Math.min(1, dt * 10);
+      if (d < 0.01) {
+        player.gx -= push * 0.72;
+        player.gy += push * 0.69;
+      } else {
+        player.gx += (dx / d) * push;
+        player.gy += (dy / d) * push;
+      }
+    }
+    // Keep black dog clear of NPC legs too
+    const ddx = dog.gx - npc.gx;
+    const ddy = dog.gy - npc.gy;
+    const dd = Math.hypot(ddx, ddy);
+    if (dd < 1.25 && dd > 0.001) {
+      const p2 = (1.25 - dd) * Math.min(1, dt * 8);
+      dog.gx += (ddx / dd) * p2;
+      dog.gy += (ddy / dd) * p2;
+    }
+  }
+  // Keep black dog clear of Mada's legs so dog never overlaps into a black blob!
+  const pdx = dog.gx - player.gx;
+  const pdy = dog.gy - player.gy;
+  const pd = Math.hypot(pdx, pdy);
+  const minDogDist = player.idlePose === 'pet_dog' ? 0.85 : 1.2;
+  if (pd < minDogDist && pd > 0.001) {
+    const p3 = (minDogDist - pd) * Math.min(1, dt * 9);
+    dog.gx += (pdx / pd) * p3;
+    dog.gy += (pdy / pd) * p3;
+  }
+}
+
 function setPlayerDestination(gx, gy) {
   const tx = Math.max(5.5, Math.min(GRID - 6.5, gx));
   const ty = Math.max(5.5, Math.min(GRID - 6.5, gy));
@@ -1728,7 +1945,9 @@ function update(dt) {
   cam.safeOffsetY += (cam.targetSafeOffsetY - cam.safeOffsetY) * Math.min(1, dt * 7);
 
   if (!cam.manualPan) {
-    if (activeNpc) {
+    if (raceState !== 'idle') {
+      centerCameraOn((RACE_START.gx + RACE_END.gx) * 0.5, (RACE_START.gy + RACE_END.gy) * 0.5, false);
+    } else if (activeNpc) {
       centerCameraOn((player.gx + activeNpc.gx) * 0.5, (player.gy + activeNpc.gy) * 0.5, false);
     } else {
       centerCameraOn(player.gx, player.gy, false);
@@ -1738,17 +1957,53 @@ function update(dt) {
   cam.y += (cam.targetY - cam.y) * Math.min(1, dt * 5.8);
 
   if (player.raftTransition > 0) {
-    player.raftTransition = Math.max(0, player.raftTransition - dt * 3.8);
+    player.raftTransition = Math.max(0, player.raftTransition - dt * 3.5);
+  }
+  if (player.dogLeap > 0) {
+    player.dogLeap = Math.max(0, player.dogLeap - dt * 3.2);
+  }
+  if (raceBurst > 0) {
+    raceBurst = Math.max(0, raceBurst - dt * 4.5);
   }
 
-  if (racing) {
-    raceRivalProg += dt * 20;
-    document.getElementById('race-rival').style.left = Math.min(97, raceRivalProg) + '%';
-    if (raceRivalProg >= 100) finishDouzouRace(false);
-  }
-
-  // Player Movement (tuned for 2.55x larger map)
-  if (player.path.length > 0) {
+  // Real On-Canvas Douzou Race Physics!
+  if (raceState === 'running' || raceState === 'ready' || raceState === 'finished') {
+    const rival = getSialongRivalNpc();
+    if (raceState === 'running') {
+      // Balanced pace so tapping beats rival cleanly, waiting loses fairly
+      raceRivalProg = Math.min(100, raceRivalProg + dt * 16.5);
+      raceRivalPhase += dt * 14.0;
+      document.getElementById('race-rival').style.width = raceRivalProg.toFixed(0) + '%';
+      if (Math.random() < dt * 7 && rival) {
+        dustPuffs.push({ gx: rival.gx - 0.25, gy: rival.gy + 0.1, r: 2.4, life: 0.6 });
+      }
+      if (raceRivalProg >= 100) finishDouzouRace(false);
+    }
+    racePlayerSmooth += (racePlayerProg - racePlayerSmooth) * Math.min(1, dt * 14);
+    const tp = racePlayerSmooth / 100;
+    const tr = raceRivalProg / 100;
+    player.gx = RACE_START.gx + (RACE_END.gx - RACE_START.gx) * tp;
+    player.gy = RACE_START.gy + (RACE_END.gy - RACE_START.gy) * tp;
+    player.dir = 1;
+    player.moving = (raceState === 'running');
+    if (raceState === 'running') {
+      player.walkPhase += dt * (9.5 + raceBurst * 9);
+      player.walkFrameIdx = Math.floor(player.walkPhase / 1.45) % 4;
+    }
+    // Black dog excitedly sprints right alongside Mada (slightly ahead when racing!)
+    const td = Math.min(1.04, Math.max(tp, tr * 0.92) + (raceState === 'running' ? 0.06 : 0));
+    dog.gx = RACE_START.gx - 0.3 + (RACE_END.gx - RACE_START.gx) * td;
+    dog.gy = RACE_START.gy + 0.95 + (RACE_END.gy - RACE_START.gy) * td;
+    dog.dir = 1;
+    dog.moving = (raceState === 'running');
+    dog.sitting = (raceState === 'finished');
+    if (raceState === 'running') dog.walkPhase += dt * 16.0;
+    if (rival) {
+      rival.gx = RACE_START.gx + 0.1 + (RACE_END.gx - RACE_START.gx) * tr;
+      rival.gy = RACE_START.gy - 1.15 + (RACE_END.gy - RACE_START.gy) * tr;
+    }
+  } else if (player.path.length > 0) {
+    // Normal Free-Roam Movement
     const target = player.path[0];
     const dx = target.gx - player.gx;
     const dy = target.gy - player.gy;
@@ -1759,6 +2014,11 @@ function update(dt) {
       player.gy = target.gy;
       player.path.shift();
       player.moving = false;
+      // If standing beside activeNpc, turn smoothly toward them
+      if (activeNpc) {
+        const sdx = (activeNpc.gx - player.gx) - (activeNpc.gy - player.gy);
+        if (Math.abs(sdx) > 0.05) player.dir = sdx >= 0 ? 1 : -1;
+      }
     } else {
       player.moving = true;
       const spd = player.inWater ? player.speed * 1.18 : player.speed;
@@ -1767,24 +2027,23 @@ function update(dt) {
       player.gy += (dy / dist) * step;
       const screenDx = dx - dy;
       if (Math.abs(screenDx) > 0.01) player.dir = screenDx >= 0 ? 1 : -1;
-      player.walkPhase += dt * (player.inWater ? 4.4 : 11.5);
-      player.walkFrameIdx = Math.floor(player.walkPhase / 1.5) % 4;
+      player.walkPhase += dt * (player.inWater ? 4.4 : 11.8);
+      player.walkFrameIdx = Math.floor(player.walkPhase / 1.45) % 4;
       player.idleTimer = 0;
       player.idlePose = 'normal';
 
-      if (!player.inWater && Math.random() < dt * 6.0) {
+      if (!player.inWater && Math.random() < dt * 6.5) {
         dustPuffs.push({ gx: player.gx, gy: player.gy, r: 2.2, life: 0.65 });
       }
     }
   } else {
     player.moving = false;
     player.idleTimer += dt;
-    if (!player.inWater && player.idleTimer > 2.8) {
+    if (!player.inWater && player.idleTimer > 3.6) {
       player.idlePoseTimer -= dt;
       if (player.idlePoseTimer <= 0) {
-        const poses = ['scratch', 'drink', 'pet_dog'];
-        player.idlePose = (player.idlePose === 'normal') ? poses[Math.floor(Math.random() * poses.length)] : 'normal';
-        player.idlePoseTimer = player.idlePose === 'normal' ? 2.2 : 3.2;
+        player.idlePose = (player.idlePose === 'normal') ? 'pet_dog' : 'normal';
+        player.idlePoseTimer = player.idlePose === 'normal' ? 3.2 : 2.8;
         if (player.idlePose === 'pet_dog') spawnInkSparkles(player.gx, player.gy);
       }
     } else if (player.inWater) {
@@ -1792,49 +2051,72 @@ function update(dt) {
     }
   }
 
+  // Smooth Paper-Doll Blend & Paper-Mario Flip Easing (ZERO hard cuts or instant mirror pops!)
+  player.moveBlend += ((player.moving ? 1 : 0) - player.moveBlend) * Math.min(1, dt * 11);
+  player.flipScaleX += (player.dir - player.flipScaleX) * Math.min(1, dt * 14);
+  if (Math.abs(player.flipScaleX) < 0.14) player.flipScaleX = player.dir >= 0 ? 0.14 : -0.14;
+
   // Exact Water/Land Detection synchronized 100% with Marching Squares Shoreline (with hysteresis!)
-  const wVal = sampleWaterField(player.gx, player.gy);
-  const nextInWater = player.inWater ? (wVal > 0.45) : (wVal >= 0.51);
-  if (nextInWater !== player.inWater) {
-    player.inWater = nextInWater;
-    player.raftTransition = 1.0;
-    // Hand-drawn splash rings on embark / disembark
-    waterRipples.push({ gx: player.gx, gy: player.gy, r: 10, maxR: 46, life: 1.0, splash: true });
-    waterRipples.push({ gx: player.gx, gy: player.gy, r: 4, maxR: 32, life: 0.85, splash: true });
-    if (nextInWater && (elapsed - player.lastRaftToastTime > 6.0)) {
-      player.lastRaftToastTime = elapsed;
-      showToast('踏上台灣淺海竹筏，黑土狗跳上船頭同行');
+  if (raceState === 'idle') {
+    const wVal = sampleWaterField(player.gx, player.gy);
+    const nextInWater = player.inWater ? (wVal > 0.45) : (wVal >= 0.51);
+    if (nextInWater !== player.inWater) {
+      player.inWater = nextInWater;
+      player.raftTransition = 1.0;
+      if (nextInWater) {
+        player.dogLeap = 1.0;
+        waterRipples.push({ gx: player.gx, gy: player.gy, r: 10, maxR: 46, life: 1.0, splash: true });
+        waterRipples.push({ gx: player.gx, gy: player.gy, r: 4, maxR: 32, life: 0.85, splash: true });
+        if (elapsed - player.lastRaftToastTime > 6.0) {
+          player.lastRaftToastTime = elapsed;
+          showToast('踏上台灣淺海竹筏，黑土狗跳上船頭同行');
+        }
+      } else {
+        // Stepping ashore onto dry land: immediately clear bamboo-raft Toast & pop dog safely beside Mada!
+        hideToast();
+        dustPuffs.push({ gx: player.gx, gy: player.gy, r: 3.0, life: 0.7 });
+        dog.gx = player.gx - 1.15 * player.dir;
+        dog.gy = player.gy + 0.85;
+      }
     }
-  }
-  if (player.inWater && player.moving && Math.random() < dt * 4.8) {
-    waterRipples.push({ gx: player.gx, gy: player.gy, r: 8, maxR: 34, life: 0.85, splash: false });
+    if (player.inWater && player.moving && Math.random() < dt * 4.8) {
+      waterRipples.push({ gx: player.gx, gy: player.gy, r: 8, maxR: 34, life: 0.85, splash: false });
+    }
   }
 
-  // Companion Black Dog Follow (cleanly separated from Mada's legs so they never overlap into a black blob!)
-  if (!player.inWater) {
-    const desiredGx = player.idlePose === 'pet_dog' ? player.gx + 0.52 * player.dir : player.gx - 0.82 * player.dir;
-    const desiredGy = player.idlePose === 'pet_dog' ? player.gy + 0.22 : player.gy + 0.55;
-    const ddx = desiredGx - dog.gx, ddy = desiredGy - dog.gy;
-    const ddist = Math.hypot(ddx, ddy);
-    if (ddist > 0.18) {
-      const dstep = Math.min(ddist, 8.2 * dt);
-      dog.gx += (ddx / ddist) * dstep;
-      dog.gy += (ddy / ddist) * dstep;
-      const sdx = ddx - ddy;
-      if (Math.abs(sdx) > 0.01) dog.dir = sdx >= 0 ? 1 : -1;
-      dog.moving = true;
-      dog.sitting = false;
-      dog.walkPhase += dt * 13.5;
+  // Companion Black Dog Follow (generous separation so dog NEVER merges with Mada's feet!)
+  if (raceState === 'idle') {
+    if (!player.inWater) {
+      const desiredGx = player.idlePose === 'pet_dog' ? player.gx + 0.75 * player.dir : player.gx - 1.2 * player.dir;
+      const desiredGy = player.idlePose === 'pet_dog' ? player.gy + 0.35 : player.gy + 0.85;
+      const ddx = desiredGx - dog.gx, ddy = desiredGy - dog.gy;
+      const ddist = Math.hypot(ddx, ddy);
+      if (ddist > 0.22) {
+        const dstep = Math.min(ddist, 8.2 * dt);
+        dog.gx += (ddx / ddist) * dstep;
+        dog.gy += (ddy / ddist) * dstep;
+        const sdx = ddx - ddy;
+        if (Math.abs(sdx) > 0.01) dog.dir = sdx >= 0 ? 1 : -1;
+        dog.moving = true;
+        dog.sitting = false;
+        dog.walkPhase += dt * 13.5;
+      } else {
+        dog.moving = false;
+        dog.sitting = (!player.moving && player.idleTimer > 1.3) || player.idlePose === 'pet_dog';
+      }
     } else {
+      dog.gx = player.gx;
+      dog.gy = player.gy;
       dog.moving = false;
-      dog.sitting = (!player.moving && player.idleTimer > 1.6) || player.idlePose === 'pet_dog';
+      dog.sitting = true;
     }
-  } else {
-    dog.gx = player.gx;
-    dog.gy = player.gy;
-    dog.moving = false;
-    dog.sitting = true;
   }
+  dog.moveBlend += ((dog.moving ? 1 : 0) - dog.moveBlend) * Math.min(1, dt * 11);
+  dog.flipScaleX += (dog.dir - dog.flipScaleX) * Math.min(1, dt * 14);
+  if (Math.abs(dog.flipScaleX) < 0.14) dog.flipScaleX = dog.dir >= 0 ? 0.14 : -0.14;
+
+  // Enforce character collision separation (zero NPC/Mada/Dog overlap!)
+  resolveCharacterCollisions(dt);
 
   // Wildlife Wandering
   for (const w of wildlife) {
@@ -1878,7 +2160,7 @@ function update(dt) {
     if (inkSparkles[i].life <= 0) inkSparkles.splice(i, 1);
   }
 
-  // Proximity & Location HUD (unlocks landmarks once player explores so fresh start stays 0/6!)
+  // Proximity & Location HUD (avoids duplicating modern district names while tracingMode is ON!)
   if (WORLD) {
     let nearestLm = null, minD = 999;
     for (const lm of WORLD.landmarks) {
@@ -1887,7 +2169,12 @@ function update(dt) {
       if (player.hasMoved && d <= lm.radius) unlockLandmark(lm.id, true);
     }
     const locEl = document.getElementById('loc-display');
-    if (player.inWater && minD > 4.2) {
+    if (tracingMode) {
+      const base1620 = (player.inWater && minD > 4.2)
+        ? '1620s 倒風內海'
+        : (nearestLm && minD < 6.5 ? `1620s ${nearestLm.name}` : '1620s 倒風內海周邊');
+      locEl.textContent = `${base1620}・手寫描圖紙古今對照`;
+    } else if (player.inWater && minD > 4.2) {
       const u = player.gx - player.gy;
       locEl.textContent = u < -19 ? '外海沙洲與台灣海峽邊緣' : '倒風內海（今・學甲／麻豆／下營）';
     } else if (nearestLm && minD < 6.0) {
@@ -2039,17 +2326,23 @@ function drawExpandedWatercolorTerrain() {
   }
   ctx.fill();
 
-  // Slightly richer village green clearing around major settlements
-  const greenHubs = [[43.0, 37.0, 6.8], [34.0, 50.0, 5.8], [66.5, 57.5, 6.2], [25.4, 12.2, 4.0]];
-  ctx.fillStyle = 'rgba(162, 186, 128, 0.25)';
-  ctx.beginPath();
+  // Soft feathered radial village clearings (ZERO abrupt oval borders!)
+  const greenHubs = [[43.0, 37.0, 8.2], [34.0, 50.0, 7.6], [66.5, 57.5, 7.8], [25.4, 12.2, 5.2]];
   for (const [cx, cy, r] of greenHubs) {
     const p = gridToScreen(cx, cy);
-    const rx = r * TW * 0.55 * z, ry = r * TH * 0.55 * z;
-    ctx.moveTo(p.x + rx, p.y);
-    ctx.ellipse(p.x, p.y, rx, ry, 0, 0, Math.PI * 2);
+    const rx = r * TW * 0.56 * z;
+    if (p.x + rx < -40 || p.x - rx > viewW + 40 || p.y + rx < -40 || p.y - rx > viewH + 40) continue;
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.scale(1, 0.5);
+    const g = ctx.createRadialGradient(0, 0, rx * 0.12, 0, 0, rx);
+    g.addColorStop(0, 'rgba(158, 184, 124, 0.24)');
+    g.addColorStop(0.6, 'rgba(158, 184, 124, 0.11)');
+    g.addColorStop(1, 'rgba(158, 184, 124, 0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(0, 0, rx, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
   }
-  ctx.fill();
   ctx.restore();
 
   // B. Exact Contour-Clipped Watercolor Sandy Shore (iso = 0.28), Shallow Lagoon (iso = 0.50), Deep Sea (iso = 0.76)
@@ -2071,10 +2364,10 @@ function drawExpandedWatercolorTerrain() {
     ctx.fill();
   };
 
-  drawIsoFill(0.28, 'rgba(226, 210, 174, 0.72)');  // Warm sandy beach & barrier sandbar
-  drawIsoFill(0.50, '#B4D4D6');                    // Calm shallow teal-blue Dafeng Lagoon (exact match to isWaterAt!)
-  drawIsoFill(0.76, 'rgba(122, 168, 182, 0.44)');  // Deeper lagoon basin & outer sea wash
-  drawIsoFill(0.92, 'rgba(92, 140, 158, 0.25)');   // Open Taiwan Strait deep tone
+  drawIsoFill(0.28, 'rgba(226, 210, 174, 0.72)');
+  drawIsoFill(0.50, '#B4D4D6');
+  drawIsoFill(0.76, 'rgba(122, 168, 182, 0.44)');
+  drawIsoFill(0.92, 'rgba(92, 140, 158, 0.25)');
 
   // C. Hand-Drawn Upland Rice Crop Fields (爪哇型番稻)
   ctx.save();
@@ -2152,8 +2445,8 @@ function drawExpandedWatercolorTerrain() {
         ctx.moveTo(p.x - 6*z + drift, p.y + 5.5*z);
         ctx.lineTo(p.x + 11*z + drift, p.y + 3.2*z);
         ctx.stroke();
-      } else if (wv < 0.20 && (x * 11 + y * 17) % 5 === 0) {
-        ctx.strokeStyle = 'rgba(72, 88, 56, 0.44)';
+      } else if (wv < 0.20 && (x * 11 + y * 17) % 4 === 0) {
+        ctx.strokeStyle = 'rgba(72, 88, 56, 0.46)';
         ctx.lineWidth = 1.0 * z;
         ctx.beginPath();
         ctx.moveTo(p.x - 4*z, p.y); ctx.lineTo(p.x - 6*z, p.y - 5.5*z);
@@ -2171,7 +2464,7 @@ function drawExpandedWatercolorTerrain() {
     if (lp.x > -100 && lp.x < viewW + 100 && lp.y > 40 && lp.y < viewH - 40) {
       ctx.save();
       ctx.globalAlpha = (1 - tracingAlpha) * 0.44;
-      ctx.font = `700 ${Math.round(15 * z)}px -apple-system, "Noto Sans TC", serif`;
+      ctx.font = `700 ${Math.round(15 * z)}px "Kaiti TC", "STKaiti", "Noto Serif TC", serif`;
       ctx.fillStyle = '#2B5366';
       ctx.textAlign = 'center';
       ctx.fillText('倒 風 內 海', lp.x, lp.y);
@@ -2181,7 +2474,7 @@ function drawExpandedWatercolorTerrain() {
     if (sp.x > -80 && sp.x < viewW + 80 && sp.y > 40 && sp.y < viewH - 40) {
       ctx.save();
       ctx.globalAlpha = (1 - tracingAlpha) * 0.44;
-      ctx.font = `700 ${Math.round(11 * z)}px -apple-system, "Noto Sans TC", serif`;
+      ctx.font = `700 ${Math.round(11 * z)}px "Kaiti TC", "STKaiti", "Noto Serif TC", serif`;
       ctx.fillStyle = '#6E5E42';
       ctx.textAlign = 'center';
       ctx.fillText('外海沙洲', sp.x, sp.y);
@@ -2193,23 +2486,35 @@ function drawExpandedWatercolorTerrain() {
 function drawVillageFeaturesAndPaths() {
   const z = cam.zoom;
 
-  // (A) 蕭壠社「鬥走」沙土競跑道＋竹製起跑樁
-  const sp1 = gridToScreen(32.4, 51.0);
-  const sp2 = gridToScreen(36.0, 51.4);
+  // (A) 蕭壠社「鬥走」草地雙道虛線競跑道＋起跑線與竹製終點樁（真・鬥走賽道！）
+  const sp1 = gridToScreen(RACE_START.gx, RACE_START.gy - 0.5);
+  const sp2 = gridToScreen(RACE_END.gx, RACE_END.gy - 0.5);
   ctx.save();
-  ctx.strokeStyle = 'rgba(202, 178, 134, 0.78)';
-  ctx.lineWidth = 18 * z;
+  ctx.strokeStyle = 'rgba(202, 182, 138, 0.72)';
+  ctx.lineWidth = 34 * z;
   ctx.lineCap = 'round';
   ctx.beginPath(); ctx.moveTo(sp1.x, sp1.y); ctx.lineTo(sp2.x, sp2.y); ctx.stroke();
-  ctx.strokeStyle = 'rgba(30, 27, 24, 0.46)';
-  ctx.lineWidth = 1.05 * z;
-  ctx.setLineDash([4*z, 4*z]);
-  ctx.beginPath(); ctx.moveTo(sp1.x, sp1.y); ctx.lineTo(sp2.x, sp2.y); ctx.stroke();
-  ctx.setLineDash([]);
-  ctx.strokeStyle = '#1E1B18'; ctx.lineWidth = 1.5 * z;
+  // Grassy dashed center divider + outer lane dashes
+  ctx.strokeStyle = 'rgba(30, 27, 24, 0.52)';
+  ctx.lineWidth = 1.2 * z;
+  ctx.setLineDash([5*z, 5*z]);
   ctx.beginPath();
-  ctx.moveTo(sp2.x, sp2.y - 4*z); ctx.lineTo(sp2.x, sp2.y - 20*z);
-  ctx.moveTo(sp2.x + 8*z, sp2.y + 4*z); ctx.lineTo(sp2.x + 8*z, sp2.y - 12*z);
+  ctx.moveTo(sp1.x, sp1.y); ctx.lineTo(sp2.x, sp2.y);
+  ctx.moveTo(sp1.x, sp1.y - 12*z); ctx.lineTo(sp2.x, sp2.y - 12*z);
+  ctx.moveTo(sp1.x, sp1.y + 12*z); ctx.lineTo(sp2.x, sp2.y + 12*z);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  // Start chalk line & bamboo finish stakes with Siraya red ribbon
+  ctx.strokeStyle = 'rgba(250, 247, 240, 0.9)'; ctx.lineWidth = 2.0 * z;
+  ctx.beginPath(); ctx.moveTo(sp1.x, sp1.y - 16*z); ctx.lineTo(sp1.x, sp1.y + 16*z); ctx.stroke();
+  ctx.strokeStyle = '#1E1B18'; ctx.lineWidth = 1.7 * z;
+  ctx.beginPath();
+  ctx.moveTo(sp2.x, sp2.y - 16*z); ctx.lineTo(sp2.x, sp2.y - 34*z);
+  ctx.moveTo(sp2.x, sp2.y + 16*z); ctx.lineTo(sp2.x, sp2.y - 4*z);
+  ctx.stroke();
+  ctx.strokeStyle = '#B84A39'; ctx.lineWidth = 1.8 * z;
+  ctx.beginPath();
+  ctx.moveTo(sp2.x, sp2.y - 30*z); ctx.quadraticCurveTo(sp2.x + 8*z, sp2.y - 26*z, sp2.x + 13*z, sp2.y - 29*z);
   ctx.stroke();
   ctx.restore();
 
@@ -2381,7 +2686,19 @@ function drawActiveDottedTrail() {
   }
 }
 
-function drawSpriteAt(spriteKey, gx, gy, scale = 1, flipX = false, yOffsetPx = 0, scaleYMult = 1, tiltRad = 0, alpha = 1) {
+function drawGroundShadow(gx, gy, rx = 14, ry = 5.5) {
+  const p = gridToScreen(gx, gy);
+  const z = cam.zoom;
+  if (p.x < -50 || p.x > viewW + 50 || p.y < -50 || p.y > viewH + 50) return;
+  ctx.save();
+  ctx.fillStyle = 'rgba(46, 40, 32, 0.16)';
+  ctx.beginPath();
+  ctx.ellipse(p.x, p.y + 1.5 * z, rx * z, ry * z, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawSpriteAt(spriteKey, gx, gy, scale = 1, scaleXMult = 1, yOffsetPx = 0, scaleYMult = 1, tiltRad = 0, alpha = 1) {
   const dims = getSpriteDims(spriteKey, scale);
   const img = sprites[spriteKey];
   if (!dims || !img) return;
@@ -2395,7 +2712,7 @@ function drawSpriteAt(spriteKey, gx, gy, scale = 1, flipX = false, yOffsetPx = 0
   if (alpha < 1) ctx.globalAlpha = alpha;
   ctx.translate(p.x, p.y + yOffsetPx * cam.zoom);
   if (tiltRad) ctx.rotate(tiltRad);
-  if (flipX) ctx.scale(-1, 1);
+  if (scaleXMult !== 1) ctx.scale(scaleXMult, 1);
   ctx.drawImage(img, -w * dims.ax, -h * dims.ay, w, h);
   ctx.restore();
 }
@@ -2411,63 +2728,79 @@ function drawYSortedEntities() {
     const breath = 1 + Math.sin(elapsed * 2.4 + w.gx) * 0.025;
     list.push({
       depth: w.gx + w.gy,
-      draw: () => drawSpriteAt(w.type, w.gx, w.gy, 1.0, w.dir < 0, 0, breath)
-    });
-  }
-
-  for (const npc of WORLD.npcs) {
-    const breath = 1 + Math.sin(elapsed * 2.1 + npc.gx * 2) * 0.024;
-    list.push({
-      depth: npc.gx + npc.gy,
       draw: () => {
-        const spKey = getNpcSpriteKey(npc);
-        drawSpriteAt(spKey, npc.gx, npc.gy, 1.0, false, 0, breath);
+        if (w.type === 'deer') drawGroundShadow(w.gx, w.gy, 15, 5);
+        drawSpriteAt(w.type, w.gx, w.gy, 1.0, w.dir < 0 ? -1 : 1, 0, breath);
       }
     });
   }
 
-  if (!player.inWater) {
-    const dogStep = dog.moving ? Math.sin(dog.walkPhase) : 0;
-    const dogBob = dog.moving ? -Math.abs(dogStep) * 3.8 : 0;
-    const dogTilt = dog.moving ? dogStep * 0.07 * dog.dir : 0;
-    const dogBreath = 1 + Math.sin(elapsed * 3.0) * 0.03;
-    const dogRunIdx = Math.floor(dog.walkPhase / 1.4) % 4 + 1;
-    const dogKey = dog.sitting
-      ? 'dog_sit'
-      : (dog.moving && sprites[`dog_run_${dogRunIdx}`] ? `dog_run_${dogRunIdx}` : 'dog');
+  for (const npc of WORLD.npcs) {
+    const isRacingRival = (npc.id === 'npc_sialong_rival' && raceState === 'running');
+    const stride = isRacingRival ? Math.sin(raceRivalPhase) : 0;
+    const bob = isRacingRival ? -Math.abs(stride) * 5.2 : 0;
+    const tilt = isRacingRival ? 0.08 + stride * 0.09 : Math.sin(elapsed * 1.4 + npc.gx) * 0.014;
+    const breath = isRacingRival
+      ? 1 + Math.abs(stride) * 0.045
+      : 1 + Math.sin(elapsed * 2.1 + npc.gx * 2) * 0.026;
     list.push({
-      depth: dog.gx + dog.gy,
-      draw: () => drawSpriteAt(dogKey, dog.gx, dog.gy, 1.0, dog.dir < 0, dogBob, dogBreath, dogTilt)
+      depth: npc.gx + npc.gy,
+      draw: () => {
+        drawGroundShadow(npc.gx, npc.gy, 12, 4.5);
+        const spKey = getNpcSpriteKey(npc);
+        drawSpriteAt(spKey, npc.gx, npc.gy, 1.0, 1, bob, breath, tilt);
+      }
     });
   }
 
+  // Companion Black Dog (grounded contact shadow + continuous trot bounce + Paper-Mario flip!)
+  if (!player.inWater) {
+    const mb = dog.moveBlend;
+    const dogStep = Math.sin(dog.walkPhase);
+    const dogBob = -Math.abs(dogStep) * 4.4 * mb;
+    const dogTilt = dogStep * 0.085 * dog.dir * mb;
+    const dogBreath = 1 + Math.sin(elapsed * 3.0) * 0.03 * (1 - mb) + Math.abs(dogStep) * 0.04 * mb;
+    const dogRunIdx = Math.floor(dog.walkPhase / 1.35) % 4 + 1;
+    const dogKey = dog.sitting
+      ? 'dog_sit'
+      : (mb > 0.25 && sprites[`dog_run_${dogRunIdx}`] ? `dog_run_${dogRunIdx}` : 'dog');
+    list.push({
+      depth: dog.gx + dog.gy,
+      draw: () => {
+        drawGroundShadow(dog.gx, dog.gy, 10, 3.8);
+        drawSpriteAt(dogKey, dog.gx, dog.gy, 1.0, dog.flipScaleX, dogBob, dogBreath, dogTilt);
+      }
+    });
+  }
+
+  // Protagonist Mada (continuous paper-doll motion: NO hard cuts, smooth Paper-Mario flip, grounded shadow, live raft bow leap!)
   list.push({
-    depth: player.gx + player.gy + 0.05,
+    depth: player.gx + player.gy + 0.04,
     draw: () => {
-      const transFade = player.raftTransition > 0 ? (0.45 + 0.55 * (1 - player.raftTransition)) : 1;
+      const transFade = player.raftTransition > 0 ? (0.55 + 0.45 * (1 - player.raftTransition)) : 1;
       if (player.inWater) {
-        const raftBob = Math.sin(elapsed * 2.5) * 2.6;
+        const raftBob = Math.sin(elapsed * 2.5) * 2.6 - player.raftTransition * 3.5;
         const raftTilt = Math.sin(elapsed * 1.8) * 0.03;
-        drawSpriteAt('mada_raft', player.gx, player.gy, 1.0, player.dir > 0, raftBob, 1, raftTilt, transFade);
-      } else {
-        const stride = player.moving ? Math.sin(player.walkPhase) : 0;
-        const walkBob = player.moving ? -Math.abs(stride) * 4.2 : 0;
-        const walkTilt = player.moving ? stride * 0.065 * player.dir : 0;
-        const squash = player.moving ? 1 + Math.abs(stride) * 0.035 : 1 + Math.sin(elapsed * 2.6) * 0.025;
-        const fIdx = player.walkFrameIdx + 1;
-        let poseKey = 'hunter';
-        let leanY = walkBob;
-        if (player.moving && sprites[`hunter_walk_${fIdx}`]) {
-          poseKey = `hunter_walk_${fIdx}`;
-        } else if (!player.moving) {
-          if (player.idlePose === 'drink') poseKey = 'hunter_drink';
-          else if (player.idlePose === 'scratch') poseKey = 'hunter_scratch';
-          else if (player.idlePose === 'pet_dog') {
-            poseKey = sprites['hunter_pet_dog'] ? 'hunter_pet_dog' : 'hunter_scratch';
-            leanY = sprites['hunter_pet_dog'] ? 0 : 2.5;
-          }
+        // Smooth flip sign matching raft orientation
+        drawSpriteAt('mada_raft', player.gx, player.gy, 1.0, -player.flipScaleX, raftBob, 1, raftTilt, transFade);
+        // Brief animated black dog leap arc onto the raft bow right upon embarking!
+        if (player.dogLeap > 0.05) {
+          const arcY = -Math.sin(player.dogLeap * Math.PI) * 24;
+          const leapOffX = player.dogLeap * 0.9 * (-player.dir);
+          drawSpriteAt('dog_run_2', player.gx + leapOffX, player.gy + 0.2, 0.9, player.dir, arcY, 1, -0.18 * player.dir, player.dogLeap);
         }
-        drawSpriteAt(poseKey, player.gx, player.gy, 1.0, player.dir < 0, leanY, squash, walkTilt, transFade);
+      } else {
+        drawGroundShadow(player.gx, player.gy, 13, 4.8);
+        const mb = player.moveBlend;
+        const stride = Math.sin(player.walkPhase);
+        const walkBob = -Math.abs(stride) * (5.2 + raceBurst * 3.0) * mb;
+        const walkTilt = (stride * 0.085 + 0.045 * mb) * player.dir * mb + Math.sin(elapsed * 1.6) * 0.012 * (1 - mb);
+        const squashY = 1 + Math.abs(stride) * 0.045 * mb + Math.sin(elapsed * 2.6) * 0.028 * (1 - mb);
+        const stretchX = player.flipScaleX * (1 / Math.sqrt(squashY)); // Volume-preserving paper-doll squash/stretch!
+        const fIdx = player.walkFrameIdx + 1;
+        // Same Option-3 character silhouette between hunter_walk_1..4 & hunter — ZERO jarring hard-cut silhouette jump!
+        const poseKey = (mb > 0.18 && sprites[`hunter_walk_${fIdx}`]) ? `hunter_walk_${fIdx}` : 'hunter';
+        drawSpriteAt(poseKey, player.gx, player.gy, 1.0, stretchX, walkBob, squashY, walkTilt, transFade);
       }
     }
   });
@@ -2477,90 +2810,104 @@ function drawYSortedEntities() {
 }
 
 // ============================================================
-// NON-OCCLUDING FOREGROUND LABELS (NEVER COVERS FACES, MADA, DOG, OR RIGHT HUD!)
+// NON-OCCLUDING, SCREEN-EDGE-CLAMPED FOREGROUND LABELS
 // ============================================================
 function drawForegroundLabels(alpha) {
+  if (raceState !== 'idle') return; // Keep Sialong race track 100% uncluttered during Douzou!
   const z = cam.zoom;
   ctx.save();
 
   const placedRects = [];
-  const inHudZones = (x, y, halfW = 42) => (x + halfW > viewW - 60 && y < 236) || (y < 76) || (y > viewH - 78);
+  const inRightControls = (x, y, halfW) => (x + halfW > viewW - 60 && y < 244);
+  const clampLabelX = (x, y, halfW) => {
+    let cx = Math.max(halfW + 10, Math.min(viewW - halfW - 10, x));
+    if (inRightControls(cx, y, halfW)) cx = Math.min(cx, viewW - 64 - halfW);
+    return Math.max(halfW + 8, cx);
+  };
 
   const playerScreen = gridToScreen(player.gx, player.gy);
   const dogScreen = gridToScreen(dog.gx, dog.gy);
 
-  // 1. Landmark Nameplates (nudged away from Mada, Dog & right-hand controls!)
+  // 1. Landmark Nameplates (clamped inside screen edges, avoids Mada, Dog & right HUD!)
   for (const lm of WORLD.landmarks) {
     const p = gridToScreen(lm.gx, lm.gy);
-    let lx = p.x, ly = p.y + 46 * z;
-    if (lx < -40 || lx > viewW + 40 || ly < 74 || ly > viewH - 74) continue;
-    if (inHudZones(lx, ly, 46)) continue;
+    if (p.x < -30 || p.x > viewW + 30 || p.y < 64 || p.y > viewH - 64) continue;
+    ctx.font = '800 11px -apple-system, "Noto Sans TC", sans-serif';
+    const halfW = ctx.measureText(lm.name).width / 2 + 13;
+    let ly = Math.max(82, Math.min(viewH - 82, p.y + 46 * z));
+    let lx = clampLabelX(p.x, ly, halfW);
 
     let labelAlpha = alpha;
-    const nearPlayerBody = Math.abs(lx - playerScreen.x) < 56 && (ly > playerScreen.y - 62 * z && ly < playerScreen.y + 16 * z);
-    const nearDogBody = !player.inWater && Math.abs(lx - dogScreen.x) < 42 && (ly > dogScreen.y - 34 * z && ly < dogScreen.y + 14 * z);
+    const nearPlayerBody = Math.abs(lx - playerScreen.x) < halfW + 24 && (ly > playerScreen.y - 62 * z && ly < playerScreen.y + 16 * z);
+    const nearDogBody = !player.inWater && Math.abs(lx - dogScreen.x) < halfW + 22 && (ly > dogScreen.y - 36 * z && ly < dogScreen.y + 18 * z);
     if (nearPlayerBody || nearDogBody) {
-      ly = Math.max(82, playerScreen.y - 74 * z);
-      labelAlpha = alpha * 0.72;
+      ly = Math.max(82, Math.min(playerScreen.y, dogScreen.y) - 68 * z);
+      lx = clampLabelX(lx, ly, halfW);
+      labelAlpha = alpha * 0.78;
     }
 
     for (const r of placedRects) {
-      if (Math.abs(lx - r.x) < 78 && Math.abs(ly - r.y) < 24) ly = r.y + 25;
+      if (Math.abs(lx - r.x) < halfW + r.hw + 6 && Math.abs(ly - r.y) < 24) ly = r.y + 25;
     }
-    if (inHudZones(lx, ly, 46)) continue;
-    placedRects.push({ x: lx, y: ly });
+    if (ly < 78 || ly > viewH - 78) continue;
+    lx = clampLabelX(lx, ly, halfW);
+    placedRects.push({ x: lx, y: ly, hw: halfW });
 
     const unlocked = state.unlockedLandmarks.includes(lm.id);
     ctx.globalAlpha = labelAlpha;
     drawPaperTag(lx, ly, lm.name, unlocked ? 'rgba(250,247,240,0.96)' : 'rgba(239,232,216,0.92)', '#1E1B18', unlocked ? '#B84A39' : null);
   }
 
-  // 2. NPC Speech Bubbles (elevated cleanly ABOVE exact sprite head height — NEVER touches face!)
+  // 2. NPC Speech Bubbles & Name Tags (never covers NPC face, black dog, or right buttons!)
   ctx.globalAlpha = alpha;
   for (const npc of WORLD.npcs) {
     const p = gridToScreen(npc.gx, npc.gy);
-    if (p.x < 12 || p.x > viewW - 12 || p.y < 84 || p.y > viewH - 80) continue;
+    if (p.x < 14 || p.x > viewW - 14 || p.y < 84 || p.y > viewH - 80) continue;
 
     const spKey = getNpcSpriteKey(npc);
     const dims = getSpriteDims(spKey, 1.0);
     const headTopY = p.y - (dims ? dims.h * dims.ay : 50) * z;
 
-    if (inHudZones(p.x, headTopY - 22 * z, 20)) continue;
-
-    const nearPlayer = Math.hypot(player.gx - npc.gx, player.gy - npc.gy) < 3.4;
-    const hasQuest = (npc.questId && !state.completedQuests.includes(npc.questId)) ||
-                     (npc.completesQuest && state.acceptedQuests.includes(npc.completesQuest) && !state.completedQuests.includes(npc.completesQuest));
-    if (nearPlayer || hasQuest) {
-      const bob = Math.sin(elapsed * 3.1 + npc.gx) * 2.2 * z;
-      const by = headTopY - 26 * z + bob; // Generous 11px+ clear gap above top of hat/hair!
-      ctx.fillStyle = hasQuest ? '#B84A39' : '#FAF7F0';
-      ctx.strokeStyle = '#1E1B18'; ctx.lineWidth = 1.3 * z;
-      ctx.beginPath();
-      ctx.roundRect(p.x - 13*z, by, 26*z, 15*z, 6*z);
-      ctx.fill(); ctx.stroke();
-      ctx.fillStyle = hasQuest ? '#FAF7F0' : '#1E1B18';
-      ctx.beginPath();
-      ctx.arc(p.x - 5*z, by + 7.5*z, 1.35*z, 0, Math.PI*2);
-      ctx.arc(p.x, by + 7.5*z, 1.35*z, 0, Math.PI*2);
-      ctx.arc(p.x + 5*z, by + 7.5*z, 1.35*z, 0, Math.PI*2);
-      ctx.fill();
+    if (!inRightControls(p.x, headTopY - 22 * z, 18)) {
+      const nearPlayer = Math.hypot(player.gx - npc.gx, player.gy - npc.gy) < 3.6;
+      const hasQuest = (npc.questId && !state.completedQuests.includes(npc.questId)) ||
+                       (npc.completesQuest && state.acceptedQuests.includes(npc.completesQuest) && !state.completedQuests.includes(npc.completesQuest));
+      if (nearPlayer || hasQuest) {
+        const bob = Math.sin(elapsed * 3.1 + npc.gx) * 2.2 * z;
+        const by = Math.max(76, headTopY - 26 * z + bob);
+        ctx.fillStyle = hasQuest ? '#B84A39' : '#FAF7F0';
+        ctx.strokeStyle = '#1E1B18'; ctx.lineWidth = 1.3 * z;
+        ctx.beginPath();
+        ctx.roundRect(p.x - 13*z, by, 26*z, 15*z, 6*z);
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = hasQuest ? '#FAF7F0' : '#1E1B18';
+        ctx.beginPath();
+        ctx.arc(p.x - 5*z, by + 7.5*z, 1.35*z, 0, Math.PI*2);
+        ctx.arc(p.x, by + 7.5*z, 1.35*z, 0, Math.PI*2);
+        ctx.arc(p.x + 5*z, by + 7.5*z, 1.35*z, 0, Math.PI*2);
+        ctx.fill();
+      }
     }
 
     if (z >= 0.72) {
+      ctx.font = `700 ${Math.max(9.5, Math.round(10 * z))}px -apple-system, "Noto Sans TC", sans-serif`;
+      const nw = ctx.measureText(npc.name).width;
+      const halfW = nw / 2 + 5;
       let ny = p.y + 13 * z;
-      let overlaps = false;
+      let nx = clampLabelX(p.x, ny, halfW);
+      // Do not cover the black dog!
+      const hitsDog = !player.inWater && Math.abs(nx - dogScreen.x) < halfW + 16 && Math.abs(ny - (dogScreen.y - 12 * z)) < 20;
+      let overlaps = hitsDog;
       for (const r of placedRects) {
-        if (Math.abs(p.x - r.x) < 62 && Math.abs(ny - r.y) < 18) overlaps = true;
+        if (Math.abs(nx - r.x) < halfW + r.hw + 4 && Math.abs(ny - r.y) < 18) overlaps = true;
       }
-      if (!overlaps && !inHudZones(p.x, ny)) {
-        placedRects.push({ x: p.x, y: ny });
-        ctx.font = `700 ${Math.max(9.5, Math.round(10 * z))}px -apple-system, "Noto Sans TC", sans-serif`;
+      if (!overlaps && ny > 78 && ny < viewH - 78 && !inRightControls(nx, ny, halfW)) {
+        placedRects.push({ x: nx, y: ny, hw: halfW });
         ctx.textAlign = 'center';
-        ctx.fillStyle = 'rgba(250, 247, 240, 0.88)';
-        const nw = ctx.measureText(npc.name).width;
-        ctx.beginPath(); ctx.roundRect(p.x - nw/2 - 4.5, ny - 7, nw + 9, 14, 4); ctx.fill();
+        ctx.fillStyle = 'rgba(250, 247, 240, 0.9)';
+        ctx.beginPath(); ctx.roundRect(nx - halfW, ny - 7, halfW * 2, 14, 4); ctx.fill();
         ctx.fillStyle = '#1E1B18';
-        ctx.fillText(npc.name, p.x, ny + 3.5);
+        ctx.fillText(npc.name, nx, ny + 3.5);
       }
     }
   }
@@ -2620,31 +2967,33 @@ function drawSouthwestMistyShips() {
 }
 
 // ============================================================
-// WARM FROSTED VELLUM TRACING-PAPER OVERLAY (`今昔透視`)
-// ZERO Clipart Icons, ZERO Cold Blue Grid — Museum Cartography Only!
+// WARM FROSTED HANDWRITTEN VELLUM TRACING-PAPER OVERLAY (`今昔透視`)
+// ZERO Clipart Icons, ZERO Blue Grid, Handwritten Font, Clamped Away From +/−!
 // ============================================================
+const HAND_FONT = '"Kaiti TC", "STKaiti", "BiauKai", "DFKai-SB", "Noto Serif TC", Georgia, serif';
+
 function drawVellumTracingOverlay(alpha) {
   const z = cam.zoom;
   ctx.save();
   ctx.globalAlpha = alpha;
 
-  // 1. Warm Frosted Translucent Rice-White Tracing Vellum (softens & gently desaturates 1620s watercolor below)
-  ctx.fillStyle = 'rgba(249, 245, 236, 0.64)';
+  // 1. Warm Frosted Translucent Rice-White Tracing Vellum (soft paper feel)
+  ctx.fillStyle = 'rgba(249, 245, 234, 0.67)';
   ctx.fillRect(0, 0, viewW, viewH);
   if (vellumPattern) {
     ctx.fillStyle = vellumPattern;
     ctx.fillRect(0, 0, viewW, viewH);
   }
 
-  // 2. Clean Monochrome Slate-Ink Modern Tainan District Outlines (5 districts, smooth dashed contours)
+  // 2. Clean Monochrome Slate-Ink Modern Tainan District Outlines (dashed hand-drawn contours)
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
   for (const d of WORLD.modernDistricts) {
     const pts = d.curvePoly.map(([gx, gy]) => gridToScreen(gx, gy));
     ctx.save();
-    ctx.strokeStyle = 'rgba(44, 63, 82, 0.46)';
-    ctx.fillStyle = 'rgba(44, 63, 82, 0.025)';
-    ctx.lineWidth = 1.25 * z;
+    ctx.strokeStyle = 'rgba(44, 63, 82, 0.50)';
+    ctx.fillStyle = 'rgba(44, 63, 82, 0.024)';
+    ctx.lineWidth = 1.3 * z;
     ctx.setLineDash([7 * z, 5 * z]);
     ctx.beginPath();
     const n = pts.length;
@@ -2660,28 +3009,26 @@ function drawVellumTracingOverlay(alpha) {
     ctx.restore();
   }
 
-  // 3. Modern Indicator Cartographic Lines (National Hwy 1, Provincial Expy 84, Modern Coastline Comparison)
-  // (a) 國道 1 號（中山高速公路：南北向貫穿下營、麻豆東側往善化／南科）
-  const hwy1 = [[32, 10], [40, 22], [48.5, 34.5], [57, 47], [66, 59], [74, 70]];
+  // 3. Modern Indicator Cartographic Lines (National Hwy 1, Provincial Expy 84, Modern Coastline)
+  const hwy1 = [[32, 10], [40, 22], [47.2, 34.5], [55.5, 47], [65, 59], [74, 70]];
   ctx.save();
   ctx.strokeStyle = 'rgba(44, 63, 82, 0.72)';
-  ctx.lineWidth = 2.6 * z;
+  ctx.lineWidth = 2.4 * z;
   ctx.beginPath();
   hwy1.forEach(([gx, gy], i) => {
     const p = gridToScreen(gx, gy);
     if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
   });
   ctx.stroke();
-  ctx.strokeStyle = 'rgba(249, 245, 236, 0.92)';
-  ctx.lineWidth = 1.0 * z;
+  ctx.strokeStyle = 'rgba(249, 245, 234, 0.92)';
+  ctx.lineWidth = 0.95 * z;
   ctx.stroke();
   ctx.restore();
 
-  // (b) 台 84 線（東西向快速道路：橫貫昔日學甲內海、麻豆北側往東）
   const expy84 = [[12, 42], [23, 36.5], [34, 31.5], [44.5, 27.5], [56, 22.5]];
   ctx.save();
   ctx.strokeStyle = 'rgba(44, 63, 82, 0.62)';
-  ctx.lineWidth = 1.75 * z;
+  ctx.lineWidth = 1.65 * z;
   ctx.setLineDash([8 * z, 4 * z]);
   ctx.beginPath();
   expy84.forEach(([gx, gy], i) => {
@@ -2691,7 +3038,6 @@ function drawVellumTracingOverlay(alpha) {
   ctx.stroke();
   ctx.restore();
 
-  // (c) 現代海岸線對照線（遠西沙洲外側：呈現 400 年來潟湖陸化邊界）
   const modCoast = [[8.5, 35], [15.5, 42.5], [22.5, 50], [29.5, 57.5], [36, 65]];
   ctx.save();
   ctx.strokeStyle = 'rgba(44, 63, 82, 0.68)';
@@ -2705,55 +3051,75 @@ function drawVellumTracingOverlay(alpha) {
   ctx.stroke();
   ctx.restore();
 
-  // Route Shields (clean compact cartographic markers)
+  // Shared strict clamping helper so ZERO tracing labels or shields ever hit right +/− buttons or screen edge!
+  const placed = [];
+  const clampTracingPos = (x, y, halfW, halfH) => {
+    let lx = Math.max(halfW + 10, Math.min(viewW - halfW - 10, x));
+    let ly = Math.max(84 + halfH, Math.min(viewH - 80 - halfH, y));
+    // Strictly avoid top-right compass / + / − button column!
+    if (lx + halfW > viewW - 60 && ly - halfH < 246) {
+      lx = Math.max(halfW + 10, viewW - 64 - halfW);
+    }
+    for (const r of placed) {
+      if (Math.abs(lx - r.x) < halfW + r.hw + 8 && Math.abs(ly - r.y) < halfH + r.hh + 6) {
+        ly = r.y + r.hh + halfH + 8;
+        if (lx + halfW > viewW - 60 && ly - halfH < 246) {
+          lx = Math.max(halfW + 10, viewW - 64 - halfW);
+        }
+      }
+    }
+    return { x: lx, y: ly };
+  };
+
+  // Route Shields (visible at default zoom 1.0, strictly clamped away from +/− buttons!)
   const drawShield = (gx, gy, label) => {
     const p = gridToScreen(gx, gy);
-    if (p.x < 18 || p.x > viewW - 68 || p.y < 82 || p.y > viewH - 82) return;
+    if (p.x < -30 || p.x > viewW + 30 || p.y < 60 || p.y > viewH - 60) return;
     ctx.save();
-    ctx.font = '800 9.5px -apple-system, "Noto Sans TC", sans-serif';
+    ctx.font = `700 10.5px ${HAND_FONT}`;
     const tw = ctx.measureText(label).width;
-    const bw = tw + 12, bh = 17;
+    const bw = tw + 14, bh = 18;
+    const pos = clampTracingPos(p.x, p.y, bw / 2, bh / 2);
+    if (pos.y > viewH - 80) { ctx.restore(); return; }
+    placed.push({ x: pos.x, y: pos.y, hw: bw / 2, hh: bh / 2 });
+
     ctx.fillStyle = '#2C3F52';
-    ctx.beginPath(); ctx.roundRect(p.x - bw/2, p.y - bh/2, bw, bh, 4); ctx.fill();
+    ctx.beginPath(); ctx.roundRect(pos.x - bw/2, pos.y - bh/2, bw, bh, 5); ctx.fill();
     ctx.fillStyle = '#FAF7F0';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(label, p.x, p.y + 0.5);
+    ctx.fillText(label, pos.x, pos.y + 0.5);
     ctx.restore();
   };
-  drawShield(50.5, 37.5, '國1・麻豆交流道');
+  drawShield(46.8, 39.2, '國1・麻豆交流道');
   drawShield(28.5, 34.0, '台84線');
   drawShield(19.0, 46.5, '今・現代海岸線');
 
-  // 4. Face-Avoiding, Roof-Avoiding, Zero-Duplicate Modern District & POI Labels
+  // 4. Face-Avoiding, Zero-Duplicate, Handwritten Modern District & POI Labels
   const npcAvoid = WORLD.npcs.map(npc => {
     const p = gridToScreen(npc.gx, npc.gy);
     return { x: p.x, y: p.y - 26 * z, rx: 46, ry: 36 };
   });
-  const placed = [];
 
   const placeSafeLabel = (gx, gy, title, sub, isPoi = false) => {
     const p = gridToScreen(gx, gy);
+    if (p.x < -40 || p.x > viewW + 40 || p.y < 64 || p.y > viewH - 64) return;
     let lx = p.x, ly = p.y;
-    if (lx < -50 || lx > viewW + 50 || ly < 78 || ly > viewH - 78) return;
 
     for (const av of npcAvoid) {
       if (Math.abs(lx - av.x) < av.rx + 42 && Math.abs(ly - av.y) < av.ry + 18) {
         ly = av.y + av.ry + 24;
       }
     }
-    for (const r of placed) {
-      if (Math.abs(lx - r.x) < 96 && Math.abs(ly - r.y) < 34) {
-        ly = r.y + 36;
-      }
-    }
-    if (lx + 46 > viewW - 60 && ly < 236) return;
-    if (ly < 80 || ly > viewH - 80) return;
+    const estHW = isPoi ? 58 : 74;
+    const estHH = sub ? 18 : 11;
+    const pos = clampTracingPos(lx, ly, estHW, estHH);
+    if (pos.y < 82 || pos.y > viewH - 80) return;
 
-    placed.push({ x: lx, y: ly });
+    placed.push({ x: pos.x, y: pos.y, hw: estHW, hh: estHH });
     if (isPoi) {
-      drawTracingPoiPin(lx, ly, title);
+      drawTracingPoiPin(pos.x, pos.y, title);
     } else {
-      drawTracingDistrictBadge(lx, ly, title, sub);
+      drawTracingDistrictBadge(pos.x, pos.y, title, sub);
     }
   };
 
@@ -2764,12 +3130,12 @@ function drawVellumTracingOverlay(alpha) {
     placeSafeLabel(poi.gx, poi.gy, poi.label, null, true);
   }
 
-  // Cartographic note inside western lagoon explaining 400 years of silting
+  // Handwritten cartographic note inside western lagoon
   const lagNote = gridToScreen(21.0, 32.0);
-  if (lagNote.x > 30 && lagNote.x < viewW - 30 && lagNote.y > 90 && lagNote.y < viewH - 90) {
+  if (lagNote.x > 60 && lagNote.x < viewW - 60 && lagNote.y > 90 && lagNote.y < viewH - 90) {
     ctx.save();
-    ctx.font = '700 10.5px -apple-system, "Noto Sans TC", sans-serif';
-    ctx.fillStyle = 'rgba(44, 63, 82, 0.76)';
+    ctx.font = `italic 700 11.5px ${HAND_FONT}`;
+    ctx.fillStyle = 'rgba(44, 63, 82, 0.78)';
     ctx.textAlign = 'center';
     ctx.fillText('← 昔日倒風內海，今已陸化為學甲・麻豆內陸 →', lagNote.x, lagNote.y);
     ctx.restore();
@@ -2780,29 +3146,31 @@ function drawVellumTracingOverlay(alpha) {
 
 function drawTracingDistrictBadge(x, y, title, sub) {
   ctx.save();
-  ctx.font = '800 11.5px -apple-system, "Noto Sans TC", sans-serif';
+  ctx.font = `700 13px ${HAND_FONT}`;
   const t1 = ctx.measureText(title).width;
-  ctx.font = '600 9.5px -apple-system, "Noto Sans TC", sans-serif';
+  ctx.font = `600 10.5px ${HAND_FONT}`;
   const t2 = sub ? ctx.measureText(sub).width : 0;
-  const bw = Math.max(t1 + 16, t2 + 14) + 8;
-  const bh = sub ? 32 : 20;
+  const bw = Math.max(t1 + 18, t2 + 16) + 8;
+  const bh = sub ? 35 : 22;
 
-  ctx.fillStyle = 'rgba(252, 249, 243, 0.94)';
-  ctx.strokeStyle = 'rgba(44, 63, 82, 0.85)';
+  ctx.fillStyle = 'rgba(252, 249, 241, 0.93)';
+  ctx.strokeStyle = 'rgba(44, 63, 82, 0.78)';
   ctx.lineWidth = 1.25;
+  ctx.setLineDash([5, 3]);
   ctx.beginPath(); ctx.roundRect(x - bw/2, y - bh/2, bw, bh, 7); ctx.fill(); ctx.stroke();
+  ctx.setLineDash([]);
 
   ctx.fillStyle = '#2C3F52';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   if (sub) {
-    ctx.font = '800 11.5px -apple-system, "Noto Sans TC", sans-serif';
-    ctx.fillText(title, x, y - 6);
-    ctx.font = '600 9.5px -apple-system, "Noto Sans TC", sans-serif';
-    ctx.fillStyle = 'rgba(44, 63, 82, 0.76)';
-    ctx.fillText(sub, x, y + 7.5);
+    ctx.font = `700 13px ${HAND_FONT}`;
+    ctx.fillText(title, x, y - 6.5);
+    ctx.font = `600 10.5px ${HAND_FONT}`;
+    ctx.fillStyle = 'rgba(44, 63, 82, 0.78)';
+    ctx.fillText(sub, x, y + 8);
   } else {
-    ctx.font = '700 10px -apple-system, "Noto Sans TC", sans-serif';
+    ctx.font = `700 11.5px ${HAND_FONT}`;
     ctx.fillText(title, x, y + 0.5);
   }
   ctx.restore();
@@ -2810,17 +3178,17 @@ function drawTracingDistrictBadge(x, y, title, sub) {
 
 function drawTracingPoiPin(x, y, title) {
   ctx.save();
-  ctx.font = '700 10px -apple-system, "Noto Sans TC", sans-serif';
+  ctx.font = `700 11px ${HAND_FONT}`;
   const tw = ctx.measureText(title).width;
-  const bw = tw + 18, bh = 18;
-  ctx.fillStyle = 'rgba(252, 249, 243, 0.92)';
+  const bw = tw + 20, bh = 19;
+  ctx.fillStyle = 'rgba(252, 249, 241, 0.92)';
   ctx.strokeStyle = 'rgba(44, 63, 82, 0.72)';
   ctx.lineWidth = 1.1;
   ctx.setLineDash([3, 2]);
   ctx.beginPath(); ctx.roundRect(x - bw/2, y - bh/2, bw, bh, 99); ctx.fill(); ctx.stroke();
   ctx.setLineDash([]);
   ctx.fillStyle = '#2C3F52';
-  ctx.beginPath(); ctx.arc(x - bw/2 + 7, y, 2.2, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(x - bw/2 + 7.5, y, 2.2, 0, Math.PI*2); ctx.fill();
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillText(title, x + 3, y + 0.5);
   ctx.restore();
@@ -2850,7 +3218,7 @@ function drawPaperTag(x, y, text, bg, fg, dotColor) {
 // Edge Directional Pointer Arrow toward Off-Screen Active Quest Target
 function drawQuestDirectionArrow() {
   const q = getActiveQuest();
-  if (!q || tracingAlpha > 0.5) return;
+  if (!q || tracingAlpha > 0.5 || raceState !== 'idle') return;
   const tp = gridToScreen(q.targetGx, q.targetGy);
   const marginX = 28, topPad = 112, botPad = 88;
   if (tp.x >= marginX && tp.x <= viewW - marginX && tp.y >= topPad && tp.y <= viewH - botPad) return;
@@ -2927,7 +3295,7 @@ canvas.addEventListener('pointermove', e => {
     }
     return;
   }
-  if (activePointers.size === 1) {
+  if (activePointers.size === 1 && raceState === 'idle') {
     const dx = e.clientX - dragStartX;
     const dy = e.clientY - dragStartY;
     if (!isDragging && Math.hypot(dx, dy) > 8) {
@@ -2948,7 +3316,7 @@ function handlePointerEnd(e) {
   const wasDragging = isDragging || isPinching;
   activePointers.delete(e.pointerId);
   if (activePointers.size < 2) isPinching = false;
-  if (activePointers.size > 0 || wasDragging || !WORLD) return;
+  if (activePointers.size > 0 || wasDragging || !WORLD || raceState !== 'idle') return;
 
   const pt = getCanvasCoords(e.clientX, e.clientY);
   const g = screenToGrid(pt.x, pt.y);
@@ -2967,7 +3335,7 @@ function handlePointerEnd(e) {
   // 2. East Meadow 覆草獵鹿窟 Easter Egg
   const pit = WORLD.easterEggs.deerPit;
   if (Math.hypot(g.gx - pit.gx, g.gy - pit.gy) < 1.6) {
-    setPlayerDestination(pit.gx - 0.7, pit.gy + 0.6);
+    setPlayerDestination(pit.gx - 1.1, pit.gy + 0.9);
     cam.manualPan = false;
     state.deerPitFound = true;
     if (!state.unlockedGlossary.includes(pit.glossaryId)) {
@@ -2982,12 +3350,13 @@ function handlePointerEnd(e) {
     return;
   }
 
-  // 3. Click on any NPC (covers character body & floating speech bubble above head!)
+  // 3. Click on any NPC -> walk to clean side-by-side stand point (ZERO overlap!)
   for (const npc of WORLD.npcs) {
     const np = gridToScreen(npc.gx, npc.gy);
     const z = cam.zoom;
-    if (Math.abs(pt.x - np.x) < 30 * z && pt.y >= np.y - 84 * z && pt.y <= np.y + 18 * z) {
-      setPlayerDestination(npc.gx + 0.9, npc.gy + 0.8);
+    if (Math.abs(pt.x - np.x) < 28 * z && pt.y >= np.y - 82 * z && pt.y <= np.y + 10 * z) {
+      const stand = getNpcStandPoint(npc);
+      setPlayerDestination(stand.gx, stand.gy);
       cam.manualPan = false;
       openNpcDialogue(npc);
       return;
@@ -2996,7 +3365,7 @@ function handlePointerEnd(e) {
 
   // 4. Tap directly on Mada -> pet-dog animation!
   const mp = gridToScreen(player.gx, player.gy);
-  if (!player.inWater && Math.hypot(pt.x - mp.x, pt.y - (mp.y - 24 * cam.zoom)) < 28 * cam.zoom) {
+  if (!player.inWater && Math.hypot(pt.x - mp.x, pt.y - (mp.y - 24 * cam.zoom)) < 26 * cam.zoom) {
     player.path = [];
     player.idleTimer = 5;
     player.idlePose = 'pet_dog';
@@ -3006,7 +3375,7 @@ function handlePointerEnd(e) {
     return;
   }
 
-  // 5. Free-roam tap anywhere on map
+  // 5. Free-roam tap anywhere on map (lands cleanly on exact tapped land or river center!)
   closeDialogue();
   document.getElementById('gloss-note').classList.remove('show');
   cam.manualPan = false;
@@ -3020,7 +3389,7 @@ document.getElementById('btn-tracing').addEventListener('click', () => {
   tracingMode = !tracingMode;
   document.getElementById('btn-tracing').classList.toggle('active', tracingMode);
   updateCountersUI();
-  showToast(tracingMode ? '已覆上霧面描圖紙：對照今日台南行政區與海岸線' : '收起描圖紙，回到 1620s 倒風內海');
+  showToast(tracingMode ? '已覆上手寫霧面描圖紙：對照今日台南行政區與海岸線' : '收起描圖紙，回到 1620s 倒風內海');
 });
 document.getElementById('btn-chronicle').addEventListener('click', () => openChronicleModal('postcards'));
 document.getElementById('btn-close-chronicle').addEventListener('click', () => {
@@ -3087,7 +3456,7 @@ async function boot() {
   MANIFEST = await mRes.json();
   WORLD = await wRes.json();
   GLOSSARY = await gRes.json();
-  GRID = WORLD.gridSize || 56;
+  GRID = WORLD.gridSize || 84;
   loadState();
 
   const entries = Object.entries(MANIFEST.sprites);
@@ -3101,13 +3470,16 @@ async function boot() {
   buildWorldMap();
   player.gx = WORLD.startTile.gx;
   player.gy = WORLD.startTile.gy;
-  dog.gx = player.gx - 0.85;
-  dog.gy = player.gy + 0.55;
+  dog.gx = player.gx - 1.25;
+  dog.gy = player.gy + 0.85;
   centerCameraOn(player.gx, player.gy, true);
 
   assetsReady = true;
   updateCountersUI();
   updateQuestPill();
+  render(); // Synchronously paint full 1620s map BEFORE lifting loading veil — zero blank flash!
+  const veil = document.getElementById('loading-veil');
+  if (veil) veil.classList.add('hidden');
 
   function frame(now) {
     const dt = Math.min(0.05, (now - lastTime) / 1000);

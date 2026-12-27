@@ -75,7 +75,7 @@
     "mada_raft": {
       "src": "assets/sprites/mada_raft.png",
       "anchorX": 0.5,
-      "anchorY": 0.78,
+      "anchorY": 0.68,
       "displayH": 94,
       "displayW": 139
     },
