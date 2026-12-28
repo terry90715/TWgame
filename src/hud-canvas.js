@@ -2,6 +2,7 @@ import { G, ctx, cam, player, dog } from './state.js';
 import { gridToScreen, getSpriteDims } from './camera.js';
 import { drawExpandedWatercolorTerrain, drawVillageFeaturesAndPaths, drawWaterRipplesAndDust, drawCoastalProps } from './terrain-render.js';
 import { drawActiveDottedTrail, drawYSortedEntities, drawInkSparkles, drawSouthwestMistyShips } from './entity-render.js';
+import { drawWaterSunGlints, drawHearthSmokeAndSeaBirds } from './atmosphere.js';
 import { drawVellumTracingOverlay } from './tracing-overlay.js';
 import { getNpcSpriteKey, getActiveQuest } from './ui-dialogue.js';
 
@@ -26,6 +27,7 @@ export function render() {
 
   // 2. Smooth Continuous Watercolor Terrain + Exact Marching Squares Ink Shoreline + Diagonal Wave Hatching
   drawExpandedWatercolorTerrain();
+  drawWaterSunGlints();
 
   // 3. Village Courtyards & Land-Only Hand-Drawn Dotted Footpaths
   drawVillageFeaturesAndPaths();
@@ -39,6 +41,7 @@ export function render() {
 
   // 6. Y-Sorted Hand-Drawn Sprites (Unified Height Scale!)
   drawYSortedEntities();
+  drawHearthSmokeAndSeaBirds();
   drawInkSparkles();
 
   // 7. Southwest Misty Ships Silhouette Easter Egg

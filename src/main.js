@@ -8,7 +8,7 @@ import { render } from './hud-canvas.js';
 import { initDialogueBindings, showToast, openGlossaryNote, closeGlossaryNote, openNpcDialogue, closeDialogue, openStoryModal, updateQuestPill, updateCountersUI } from './ui-dialogue.js';
 import { openChronicleModal, renderChronicleModal } from './ui-chronicle.js';
 import { initDouzouBindings } from './douzou.js';
-import { unlockAudioOnFirstGesture, emitAudioEvent } from './audio-hooks.js';
+import { unlockAudioOnFirstGesture, attachBgmFromManifest, isAudioMuted, setAudioMuted, emitAudioEvent } from './audio-hooks.js';
 
 // Prevent iOS Safari / Chrome gesture & double-tap zoom permanently
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(ev => {
@@ -281,6 +281,26 @@ document.getElementById('btn-zoom-in').addEventListener('click', () => {
 document.getElementById('btn-zoom-out').addEventListener('click', () => {
   cam.targetZoom = Math.max(0.55, cam.targetZoom - 0.18);
 });
+const soundBtn = document.getElementById('btn-sound');
+function syncSoundButtonUI() {
+  if (!soundBtn) return;
+  const muted = isAudioMuted();
+  soundBtn.classList.toggle('muted', muted);
+  soundBtn.setAttribute('aria-pressed', muted ? 'true' : 'false');
+}
+syncSoundButtonUI();
+if (soundBtn) {
+  soundBtn.addEventListener('click', () => {
+    const nextMuted = !isAudioMuted();
+    setAudioMuted(nextMuted);
+    if (!nextMuted) {
+      unlockAudioOnFirstGesture();
+      emitAudioEvent('sfx_ui_tap', { target: 'sound_on' });
+    }
+    syncSoundButtonUI();
+    showToast(nextMuted ? '已靜音（隨時可點右上角重開）' : '已開啟 1620s 竹林海風與互動音效');
+  });
+}
 
 document.getElementById('dialogue-box').addEventListener('click', e => {
   const btn = e.target.closest('.gloss-link');
@@ -338,6 +358,7 @@ async function boot() {
     fetch('data/glossary.json')
   ]);
   G.MANIFEST = await mRes.json();
+  attachBgmFromManifest(G.MANIFEST);
   G.MANIFEST.sprites['npc_bakaloan_ally'] = { src: BAKALOAN_YOUTH_IMG, anchorX: 0.5, anchorY: 0.985, displayH: 58, displayW: 32 };
   G.WORLD = await wRes.json();
   G.GLOSSARY = await gRes.json();

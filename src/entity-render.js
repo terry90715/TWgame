@@ -131,6 +131,21 @@ export function drawSpriteAt(spriteKey, gx, gy, scale = 1, scaleXMult = 1, yOffs
       const dstX = -w * dims.ax + t * w, dstW = w / COLS;
       ctx.drawImage(img, srcX, 0, srcW + 1, ih, dstX, -h * dims.ay + dy, dstW + 1.2, h);
     }
+  } else if (pose.foliageSway) {
+    // Gentle coastal breeze canopy sway: root band stays locked (0px), canopy sways smoothly
+    const z = cam.zoom;
+    const BANDS = 6;
+    const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+    const wind = Math.sin((G.elapsed || 0) * 1.55 + pose.windPhase) * 2.4 * z
+               + Math.sin((G.elapsed || 0) * 2.9 + pose.windPhase * 1.7) * 0.65 * z;
+    for (let i = 0; i < BANDS; i++) {
+      const t = i / BANDS;
+      const tMid = (i + 0.5) / BANDS;
+      const off = wind * Math.pow(1 - tMid, 1.85);
+      const srcY = t * ih, srcH = ih / BANDS;
+      const dstY = -h * dims.ay + t * h, dstH = h / BANDS;
+      ctx.drawImage(img, 0, srcY, iw, srcH + 1, -w * dims.ax + off, dstY, w, dstH + 1.2);
+    }
   } else {
     // Procedural slice-warp: horizontal bands get phase-shifted offsets so the
     // body twists while walking, the hem flutters, the chest breathes and the
@@ -168,13 +183,16 @@ export function drawSpriteAt(spriteKey, gx, gy, scale = 1, scaleXMult = 1, yOffs
   ctx.restore();
 }
 
+const SWAY_TYPES = new Set(['bamboo_grove', 'betel_trees', 'coastal_tree']);
+
 export function drawYSortedEntities() {
   const list = [];
   const footY = (gx, gy) => gridToScreen(gx, gy).y;
 
-  // 1. Static Buildings & Inland Trees/Bamboo (strict foot Y)
+  // 1. Static Buildings & Coastal-Breeze Swaying Trees/Bamboo (strict foot Y)
   for (const obj of staticObjects) {
-    list.push({ y: footY(obj.gx, obj.gy), draw: () => drawSpriteAt(obj.type, obj.gx, obj.gy, obj.scale || 1) });
+    const foliagePose = SWAY_TYPES.has(obj.type) ? { foliageSway: true, windPhase: obj.gx * 0.42 + obj.gy * 0.31 } : null;
+    list.push({ y: footY(obj.gx, obj.gy), draw: () => drawSpriteAt(obj.type, obj.gx, obj.gy, obj.scale || 1, 1, 0, 1, 0, 1, foliagePose) });
   }
 
   // 2. Riverbank Reeds along Curved Wanli Creek (strict foot Y)

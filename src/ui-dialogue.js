@@ -282,6 +282,7 @@ export function unlockLandmark(lmId, showNotify = true) {
     G.state.unlockedLandmarks.push(lmId);
     saveState();
     updateCountersUI();
+    emitAudioEvent('sfx_gloss_unlock', { landmarkId: lmId });
     const lm = G.WORLD.landmarks.find(l => l.id === lmId);
     if (showNotify && lm) {
       showToast(`解鎖地標明信片：${lm.name}（點此翻看 400 年前 →）`, () => {

@@ -111,6 +111,10 @@
     display: flex; align-items: center; justify-content: center;
     cursor: pointer; padding: 0;
   }
+  #btn-sound .ico-sound-off { display: none; }
+  #btn-sound.muted .ico-sound-on { display: none; }
+  #btn-sound.muted .ico-sound-off { display: block; }
+  #btn-sound.muted { background: rgba(242, 236, 224, 0.92); border-color: #8C8375; }
   .ctrl-btn:active { transform: translateY(1.5px); box-shadow: none; }
   #btn-compass { border-radius: 50%; width: 40px; height: 40px; }
 

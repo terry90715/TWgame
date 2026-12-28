@@ -4,7 +4,7 @@ import { sampleWaterField } from './world-map.js';
 import { resolveCharacterCollisions, resolveBuildingCollision, resolveVegetationCollision } from './collisions.js';
 import { getSialongRivalNpc, finishDouzouRace } from './douzou.js';
 import { showToast, hideToast, unlockLandmark, updateQuestPill, openGlossaryNote, openNpcDialogue, getNpcSpriteKey } from './ui-dialogue.js';
-import { emitAudioEvent } from './audio-hooks.js';
+import { emitAudioEvent, updateAudioEnvironment } from './audio-hooks.js';
 
 const MAX_PARTICLES = 48;
 function pushCapped(arr, item) {
@@ -193,6 +193,7 @@ export function update(dt) {
   // Exact Water/Land Detection synchronized 100% with Marching Squares Shoreline (STRICT once-per-crossing!)
   if (G.raceState === 'idle') {
     const wVal = sampleWaterField(player.gx, player.gy);
+    updateAudioEnvironment(wVal * 1.4, player.inWater);
     const nextInWater = player.inWater ? (wVal > 0.45) : (wVal >= 0.51);
     if (nextInWater !== player.inWater) {
       player.inWater = nextInWater;
