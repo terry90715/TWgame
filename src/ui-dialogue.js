@@ -2,23 +2,29 @@ import { G, cam, player, introCue, saveState } from './state.js';
 import { getNpcStandPoint, setPlayerDestination } from './collisions.js';
 import { startDouzouRace } from './douzou.js';
 import { openChronicleModal } from './ui-chronicle.js';
+import { spawnInkSparkles } from './simulation.js';
+import { emitAudioEvent } from './audio-hooks.js';
 
 // ============================================================
-// TOAST (STRICT ZERO-GHOSTING + TRACING-MODE COMPACT HYGIENE!)
+// SINGLE-SLOT PRIORITY TOAST (Q16: High-priority never overwritten by normal!)
 // ============================================================
 let toastTimer = null;
-export function hideToast() {
+export function hideToast(onlyPriority = null) {
+  if (onlyPriority && G.toastPriority !== onlyPriority) return;
   const el = document.getElementById('toast');
   clearTimeout(toastTimer);
   G.toastAction = null;
+  G.toastPriority = 'normal';
   el.classList.remove('show', 'clickable', 'tracing-compact');
 }
-export function showToast(msg, onClick = null) {
-  // Never display toast behind an open dialogue or glossary note!
+export function showToast(msg, onClick = null, priority = 'normal') {
   if (G.activeNpc || document.getElementById('gloss-note').classList.contains('show')) return;
   const el = document.getElementById('toast');
+  // Never let a low/normal hint overwrite an active high-priority reward toast!
+  if (priority === 'normal' && el.classList.contains('show') && G.toastPriority === 'high') return;
   el.textContent = msg;
   G.toastAction = onClick;
+  G.toastPriority = priority;
   el.classList.toggle('clickable', Boolean(onClick));
   el.classList.toggle('tracing-compact', G.tracingMode);
   el.classList.add('show');
@@ -26,7 +32,8 @@ export function showToast(msg, onClick = null) {
   toastTimer = setTimeout(() => {
     el.classList.remove('show', 'clickable', 'tracing-compact');
     G.toastAction = null;
-  }, onClick ? 3600 : (G.tracingMode ? 1900 : 2300));
+    G.toastPriority = 'normal';
+  }, onClick || priority === 'high' ? 3800 : (G.tracingMode ? 1900 : 2300));
 }
 
 // ============================================================
@@ -117,14 +124,16 @@ export function getNpcSpriteKey(npc) {
   return (npc.sprite === 'wangyi' || npc.sprite === 'villager_f') ? 'villager_f' : 'villager_f2';
 }
 
-export function openNpcDialogue(npc) {
+export function openNpcDialogue(npc, opts = {}) {
   hideToast(); // Immediately purge any active toast — ZERO ghosting behind dialogue card!
   document.getElementById('gloss-note').classList.remove('show');
   G.restoreDialogueAfterGloss = false;
   G.activeNpc = npc;
+  G.briefingMode = Boolean(opts.briefingMode);
+  G.deliveryCtaLmId = null;
   introCue.active = false;
+  emitAudioEvent('vo_npc_greet', { npcId: npc.id });
 
-  // Smooth Camera Safe Offset: shift camera UP so NPC & Mada stay cleanly above bottom dialogue card!
   cam.targetSafeOffsetY = -108;
   cam.manualPan = false;
 
@@ -140,13 +149,13 @@ export function openNpcDialogue(npc) {
     completeQuest(npc.completesQuest);
     if (npc.completesQuest === 'quest_gourd_msg') {
       justCompletedGourdMsg = true;
-      // Main-line delivery reward: unlock Bakaloan postcard + gudai_wine glossary + celebratory sparkles!
+      G.deliveryCtaLmId = 'bakaloan_village';
       unlockLandmark('bakaloan_village', false);
       if (!G.state.unlockedGlossary.includes('gudai_wine')) {
         G.state.unlockedGlossary.push('gudai_wine');
         saveState();
-        updateCountersUI();
       }
+      updateCountersUI();
       spawnInkSparkles(npc.gx, npc.gy);
       introCue.pendingDeliveryToast = true;
     }
@@ -154,6 +163,7 @@ export function openNpcDialogue(npc) {
   if (npc.questId && !G.state.acceptedQuests.includes(npc.questId) && !G.state.completedQuests.includes(npc.questId)) {
     G.state.acceptedQuests.push(npc.questId);
     saveState();
+    updateCountersUI();
     updateQuestPill();
     spawnInkSparkles(npc.gx, npc.gy);
   }
@@ -161,9 +171,18 @@ export function openNpcDialogue(npc) {
   const dlgs = npc.dialogues;
   const questDoneForNpc = (npc.questId && G.state.completedQuests.includes(npc.questId)) ||
                           (npc.completesQuest && G.state.completedQuests.includes(npc.completesQuest) && !justCompletedGourdMsg);
-  if (G.state.phase >= 2 && dlgs.phase2) G.activeDialogueLines = dlgs.phase2;
-  else if (questDoneForNpc && dlgs.phase1_quest_done) G.activeDialogueLines = dlgs.phase1_quest_done;
-  else G.activeDialogueLines = dlgs.phase1 || ['願祖靈保佑你一路平安。'];
+  if (G.briefingMode && npc.id === 'npc_ferry_hunter') {
+    // Q6: Concise 1-page Wanli Creek north-bank water-level card!
+    G.activeDialogueLines = [
+      '今天灣裏溪水勢平緩，暗泥卻深得很——把防水的鹿脂小葫蘆繫穩，點一下溪水就能踏上竹筏往南到目加溜灣社！'
+    ];
+  } else if (G.state.phase >= 2 && dlgs.phase2) {
+    G.activeDialogueLines = dlgs.phase2;
+  } else if (questDoneForNpc && dlgs.phase1_quest_done) {
+    G.activeDialogueLines = dlgs.phase1_quest_done;
+  } else {
+    G.activeDialogueLines = dlgs.phase1 || ['願祖靈保佑你一路平安。'];
+  }
   G.activeDialogueIndex = 0;
   renderDialogueUI();
   document.getElementById('dialogue-box').classList.add('show');
@@ -192,17 +211,30 @@ export function renderDialogueUI() {
     actions.appendChild(raceBtn);
   }
 
-  if (G.activeDialogueIndex < G.activeDialogueLines.length - 1) {
+  const isLastPage = G.activeDialogueIndex >= G.activeDialogueLines.length - 1;
+  if (!isLastPage) {
     const nextBtn = document.createElement('button');
     nextBtn.className = 'btn-paper primary';
     nextBtn.textContent = '下一句';
     nextBtn.onclick = () => { G.activeDialogueIndex++; renderDialogueUI(); };
     actions.appendChild(nextBtn);
+  } else if (G.deliveryCtaLmId) {
+    // Q8: Direct primary CTA button on Bakaloan delivery last page!
+    const lmId = G.deliveryCtaLmId;
+    const ctaBtn = document.createElement('button');
+    ctaBtn.className = 'btn-paper accent';
+    ctaBtn.textContent = '翻開 400 年前目加溜灣明信片';
+    ctaBtn.onclick = () => {
+      introCue.pendingDeliveryToast = false;
+      closeDialogue();
+      openChronicleModal('postcards', lmId, true);
+    };
+    actions.appendChild(ctaBtn);
   }
 
   const closeBtn = document.createElement('button');
-  closeBtn.className = 'btn-paper';
-  closeBtn.textContent = '收起';
+  closeBtn.className = G.briefingMode ? 'btn-paper primary' : 'btn-paper';
+  closeBtn.textContent = G.briefingMode ? '出發渡溪' : '收起';
   closeBtn.onclick = closeDialogue;
   actions.appendChild(closeBtn);
 }
@@ -212,13 +244,15 @@ export function closeDialogue() {
     G.activeNpc.bubbleSuppressUntil = G.elapsed + 8.0;
   }
   G.activeNpc = null;
+  G.briefingMode = false;
+  G.deliveryCtaLmId = null;
   cam.targetSafeOffsetY = 0;
   document.getElementById('dialogue-box').classList.remove('show');
   if (introCue.pendingDeliveryToast) {
     introCue.pendingDeliveryToast = false;
     showToast('口信送達目加溜灣社！已收錄「目加溜灣社」明信片與「姑待酒」→', () => {
-      openChronicleModal('postcards', 'bakaloan_village');
-    });
+      openChronicleModal('postcards', 'bakaloan_village', true);
+    }, 'high');
   }
 }
 
@@ -252,7 +286,7 @@ export function unlockLandmark(lmId, showNotify = true) {
     if (showNotify && lm) {
       showToast(`解鎖地標明信片：${lm.name}（點此翻看 400 年前 →）`, () => {
         openChronicleModal('postcards', lm.id);
-      });
+      }, 'high');
     }
   }
 }
@@ -346,6 +380,11 @@ export function updateCountersUI() {
   document.getElementById('tab-postcards').textContent = `地標明信片 (${G.state.unlockedLandmarks.length}/${lmTotal})`;
   document.getElementById('tab-glossary').textContent = `田野辭典 (${G.state.unlockedGlossary.length}/${glTotal})`;
 
+  // Decision A1: Lower-left circular carry-item gourd badge visible while carrying Elder's gourd message!
+  const carryingGourd = G.state.acceptedQuests.includes('quest_gourd_msg') && !G.state.completedQuests.includes('quest_gourd_msg');
+  const carryEl = document.getElementById('carry-badge');
+  if (carryEl) carryEl.classList.toggle('show', carryingGourd);
+
   const phasePill = document.getElementById('phase-pill');
   if (G.tracingMode) {
     phasePill.textContent = '硫酸紙透視中';
@@ -368,13 +407,38 @@ export function initDialogueBindings() {
     }
   });
 
+  const carryEl = document.getElementById('carry-badge');
+  if (carryEl) {
+    carryEl.addEventListener('click', () => {
+      emitAudioEvent('sfx_ui_tap', { target: 'carry_gourd' });
+      openGlossaryNote('gourd', false);
+    });
+  }
+
   document.getElementById('quest-pill').addEventListener('click', () => {
+    if (G.tracingMode) {
+      G.tracingMode = false;
+      document.getElementById('btn-tracing').classList.remove('active');
+      updateCountersUI();
+    }
     const q = getActiveQuest();
     if (q) {
       cam.manualPan = false;
+      // Q2: When carrying Elder's gourd message on north bank of Wanli Creek, walk to north-bank ferry and STOP for manual raft crossing!
+      if (q.id === 'quest_gourd_msg' && (player.gx + player.gy) < 103) {
+        const hunter = G.WORLD && G.WORLD.npcs.find(n => n.id === 'npc_ferry_hunter');
+        if (hunter) {
+          const sp = getNpcStandPoint(hunter);
+          G.pendingNpcDialogue = null;
+          setPlayerDestination(sp.gx, sp.gy);
+          showToast('麻達走向灣裏溪北岸渡口，到岸後可親手撐筏渡溪！');
+          return;
+        }
+      }
       const targetNpc = G.WORLD && q.target ? G.WORLD.npcs.find(n => n.id === q.target) : null;
       if (targetNpc) {
         const sp = getNpcStandPoint(targetNpc);
+        G.pendingNpcDialogue = targetNpc;
         setPlayerDestination(sp.gx, sp.gy);
       } else {
         setPlayerDestination(q.targetGx, q.targetGy);
@@ -383,9 +447,10 @@ export function initDialogueBindings() {
       return;
     }
     const elder = G.WORLD && G.WORLD.npcs.find(n => n.id === 'npc_elder');
-    if (elder) {
+    if (elder && !G.state.completedQuests.includes('quest_gourd_msg')) {
       cam.manualPan = false;
       const sp = getNpcStandPoint(elder);
+      G.pendingNpcDialogue = elder;
       setPlayerDestination(sp.gx, sp.gy);
       showToast('麻達走向公廨前的麻豆社長老');
     }

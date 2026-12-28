@@ -5,7 +5,7 @@
 // plus reserved `parts` slot (head/body/legs/tail) for future split-part PNGs.
 // ============================================================
 export const ANIM_CONFIG = {
-  breathAmpMax: 0.032,    // Strictly <= 2% foot-anchored scaleY (zero uniform zoom!)
+  breathAmpMax: 0.018,    // Strictly <= 1.8% Cozy Grove foot-anchored scaleY (zero uniform zoom!)
   dampReturnSec: 0.15,    // ~0.15s critically-damped return to neutral when stopping
   dampTau: 0.05,          // 1 - exp(-0.15 / 0.05) = 95% settled in 0.15s
   flipSpeed: 15.0,        // Paper-Mario card-flip angular speed
@@ -24,12 +24,13 @@ export class CharacterAnimator {
     this.phaseOffset = opts.phaseOffset ?? Math.random() * Math.PI * 2;
     this.stepFreq = opts.stepFreq ?? ANIM_CONFIG.stepFreqMada;
     this.breathFreq = opts.breathFreq ?? 2.35;
-    this.breathAmp = Math.min(ANIM_CONFIG.breathAmpMax, opts.breathAmp ?? 0.017);
-    this.bobAmp = opts.bobAmp ?? 4.6;
-    this.leanAmp = opts.leanAmp ?? 0.065;
-    this.squashAmp = opts.squashAmp ?? 0.024;
-    // Reserved split-part rig slots for future multi-PNG cutout assets
+    this.breathAmp = Math.min(ANIM_CONFIG.breathAmpMax, opts.breathAmp ?? 0.015);
+    this.bobAmp = opts.bobAmp ?? 4.2;
+    this.leanAmp = opts.leanAmp ?? 0.055;
+    this.squashAmp = opts.squashAmp ?? 0.02;
+    // Reserved split-part rig & sprite-sheet frame slots for future Flow green/blue-screen sheets
     this.parts = { head: null, body: null, legs: null, tail: null, ...(opts.parts || {}) };
+    this.sheetSlot = { key: null, frameIdx: 0, timer: 0 };
 
     this.moveBlend = 0;
     this.waveBlend = 0;
@@ -39,7 +40,27 @@ export class CharacterAnimator {
     this.landingSquash = 0;
     this.clock = this.phaseOffset;
 
-    this.pose = { scaleX: this.dir, scaleY: 1, yOffsetPx: 0, tiltRad: 0, walkPhase: 0, moveBlend: 0 };
+    this.pose = { scaleX: this.dir, scaleY: 1, yOffsetPx: 0, tiltRad: 0, walkPhase: 0, moveBlend: 0, frameIdx: 0 };
+  }
+
+  advanceSheetFrame(dt, sheetInfo) {
+    if (!sheetInfo || !sheetInfo.frames || sheetInfo.frames <= 1) {
+      this.sheetSlot.frameIdx = 0;
+      return 0;
+    }
+    const fps = sheetInfo.fps || 10;
+    this.sheetSlot.timer += dt;
+    const step = 1 / Math.max(1, fps);
+    if (this.sheetSlot.timer >= step) {
+      const adv = Math.floor(this.sheetSlot.timer / step);
+      this.sheetSlot.timer -= adv * step;
+      if (sheetInfo.loop !== false) {
+        this.sheetSlot.frameIdx = (this.sheetSlot.frameIdx + adv) % sheetInfo.frames;
+      } else {
+        this.sheetSlot.frameIdx = Math.min(sheetInfo.frames - 1, this.sheetSlot.frameIdx + adv);
+      }
+    }
+    return this.sheetSlot.frameIdx;
   }
 
   update(dt, opts = {}) {
@@ -48,8 +69,10 @@ export class CharacterAnimator {
     if (opts.dir === 1 || opts.dir === -1) this.dir = opts.dir;
     const burst = opts.burst || 0;
     const speedRatio = opts.speedRatio ?? 1;
+    const emotion = opts.emotion || 'normal'; // 'normal' | 'curious' | 'happy'
 
     this.clock += dt;
+    if (opts.sheetInfo) this.advanceSheetFrame(dt, opts.sheetInfo);
 
     // 0.15s smooth exponential damping (zero instant pops!)
     const damp = 1 - Math.exp(-dt / ANIM_CONFIG.dampTau);
@@ -68,7 +91,6 @@ export class CharacterAnimator {
     this.flipScaleX += (this.dir - this.flipScaleX) * Math.min(1, dt * ANIM_CONFIG.flipSpeed);
     if (Math.abs(this.flipScaleX) < 0.14) this.flipScaleX = this.dir >= 0 ? 0.14 : -0.14;
 
-    // Advance stride phase & trigger footfall squash + dust on step contact
     if (this.moveBlend > 0.05) {
       const freq = this.stepFreq * (0.75 + 0.25 * speedRatio) + burst * 8.0;
       this.walkPhase += dt * freq * Math.max(0.25, this.moveBlend);
@@ -79,7 +101,6 @@ export class CharacterAnimator {
       }
       this.prevStepSign = curSign;
     } else {
-      // Smoothly relax walkPhase sin toward 0 when settled
       const rem = this.walkPhase % Math.PI;
       if (rem > 0.01 && rem < Math.PI - 0.01) {
         this.walkPhase += (rem < Math.PI / 2 ? -rem : Math.PI - rem) * damp;
@@ -90,36 +111,37 @@ export class CharacterAnimator {
     const idleWeight = Math.max(0, 1 - this.moveBlend - this.raftBlend);
     const stride = Math.sin(this.walkPhase);
 
-    // Foot-anchored breathing: scaleY ONLY, strictly <= 2% (0.018), NEVER uniform scaleX zoom!
-    const breathY = Math.sin(this.clock * this.breathFreq) * this.breathAmp * (idleWeight + this.raftBlend * 0.75);
-    const footSquashY = (-this.landingSquash * this.squashAmp + Math.abs(stride) * (this.squashAmp * 0.85)) * this.moveBlend;
+    // Foot-anchored Cozy Grove breathing: scaleY ONLY, strictly <= 1.8% (NEVER uniform scaleX zoom!)
+    const breathY = Math.sin(this.clock * this.breathFreq) * this.breathAmp * (idleWeight + this.raftBlend * 0.7);
+    const footSquashY = (-this.landingSquash * this.squashAmp + Math.abs(stride) * (this.squashAmp * 0.8)) * this.moveBlend;
     const scaleY = 1 + breathY + footSquashY;
 
-    // Subtle footfall width compensation ONLY during active foot impact (0 in idle so zero uniform scaling!)
-    const impactStretchX = 1 + this.landingSquash * 0.018 * this.moveBlend;
-    const scaleX = this.flipScaleX * impactStretchX * (1 + Math.sin(this.clock * this.breathFreq) * 0.014 * idleWeight);
+    // Subtle footfall width compensation ONLY during active foot impact (zero idle scaleX zoom!)
+    const impactStretchX = 1 + this.landingSquash * 0.016 * this.moveBlend;
+    const scaleX = this.flipScaleX * impactStretchX;
 
-    // Gait bounce + wave beckoning nod + calm raft water bob
+    // Gait bounce + wave beckoning nod + calm raft water bob + dog emotion micro-motions
     const moveBob = -Math.abs(stride) * (this.bobAmp + burst * 2.6) * this.moveBlend;
     const waveBob = -Math.abs(Math.sin(this.clock * ANIM_CONFIG.waveFreqNpc)) * 2.0 * this.waveBlend;
-    const raftBob = Math.sin(this.clock * 2.3) * 2.4 * this.raftBlend;
-    const yOffsetPx = moveBob + waveBob + raftBob;
+    const raftBob = Math.sin(this.clock * 2.3) * 2.2 * this.raftBlend;
+    const happyHop = emotion === 'happy' ? -Math.abs(Math.sin(this.clock * 11.5)) * 5.2 * idleWeight : 0;
+    const yOffsetPx = moveBob + waveBob + raftBob + happyHop;
 
-    // Forward movement lean + warm beckoning sway + gentle raft roll
-    const moveLean = (stride * this.leanAmp + 0.018 * this.moveBlend) * this.dir * this.moveBlend;
-    const waveTilt = Math.sin(this.clock * ANIM_CONFIG.waveFreqNpc) * 0.06 * this.waveBlend;
-    const idleSway = Math.sin(this.clock * 1.45) * 0.01 * idleWeight * (1 - this.waveBlend);
-    const raftTilt = Math.sin(this.clock * 1.75) * 0.026 * this.raftBlend;
-    const tiltRad = moveLean + waveTilt + idleSway + raftTilt;
+    const moveLean = (stride * this.leanAmp + 0.016 * this.moveBlend) * this.dir * this.moveBlend;
+    const waveTilt = Math.sin(this.clock * ANIM_CONFIG.waveFreqNpc) * 0.055 * this.waveBlend;
+    const idleSway = Math.sin(this.clock * 1.45) * 0.009 * idleWeight * (1 - this.waveBlend);
+    const raftTilt = Math.sin(this.clock * 1.75) * 0.024 * this.raftBlend;
+    const curiousTilt = emotion === 'curious' ? Math.sin(this.clock * 4.2) * 0.065 * idleWeight : 0;
+    const tiltRad = moveLean + waveTilt + idleSway + raftTilt + curiousTilt;
 
     this.pose = { scaleX, scaleY, yOffsetPx, tiltRad, walkPhase: this.walkPhase, moveBlend: this.moveBlend,
       warpPhase: this.walkPhase, warpAmp: this.moveBlend, clock: this.clock,
-      breathPhase: this.clock * this.breathFreq, idleWeight, waveBlend: this.waveBlend, raftBlend: this.raftBlend };
+      breathPhase: this.clock * this.breathFreq, idleWeight, waveBlend: this.waveBlend, raftBlend: this.raftBlend,
+      emotion, frameIdx: this.sheetSlot.frameIdx };
     return this.pose;
   }
 
   getPartTransform(partName) {
-    // Hook ready for split-part PNG animation (head/body/legs/tail)
     const p = this.pose;
     if (partName === 'head') return { tiltRad: p.tiltRad * 1.25, yOffsetPx: p.yOffsetPx * 1.1 };
     if (partName === 'tail') return { tiltRad: Math.sin(this.clock * 9.5) * (0.18 + 0.14 * p.moveBlend) };

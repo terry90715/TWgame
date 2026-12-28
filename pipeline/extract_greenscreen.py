@@ -60,6 +60,8 @@ def probe_video_info(video_path: Path) -> tuple[float, float]:
 def extract_raw_frames(
     input_path: Path,
     target_frames: int,
+    start_sec: float = 0.0,
+    end_sec: float = 0.0,
     trim_start: float = 0.0,
     trim_end: float = 0.0,
 ) -> list[Image.Image]:
@@ -77,11 +79,16 @@ def extract_raw_frames(
         raise RuntimeError("找不到 ffmpeg，請先安裝 ffmpeg 後再執行影片拆幀。")
 
     duration, src_fps = probe_video_info(input_path)
-    eff_start = max(0.0, trim_start)
-    eff_end = max(eff_start + 0.05, duration - max(0.0, trim_end)) if duration > 0 else 0.0
-    eff_dur = max(0.05, eff_end - eff_start) if duration > 0 else 0.0
+    eff_start = max(0.0, start_sec if start_sec > 0 else trim_start)
+    if end_sec > 0:
+        eff_end = min(duration, end_sec) if duration > 0 else end_sec
+    elif duration > 0:
+        eff_end = max(eff_start + 0.05, duration - max(0.0, trim_end))
+    else:
+        eff_end = 0.0
+    eff_dur = max(0.05, eff_end - eff_start) if eff_end > eff_start else 0.0
 
-    # Sample slightly denser if dedup is enabled; exact count via fps filter
+    # Sample slightly denser so dedup_loop can cleanly trim duplicate closing frame
     sample_fps = max(1.0, (target_frames + 1) / eff_dur) if eff_dur > 0 else min(src_fps, 12.0)
 
     with tempfile.TemporaryDirectory(prefix="twgame_gs_") as tmpdir:
@@ -90,7 +97,7 @@ def extract_raw_frames(
         if eff_start > 0:
             cmd += ["-ss", f"{eff_start:.3f}"]
         cmd += ["-i", str(input_path)]
-        if eff_dur > 0 and trim_end > 0:
+        if eff_dur > 0 and (end_sec > 0 or trim_end > 0):
             cmd += ["-t", f"{eff_dur:.3f}"]
         cmd += ["-vf", f"fps={sample_fps:.4f}", out_pat]
         subprocess.run(cmd, check=True)
@@ -98,8 +105,7 @@ def extract_raw_frames(
         extracted = sorted(Path(tmpdir).glob("frame_*.png"))
         if not extracted:
             raise RuntimeError(f"ffmpeg 無法從影片抽出任何影格：{input_path}")
-        imgs = [Image.open(p).convert("RGB") for p in extracted]
-        return imgs
+        return [Image.open(p).convert("RGB") for p in extracted]
 
 
 def detect_key_mode(frame_rgb: np.ndarray, requested: str) -> tuple[str, np.ndarray]:
@@ -245,18 +251,25 @@ def chroma_key_and_despill(
     alpha[alpha < 18.0] = 0.0
 
     # Pen-Ink Despill on edge halo (3px border around keyed area)
+    # Neutral-metal safe: avoids shifting gray spearhead to warm yellow or leaving magenta fringe!
     despill_zone = _dilate_bool(alpha < 245.0, iters=2) & (alpha > 0.0)
     if key_mode == "green":
         limit = np.maximum(r, b)
         spill = np.maximum(0.0, g - limit)
         g = np.where(despill_zone, g - spill * despill, g)
-        # Preserve crisp dark ink tone where pen outline picked up green luminance
         dark_ink = despill_zone & (limit < 72.0) & (spill > 8.0)
         g = np.where(dark_ink, np.minimum(g, limit * 0.98), g)
     elif key_mode == "blue":
         limit = np.maximum(r, g)
         spill = np.maximum(0.0, b - limit)
-        b = np.where(despill_zone, b - spill * despill, b)
+        # Protect neutral gray steel spearhead (low R-G diff, high brightness): clamp softly toward neutral avg
+        avg_rg = (r + g) * 0.5
+        is_neutral_gray = (np.abs(r - g) < 16.0) & (avg_rg > 95.0)
+        target_b = np.where(is_neutral_gray, avg_rg, limit)
+        b = np.where(despill_zone, b - np.maximum(0.0, b - target_b) * despill, b)
+        # Prevent magenta halo when blue drops slightly below red on anti-aliased rims
+        mag_rim = despill_zone & (alpha < 210.0) & ((r - g) > 22.0) & ((b - g) > 10.0)
+        r = np.where(mag_rim, r - (r - g) * 0.35 * despill, r)
         dark_ink = despill_zone & (limit < 72.0) & (spill > 8.0)
         b = np.where(dark_ink, np.minimum(b, limit * 0.98), b)
     elif key_mode == "magenta":
@@ -267,8 +280,6 @@ def chroma_key_and_despill(
     # Un-premultiply faint backdrop color from semi-transparent anti-aliased rim pixels
     a_norm = alpha / 255.0
     semi = (a_norm > 0.08) & (a_norm < 0.88)
-    for ch, bg_c in ((r, bg_rgb[0]), (g, bg_rgb[1]), (b, bg_rgb[2])):
-        pass
     if key_mode in ("green", "blue", "magenta"):
         r = np.where(semi, np.clip((r - bg_rgb[0] * (1.0 - a_norm) * 0.55) / np.maximum(a_norm, 0.25), 0, 255), r)
         g = np.where(semi, np.clip((g - bg_rgb[1] * (1.0 - a_norm) * 0.55) / np.maximum(a_norm, 0.25), 0, 255), g)
@@ -281,7 +292,6 @@ def chroma_key_and_despill(
         np.clip(alpha, 0, 255).astype(np.uint8),
     ], axis=2)
 
-    # Remove tiny isolated compression specks (< 25 px) outside main body
     fg = out[:, :, 3] >= 30
     if fg.any():
         out = _remove_tiny_specks(out, min_area=25)
@@ -293,7 +303,6 @@ def _remove_tiny_specks(arr: np.ndarray, min_area: int = 25) -> np.ndarray:
     h, w, _ = arr.shape
     fg = arr[:, :, 3] >= 30
     vis = np.zeros((h, w), dtype=bool)
-    # Downscale check skipped; quick BFS only on foreground pixels
     ys, xs = np.nonzero(fg)
     for y0, x0 in zip(ys.tolist(), xs.tolist()):
         if vis[y0, x0]:
@@ -335,17 +344,23 @@ def deduplicate_and_select_frames(
 
 def align_and_pack_frames(
     keyed_frames: list[Image.Image],
-    target_height: int = 160,
+    target_height: int = 256,
     anchor_x: float = 0.5,
     anchor_y: float = 0.92,
-    pad: int = 6,
+    pad_x_ratio: float = 0.12,
+    pad_y: int = 10,
+    flip_x: bool = False,
 ) -> tuple[list[Image.Image], Image.Image, dict]:
     """
-    Align every frame to an identical foot-center anchor and consistent character pixel height.
-    Returns (aligned_frames, horizontal_sheet, metrics_dict).
+    Align every frame using a FULL-SEQUENCE UNION BOUNDING BOX + 12% horizontal safe margin
+    (so swinging arms & bamboo spear tips NEVER clip!) and consistent Retina cell height (~256px).
     """
+    work_frames = [im.transpose(Image.Transpose.FLIP_LEFT_RIGHT) for im in keyed_frames] if flip_x else keyed_frames
+
     measurements = []
-    for im in keyed_frames:
+    union_x0, union_y0 = 10**9, 10**9
+    union_x1, union_y1 = -1, -1
+    for im in work_frames:
         arr = np.array(im)
         mask = arr[:, :, 3] >= 40
         if not mask.any():
@@ -353,33 +368,33 @@ def align_and_pack_frames(
         ys, xs = np.nonzero(mask)
         y0, y1 = int(ys.min()), int(ys.max())
         x0, x1 = int(xs.min()), int(xs.max())
+        union_x0, union_y0 = min(union_x0, x0), min(union_y0, y0)
+        union_x1, union_y1 = max(union_x1, x1), max(union_y1, y1)
         char_h = max(1, y1 - y0 + 1)
-        # Foot horizontal center from bottom 14% of opaque pixels (resists swinging spear/tail drift!)
         foot_band_y = y1 - max(4, int(char_h * 0.14))
         foot_xs = xs[ys >= foot_band_y]
         foot_cx = float(np.median(foot_xs)) if len(foot_xs) > 0 else (x0 + x1) * 0.5
         measurements.append((x0, y0, x1, y1, char_h, foot_cx))
 
-    # Lock unified scale using median character height across frames so height stays 100% consistent!
-    median_h = float(np.median([m[4] for m in measurements]))
-    usable_h = max(32, int(round(target_height * anchor_y)) - pad)
-    scale = usable_h / median_h
+    # Scale from union height so every frame (including raised spear tips) fits cleanly inside Retina cell!
+    union_h = max(1, union_y1 - union_y0 + 1)
+    usable_h = max(48, int(round(target_height * anchor_y)) - pad_y)
+    scale = usable_h / union_h
 
-    # Determine unified cell width/height that fits ALL frames around foot_cx without clipping
+    # Full-sequence union horizontal reach relative to each frame's foot center + 12% safe margin!
     max_left = 0.0
     max_right = 0.0
     max_above = 0.0
-    max_below = 0.0
     for (x0, y0, x1, y1, _ch, foot_cx) in measurements:
-        max_left = max(max_left, (foot_cx - x0) * scale)
-        max_right = max(max_right, (x1 - foot_cx) * scale)
-        max_above = max(max_above, (y1 - y0) * scale)
-        max_below = max(max_below, 0.0)
+        max_left = max(max_left, (foot_cx - min(x0, union_x0)) * scale)
+        max_right = max(max_right, (max(x1, union_x1) - foot_cx) * scale)
+        max_above = max(max_above, (y1 - min(y0, union_y0)) * scale)
 
-    half_w = int(np.ceil(max(max_left, max_right))) + pad
-    cell_w = max(32, half_w * 2)
-    # Keep foot at exact anchor_y inside cell_h
-    cell_h = max(target_height, int(np.ceil((max_above + pad) / anchor_y)))
+    union_w_scaled = (union_x1 - union_x0 + 1) * scale
+    safe_pad_x = max(10, int(np.ceil(union_w_scaled * pad_x_ratio)))
+    half_w = int(np.ceil(max(max_left, max_right))) + safe_pad_x
+    cell_w = max(48, half_w * 2)
+    cell_h = max(target_height, int(np.ceil((max_above + pad_y) / anchor_y)))
     if cell_w % 2 != 0:
         cell_w += 1
     if cell_h % 2 != 0:
@@ -389,13 +404,12 @@ def align_and_pack_frames(
     foot_target_y = int(round(cell_h * anchor_y))
 
     aligned = []
-    for im, (x0, y0, x1, y1, _ch, foot_cx) in zip(keyed_frames, measurements):
+    for im, (x0, y0, x1, y1, _ch, foot_cx) in zip(work_frames, measurements):
         crop = im.crop((x0, y0, x1 + 1, y1 + 1))
         nw = max(1, int(round(crop.width * scale)))
         nh = max(1, int(round(crop.height * scale)))
         resized = crop.resize((nw, nh), Image.Resampling.LANCZOS)
 
-        # Clean very faint resize fringe
         rarr = np.array(resized)
         rarr[:, :, 3] = np.where(rarr[:, :, 3] < 16, 0, rarr[:, :, 3])
         resized = Image.fromarray(rarr, "RGBA")
@@ -439,13 +453,13 @@ def save_inspection_preview(
     anchor_x: float,
     anchor_y: float,
 ) -> None:
-    """Save a checkerboard strip + 3x zoomed edge-inspection panel (checkerboard + vellum)."""
+    """Save a checkerboard strip + 2x/3x zoomed edge-inspection panel (checkerboard + vellum)."""
     n = len(aligned)
     cw, ch = aligned[0].size
     pad = 14
     header_h = 30
     strip_w = max(560, n * (cw + pad) + pad)
-    zoom = 3
+    zoom = 2 if ch >= 220 else 3
     zoom_w, zoom_h = cw * zoom, ch * zoom
     total_w = max(strip_w, zoom_w * 3 + pad * 4)
     total_h = header_h + ch + 34 + header_h + zoom_h + pad * 2
@@ -458,32 +472,30 @@ def save_inspection_preview(
         fill=(30, 27, 24),
     )
 
-    # Top row: all frames on checkerboard with anchor crosshair
     for i, frame in enumerate(aligned):
         x = pad + i * (cw + pad)
         y = header_h
-        chk = make_checkerboard(cw, ch, sq=8).convert("RGBA")
+        chk = make_checkerboard(cw, ch, sq=10).convert("RGBA")
         chk.alpha_composite(frame)
         canvas.paste(chk.convert("RGB"), (x, y))
         draw.rectangle([x, y, x + cw - 1, y + ch - 1], outline=(140, 128, 110), width=1)
         ax = x + int(round(cw * anchor_x))
         ay = y + int(round(ch * anchor_y))
-        draw.line([(ax - 7, ay), (ax + 7, ay)], fill=(200, 45, 35), width=1)
-        draw.line([(ax, ay - 7), (ax, ay + 7)], fill=(200, 45, 35), width=1)
+        draw.line([(ax - 8, ay), (ax + 8, ay)], fill=(200, 45, 35), width=2)
+        draw.line([(ax, ay - 8), (ax, ay + 8)], fill=(200, 45, 35), width=2)
         draw.text((x + 4, y + ch + 4), f"#{i + 1}", fill=(60, 52, 44))
 
-    # Bottom row: 3x zoomed edge checks (Frame #1 on checkerboard, Frame #1 on vellum, Mid-frame on checkerboard)
     z_top = header_h + ch + 34
     draw.text(
         (pad, z_top + 6),
-        "3x Edge & Despill Inspection (Verify crisp #1E1B18 pen ink, zero green/blue fringe):",
+        f"{zoom}x Edge & Despill Inspection (Verify crisp #1E1B18 pen ink, zero green/blue/magenta fringe):",
         fill=(30, 27, 24),
     )
     mid_idx = n // 2
     panels = [
-        ("Frame #1 (3x Checkerboard)", aligned[0], True),
-        ("Frame #1 (3x Vellum #EFEAD8)", aligned[0], False),
-        (f"Frame #{mid_idx + 1} (3x Checkerboard)", aligned[mid_idx], True),
+        (f"Frame #1 ({zoom}x Checkerboard)", aligned[0], True),
+        (f"Frame #1 ({zoom}x Vellum #EFEAD8)", aligned[0], False),
+        (f"Frame #{mid_idx + 1} ({zoom}x Checkerboard)", aligned[mid_idx], True),
     ]
     for p_idx, (label, fr, use_chk) in enumerate(panels):
         px = pad + p_idx * (zoom_w + pad)
@@ -503,21 +515,22 @@ def save_loop_gif(
     aligned: list[Image.Image],
     out_path: Path,
     fps: int = 10,
-    scale: int = 2,
+    scale: int = 1,
     anchor_x: float = 0.5,
     anchor_y: float = 0.92,
 ) -> None:
     """Save looping preview GIF on warm vellum background with soft ground shadow."""
     cw, ch = aligned[0].size
-    gw, gh = cw * scale + 48, ch * scale + 48
+    eff_scale = scale if ch >= 220 else max(scale, 2)
+    gw, gh = cw * eff_scale + 48, ch * eff_scale + 48
     gif_frames = []
     for fr in aligned:
         bg = Image.new("RGBA", (gw, gh), (239, 234, 216, 255))
         draw = ImageDraw.Draw(bg)
         cx = gw // 2
-        cy = 24 + int(round(ch * scale * anchor_y))
-        draw.ellipse([cx - int(cw * scale * 0.28), cy - 7, cx + int(cw * scale * 0.28), cy + 7], fill=(176, 166, 146, 120))
-        scaled = fr.resize((cw * scale, ch * scale), Image.Resampling.NEAREST)
+        cy = 24 + int(round(ch * eff_scale * anchor_y))
+        draw.ellipse([cx - int(cw * eff_scale * 0.28), cy - 7, cx + int(cw * eff_scale * 0.28), cy + 7], fill=(176, 166, 146, 120))
+        scaled = fr.resize((cw * eff_scale, ch * eff_scale), Image.Resampling.NEAREST)
         bg.alpha_composite(scaled, (24, 24))
         gif_frames.append(bg.convert("P", palette=Image.Palette.ADAPTIVE, colors=255))
     out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -540,12 +553,14 @@ def register_manifest(
     fps: int,
     loop: bool,
     display_h: int,
+    facing: str,
 ) -> None:
     manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
     display_w = int(round(display_h * (metrics["frameW"] / max(1, metrics["frameH"]))))
     manifest.setdefault("sprites", {})[sprite_id] = {
         "src": rel_src,
         "action": action,
+        "facing": facing,
         "frames": metrics["frames"],
         "fps": fps,
         "loop": loop,
@@ -560,7 +575,7 @@ def register_manifest(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="綠幕／藍幕影片去背、去溢色並拆解對齊為遊戲精靈表")
+    parser = argparse.ArgumentParser(description="綠幕／藍幕影片去背、去溢色並拆解對齊為 Retina 精靈表")
     parser.add_argument("--input", required=True, help="輸入綠幕／藍幕影片路徑（.mp4/.mov/.webm）或影格資料夾")
     parser.add_argument("--id", required=True, help="輸出動畫素材 ID（例如 mada_walk、dog_trot）")
     parser.add_argument("--action", default="move", choices=["idle", "move", "wave", "raft"], help="動畫狀態分類")
@@ -569,18 +584,23 @@ def main() -> None:
     parser.add_argument("--fps", type=int, default=10, help="目標播放影格率（預設 10）")
     parser.add_argument("--loop", action="store_true", default=True, help="是否循環播放（預設 True）")
     parser.add_argument("--no-dedup", action="store_true", help="停用自動去除重複尾幀")
-    parser.add_argument("--trim-start", type=float, default=0.0, help="略過片頭秒數")
-    parser.add_argument("--trim-end", type=float, default=0.0, help="略過片尾秒數")
+    parser.add_argument("--start-sec", type=float, default=0.0, help="指定擷取起始秒數（精準只切單一左右步循環）")
+    parser.add_argument("--end-sec", type=float, default=0.0, help="指定擷取結束秒數（0 表示至片尾）")
+    parser.add_argument("--trim-start", type=float, default=0.0, help="略過片頭秒數（未設 --start-sec 時生效）")
+    parser.add_argument("--trim-end", type=float, default=0.0, help="略過片尾秒數（未設 --end-sec 時生效）")
     parser.add_argument("--key-low", type=float, default=42.0, help="色鍵羽化下限（預設 42）")
     parser.add_argument("--key-high", type=float, default=95.0, help="色鍵完全透明上限（預設 95）")
-    parser.add_argument("--despill", type=float, default=0.88, help="去溢色強度 0~1（預設 0.88）")
-    parser.add_argument("--max-height", type=int, default=160, help="統一角色影格畫素高度（預設 160）")
+    parser.add_argument("--despill", type=float, default=0.88, help="去溢色強度 0~1（預設 0.88，防洋紅邊與灰矛頭變色）")
+    parser.add_argument("--max-height", type=int, default=256, help="統一角色影格 Retina 畫素高度（預設 256）")
+    parser.add_argument("--pad-ratio", type=float, default=0.12, help="聯合框左右安全留白比例（預設 0.12，防切竹矛尖）")
     parser.add_argument("--anchor-x", type=float, default=0.5, help="腳底水平錨點（預設 0.5）")
     parser.add_argument("--anchor-y", type=float, default=0.92, help="腳底垂直錨點（預設 0.92）")
     parser.add_argument("--display-h", type=int, default=58, help="manifest 顯示高度 displayH（預設 58）")
+    parser.add_argument("--facing", default="right", choices=["right", "left"], help="輸出精靈表角色朝向（預設 right）")
+    parser.add_argument("--flip-x", action="store_true", help="拆幀時水平翻轉（例如將預設朝左黑土狗統一翻轉為朝右）")
     parser.add_argument("--out-sheet", help="精靈表輸出路徑（預設 assets/sprites/<id>_sheet.png）")
     parser.add_argument("--save-frames", action="store_true", help="額外輸出獨立影格 PNG（<id>_1.png..N.png）")
-    parser.add_argument("--preview-out", help="棋盤格＋3× 放大目檢圖輸出路徑（預設 assets/raw/<id>_preview.png）")
+    parser.add_argument("--preview-out", help="棋盤格＋放大目檢圖輸出路徑（預設 assets/raw/<id>_preview.png）")
     parser.add_argument("--gif-out", help="循環預覽 GIF 輸出路徑（預設 assets/raw/<id>_loop.gif）")
     parser.add_argument("--register", action="store_true", help="寫入 assets/manifest.json（正式入庫才加此旗標）")
     args = parser.parse_args()
@@ -590,24 +610,28 @@ def main() -> None:
         print(f"錯誤：找不到輸入路徑 {inp}", file=sys.stderr)
         sys.exit(1)
 
-    raw_frames = extract_raw_frames(inp, args.frames, args.trim_start, args.trim_end)
+    raw_frames = extract_raw_frames(inp, args.frames, args.start_sec, args.end_sec, args.trim_start, args.trim_end)
     key_mode, bg_rgb = detect_key_mode(np.array(raw_frames[0], dtype=np.float32), args.key_color)
-    print(f"[1/4] 抽出 {len(raw_frames)} 幀 | 偵測色鍵={key_mode} | 邊緣中位數 RGB={bg_rgb.astype(int).tolist()}")
+    seg_msg = f" [{args.start_sec:.2f}s..{args.end_sec:.2f}s]" if args.end_sec > 0 or args.start_sec > 0 else ""
+    print(f"[1/4] 抽出 {len(raw_frames)} 幀{seg_msg} | 偵測色鍵={key_mode} | 邊緣中位數 RGB={bg_rgb.astype(int).tolist()}")
 
     keyed = [
         chroma_key_and_despill(fr, key_mode, bg_rgb, args.key_low, args.key_high, args.despill)
         for fr in raw_frames
     ]
     selected = deduplicate_and_select_frames(keyed, args.frames, dedup_loop=not args.no_dedup)
-    print(f"[2/4] 去背＋去溢色完成，精選 {len(selected)} 幀循環序列")
+    print(f"[2/4] 去背＋去溢色完成（despill={args.despill}），精選 {len(selected)} 幀循環序列")
 
     aligned, sheet, metrics = align_and_pack_frames(
         selected,
         target_height=args.max_height,
         anchor_x=args.anchor_x,
         anchor_y=args.anchor_y,
+        pad_x_ratio=args.pad_ratio,
+        flip_x=args.flip_x,
     )
-    print(f"[3/4] 腳底錨點對齊完成：單格 {metrics['frameW']}x{metrics['frameH']}，精靈表 {sheet.width}x{sheet.height}")
+    eff_facing = ("right" if args.facing == "left" else "left") if args.flip_x else args.facing
+    print(f"[3/4] 聯合框＋腳底錨點對齊完成：單格 {metrics['frameW']}x{metrics['frameH']}（facing={eff_facing}），精靈表 {sheet.width}x{sheet.height}")
 
     out_sheet = Path(args.out_sheet) if args.out_sheet else (SPRITES_DIR / f"{args.id}_sheet.png")
     out_sheet.parent.mkdir(parents=True, exist_ok=True)
@@ -621,13 +645,13 @@ def main() -> None:
     save_inspection_preview(aligned, preview_path, args.id, key_mode, args.anchor_x, args.anchor_y)
 
     gif_path = Path(args.gif_out) if args.gif_out else (ROOT / "assets" / "raw" / f"{args.id}_loop.gif")
-    save_loop_gif(aligned, gif_path, fps=args.fps, scale=2, anchor_x=args.anchor_x, anchor_y=args.anchor_y)
+    save_loop_gif(aligned, gif_path, fps=args.fps, scale=1, anchor_x=args.anchor_x, anchor_y=args.anchor_y)
     print(f"[4/4] 已輸出：\n  精靈表：{out_sheet}\n  目檢圖：{preview_path}\n  預覽GIF：{gif_path}")
 
     if args.register:
         rel_src = str(out_sheet.relative_to(ROOT)) if out_sheet.is_relative_to(ROOT) else str(out_sheet)
-        register_manifest(args.id, rel_src, args.action, metrics, args.fps, args.loop, args.display_h)
-        print(f"  已登記至 {MANIFEST_PATH}（id={args.id}, action={args.action}, frames={metrics['frames']}, fps={args.fps}）")
+        register_manifest(args.id, rel_src, args.action, metrics, args.fps, args.loop, args.display_h, eff_facing)
+        print(f"  已登記至 {MANIFEST_PATH}（id={args.id}, action={args.action}, facing={eff_facing}, frames={metrics['frames']}, fps={args.fps}）")
 
 
 if __name__ == "__main__":

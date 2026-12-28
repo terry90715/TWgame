@@ -75,8 +75,19 @@ export function resolveBuildingCollision(ent) {
     const dx = ent.gx - o.gx, dy = ent.gy - o.gy;
     if (Math.abs(dx) < rx && Math.abs(dy) < ry) {
       const pushX = rx - Math.abs(dx), pushY = ry - Math.abs(dy);
-      if (pushX < pushY) ent.gx = o.gx + (dx >= 0 ? rx : -rx);
-      else ent.gy = o.gy + (dy >= 0 ? ry : -ry);
+      if (pushX < pushY) {
+        ent.gx = o.gx + (dx >= 0 ? rx : -rx);
+        if (ent === player && player.path.length > 0) {
+          const ty = player.path[0].gy - ent.gy;
+          ent.gy += (ty >= 0 ? 1 : -1) * Math.min(0.16, pushX * 1.35);
+        }
+      } else {
+        ent.gy = o.gy + (dy >= 0 ? ry : -ry);
+        if (ent === player && player.path.length > 0) {
+          const tx = player.path[0].gx - ent.gx;
+          ent.gx += (tx >= 0 ? 1 : -1) * Math.min(0.16, pushY * 1.35);
+        }
+      }
       if (ent === dog) { dog.vx *= 0.4; dog.vy *= 0.4; }
     }
   }
@@ -97,6 +108,17 @@ export function resolveVegetationCollision(ent) {
       const uy = d > 0.001 ? dy / d : Math.SQRT1_2;
       ent.gx += ux * push;
       ent.gy += uy * push;
+      // Smooth tangential glide so Mada slides around bamboo/trees instead of stalling head-on
+      if (ent === player && player.path.length > 0) {
+        const tgt = player.path[0];
+        const vx = tgt.gx - ent.gx, vy = tgt.gy - ent.gy;
+        const t1x = -uy, t1y = ux;
+        const dot = vx * t1x + vy * t1y;
+        const sign = dot >= -0.05 ? 1 : -1;
+        const slide = Math.min(0.18, push * 1.35);
+        ent.gx += t1x * sign * slide;
+        ent.gy += t1y * sign * slide;
+      }
       if (ent === dog) { dog.vx *= 0.55; dog.vy *= 0.55; }
     }
   }

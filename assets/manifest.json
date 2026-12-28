@@ -28,98 +28,112 @@
       "anchorX": 0.5,
       "anchorY": 0.92,
       "displayH": 58,
-      "displayW": 37
+      "displayW": 37,
+      "facing": "right"
     },
     "hunter_walk_1": {
       "src": "assets/sprites/hunter_walk_1.png",
       "anchorX": 0.5,
       "anchorY": 0.92,
       "displayH": 58,
-      "displayW": 37
+      "displayW": 37,
+      "facing": "right"
     },
     "hunter_walk_2": {
       "src": "assets/sprites/hunter_walk_2.png",
       "anchorX": 0.5,
       "anchorY": 0.92,
       "displayH": 58,
-      "displayW": 34
+      "displayW": 34,
+      "facing": "right"
     },
     "hunter_walk_3": {
       "src": "assets/sprites/hunter_walk_3.png",
       "anchorX": 0.5,
       "anchorY": 0.92,
       "displayH": 58,
-      "displayW": 37
+      "displayW": 37,
+      "facing": "right"
     },
     "hunter_walk_4": {
       "src": "assets/sprites/hunter_walk_4.png",
       "anchorX": 0.5,
       "anchorY": 0.92,
       "displayH": 58,
-      "displayW": 35
+      "displayW": 35,
+      "facing": "right"
     },
     "hunter_drink": {
       "src": "assets/sprites/hunter_drink.png",
       "anchorX": 0.5,
       "anchorY": 0.92,
       "displayH": 58,
-      "displayW": 26
+      "displayW": 26,
+      "facing": "right"
     },
     "hunter_scratch": {
       "src": "assets/sprites/hunter_scratch.png",
       "anchorX": 0.5,
       "anchorY": 0.92,
       "displayH": 58,
-      "displayW": 24
+      "displayW": 24,
+      "facing": "right"
     },
     "mada_raft": {
       "src": "assets/sprites/mada_raft.png",
       "anchorX": 0.5,
       "anchorY": 0.68,
       "displayH": 94,
-      "displayW": 139
+      "displayW": 139,
+      "facing": "right"
     },
     "dog": {
       "src": "assets/sprites/dog.png",
       "anchorX": 0.5,
       "anchorY": 0.9,
       "displayH": 29,
-      "displayW": 24
+      "displayW": 24,
+      "facing": "left"
     },
     "dog_sit": {
       "src": "assets/sprites/dog_sit.png",
       "anchorX": 0.5,
       "anchorY": 0.9,
       "displayH": 27,
-      "displayW": 22
+      "displayW": 22,
+      "facing": "left"
     },
     "dog_run_1": {
       "src": "assets/sprites/dog_run_1.png",
       "anchorX": 0.5,
       "anchorY": 0.92,
       "displayH": 28,
-      "displayW": 33
+      "displayW": 33,
+      "facing": "left"
     },
     "dog_run_2": {
       "src": "assets/sprites/dog_run_2.png",
       "anchorX": 0.5,
       "anchorY": 0.92,
       "displayH": 28,
-      "displayW": 30
+      "displayW": 30,
+      "facing": "left"
     },
     "dog_run_3": {
       "src": "assets/sprites/dog_run_3.png",
       "anchorX": 0.5,
       "anchorY": 0.92,
       "displayH": 28,
-      "displayW": 31
+      "displayW": 31,
+      "facing": "left"
     },
     "dog_run_4": {
       "src": "assets/sprites/dog_run_4.png",
       "anchorX": 0.5,
       "anchorY": 0.92,
       "displayH": 28,
-      "displayW": 30
+      "displayW": 30,
+      "facing": "left"
     },
     "deer": {
       "src": "assets/sprites/deer.png",

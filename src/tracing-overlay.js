@@ -1,10 +1,10 @@
 import { G, ctx, cam } from './state.js';
-import { POSTCARD_IMG_ELS } from './postcard-assets.js';
 import { gridToScreen } from './camera.js';
 
 // ============================================================
 // WARM FROSTED HANDWRITTEN VELLUM TRACING-PAPER OVERLAY (`今昔透視`)
-// Clickable Glowing Landmark Nodes -> Direct Postcard Loop!
+// Minimalist Spec (Q9): ONLY district dashed outlines + modern road lines
+// + glowing clickable modern landmark cards (architectural sketches stay inside Postcard fronts!).
 // ============================================================
 export const HAND_FONT = '"Kaiti TC", "STKaiti", "BiauKai", "DFKai-SB", "Noto Serif TC", Georgia, serif';
 
@@ -14,7 +14,7 @@ export function drawVellumTracingOverlay(alpha) {
   ctx.save();
   ctx.globalAlpha = alpha;
 
-  // 1. Warm Frosted Translucent Rice-White Tracing Vellum (balanced opacity so 1620s map stays legible!)
+  // 1. Warm Frosted Translucent Rice-White Tracing Vellum
   ctx.fillStyle = 'rgba(249, 245, 234, 0.56)';
   ctx.fillRect(0, 0, G.viewW, G.viewH);
   if (G.vellumPattern) {
@@ -46,7 +46,7 @@ export function drawVellumTracingOverlay(alpha) {
     ctx.restore();
   }
 
-  // 3. Modern Indicator Cartographic Lines (National Hwy 1, Expy 84, and 1620s Eastern Lagoon Shore!)
+  // 3. Modern Road Lines ONLY (National Hwy 1 & Expy 84 — no 1620s shoreline or building icons per Q9!)
   const hwy1 = [[32, 10], [40, 22], [47.2, 34.5], [55.5, 47], [65, 59], [74, 70]];
   ctx.save();
   ctx.strokeStyle = 'rgba(44, 63, 82, 0.72)';
@@ -75,93 +75,11 @@ export function drawVellumTracingOverlay(alpha) {
   ctx.stroke();
   ctx.restore();
 
-  // 1620s Eastern Lagoon Shoreline contour extending from Maogangwei past Madou Harbor, Xuejia & Jiali!
-  const ancientEastCoast = [
-    [24.0, 14.0], [27.5, 22.0], [29.6, 29.0], [30.2, 36.0],
-    [28.0, 43.5], [26.2, 51.0], [27.5, 58.5]
-  ];
-  ctx.save();
-  ctx.strokeStyle = 'rgba(138, 58, 42, 0.72)';
-  ctx.lineWidth = 1.75 * z;
-  ctx.setLineDash([8 * z, 4 * z, 2 * z, 4 * z]);
-  ctx.beginPath();
-  ancientEastCoast.forEach(([gx, gy], i) => {
-    const p = gridToScreen(gx, gy);
-    if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
-  });
-  ctx.stroke();
-  ctx.restore();
-
-  // 3b. Refined Monochrome Architect Elevation Silhouettes at Modern Landmark Coordinates (3-tier stroke weights, zero NPC face overlap!)
-  const drawArchSketch = (gx, gy, kind) => {
-    const p = gridToScreen(gx, gy);
-    if (p.x < -40 || p.x > G.viewW + 40 || p.y < 86 || p.y > G.viewH - 84) return;
-    const sc = Math.max(0.62, Math.min(1.1, z));
-    ctx.save();
-    ctx.translate(p.x, p.y);
-    ctx.scale(sc, sc);
-    ctx.strokeStyle = 'rgba(44, 63, 82, 0.68)';
-    ctx.fillStyle = 'rgba(44, 63, 82, 0.06)';
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    if (kind === 'zongye') {
-      // 總爺紅樓：二層圓拱立面速寫
-      ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.moveTo(-22, -6); ctx.lineTo(0, -17); ctx.lineTo(22, -6); ctx.lineTo(20, 10); ctx.lineTo(-20, 10); ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.lineWidth = 1.0;
-      ctx.beginPath(); ctx.moveTo(-20, -6); ctx.lineTo(20, -6); ctx.moveTo(-20, 2); ctx.lineTo(20, 2); ctx.stroke();
-      ctx.lineWidth = 0.75;
-      for (const ax of [-13, -4.5, 4.5, 13]) {
-        ctx.beginPath(); ctx.arc(ax, 6, 3.2, Math.PI, 0); ctx.stroke();
-        ctx.beginPath(); ctx.arc(ax, -1.5, 2.8, Math.PI, 0); ctx.stroke();
-      }
-    } else if (kind === 'museum') {
-      // 倒風內海故事館：斜牆波紋立面
-      ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.moveTo(-18, -11); ctx.lineTo(20, -15); ctx.lineTo(16, 10); ctx.lineTo(-22, 10); ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.lineWidth = 0.85;
-      ctx.beginPath();
-      ctx.moveTo(-18, -4); ctx.quadraticCurveTo(-4, -8, 17, -6);
-      ctx.moveTo(-20, 2); ctx.quadraticCurveTo(-4, -2, 16, 0);
-      ctx.stroke();
-    } else if (kind === 'jiali') {
-      // 金唐殿燕尾屋脊＋蕭壠糖廠鋸齒倉庫
-      ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.moveTo(-24, -3); ctx.quadraticCurveTo(-14, -14, -4, -3); ctx.lineTo(-6, 10); ctx.lineTo(-22, 10); ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(7, -9); ctx.lineTo(14, 0); ctx.lineTo(21, -9); ctx.lineTo(26, 0); ctx.lineTo(26, 10); ctx.lineTo(0, 10); ctx.closePath(); ctx.fill(); ctx.stroke();
-    } else if (kind === 'bridge') {
-      // 將軍溪跨溪拱橋速寫
-      ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.moveTo(-24, 4); ctx.lineTo(24, 0); ctx.stroke();
-      ctx.lineWidth = 1.1;
-      ctx.beginPath(); ctx.moveTo(-20, 3); ctx.quadraticCurveTo(-8, -10, 4, 2); ctx.quadraticCurveTo(14, -9, 22, 0); ctx.stroke();
-      ctx.lineWidth = 0.85;
-      ctx.beginPath(); ctx.moveTo(-18, 3); ctx.lineTo(-18, 10); ctx.moveTo(4, 2); ctx.lineTo(4, 10); ctx.moveTo(20, 0); ctx.lineTo(20, 9); ctx.stroke();
-    } else if (kind === 'stsp') {
-      // 南科潔淨廠房＋善化啤酒廠雙釀酒槽
-      ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.rect(-26, -7, 28, 17); ctx.fill(); ctx.stroke();
-      ctx.lineWidth = 0.85;
-      ctx.beginPath(); ctx.moveTo(-23, -2); ctx.lineTo(-1, -2); ctx.moveTo(-23, 3); ctx.lineTo(-1, 3); ctx.stroke();
-      ctx.lineWidth = 1.3;
-      ctx.beginPath(); ctx.rect(7, -10, 9, 20); ctx.rect(18, -7, 9, 17); ctx.fill(); ctx.stroke();
-      ctx.lineWidth = 0.9;
-      ctx.beginPath(); ctx.ellipse(11.5, -10, 4.5, 2, 0, 0, Math.PI * 2); ctx.ellipse(22.5, -7, 4.5, 2, 0, 0, Math.PI * 2); ctx.stroke();
-    }
-    ctx.restore();
-  };
-  drawArchSketch(45.6, 31.8, 'zongye');
-  drawArchSketch(32.2, 25.4, 'museum');
-  drawArchSketch(35.8, 52.0, 'jiali');
-  drawArchSketch(54.4, 49.4, 'bridge');
-  drawArchSketch(70.2, 53.8, 'stsp');
-
   // Shared strict clamping helper so ZERO tracing labels or shields ever hit right +/− buttons or screen edge!
   const placed = [];
   const clampTracingPos = (x, y, halfW, halfH) => {
     let lx = Math.max(halfW + 10, Math.min(G.viewW - halfW - 10, x));
     let ly = Math.max(106 + halfH, Math.min(G.viewH - 80 - halfH, y));
-    // Strictly avoid top-right compass / + / − button column!
     if (lx + halfW > G.viewW - 60 && ly - halfH < 246) {
       lx = Math.max(halfW + 10, G.viewW - 64 - halfW);
     }
@@ -176,7 +94,7 @@ export function drawVellumTracingOverlay(alpha) {
     return { x: lx, y: ly };
   };
 
-  // Route & Shoreline Shields (strictly clamped, generous spacing from 今・麻豆區!)
+  // Modern Route Shields ONLY
   const drawShield = (gx, gy, label, bgColor = '#2C3F52') => {
     const p = gridToScreen(gx, gy);
     if (p.x < -30 || p.x > G.viewW + 30 || p.y < 60 || p.y > G.viewH - 60) return;
@@ -197,9 +115,8 @@ export function drawVellumTracingOverlay(alpha) {
   };
   drawShield(49.0, 38.6, '國1・麻豆交流道');
   drawShield(27.2, 35.6, '台84線');
-  drawShield(29.8, 37.2, '1620s 倒風內海東岸（昔日岸線）', '#7B3F33');
 
-  // 4. Face-Avoiding, Clickable Glowing Modern District & POI Nodes ("Map as Menu"!)
+  // 4. Face-Avoiding, Clickable Glowing Modern District & Landmark Cards ("Map as Menu"!)
   const npcAvoid = G.WORLD.npcs.map(npc => {
     const p = gridToScreen(npc.gx, npc.gy);
     return { x: p.x, y: p.y - 26 * z, rx: 46, ry: 34 };
@@ -236,44 +153,8 @@ export function drawVellumTracingOverlay(alpha) {
     placeSafeLabel(d.labelGx, d.labelGy, d.label, d.sub, false, d.landmarkId);
   }
   for (const poi of (G.WORLD.modernPois || [])) {
-    if (poi.label.includes('南科園區')) continue; // merged into 今・善化／南科 district badge
+    if (poi.label.includes('南科園區')) continue;
     placeSafeLabel(poi.gx, poi.gy, poi.label, null, true, poi.landmarkId);
-  }
-  // Modern landmark thumbnails sitting ON the map at their real positions (map-as-menu)
-  for (const lm of G.WORLD.landmarks) {
-    const img = POSTCARD_IMG_ELS[lm.id];
-    if (!img || !img.complete || !img.naturalWidth) continue;
-    const p = gridToScreen(lm.gx, lm.gy);
-    if (p.x < -50 || p.x > G.viewW + 50 || p.y < 70 || p.y > G.viewH - 70) continue;
-    const w = 86 * Math.max(0.72, Math.min(1.08, z)), h = w * 0.72;
-    ctx.save();
-    ctx.fillStyle = 'rgba(44,63,82,0.18)';
-    ctx.beginPath(); ctx.roundRect(p.x - w/2 - 1, p.y - h - 13, w + 6, h + 6, 6); ctx.fill();
-    ctx.fillStyle = '#FCF9F2';
-    ctx.beginPath(); ctx.roundRect(p.x - w/2 - 3, p.y - h - 16, w + 6, h + 6, 6); ctx.fill();
-    ctx.save();
-    ctx.beginPath(); ctx.roundRect(p.x - w/2, p.y - h - 13, w, h, 4); ctx.clip();
-    ctx.drawImage(img, p.x - w/2, p.y - h - 13, w, h);
-    ctx.restore();
-    ctx.strokeStyle = 'rgba(184,74,57,0.8)'; ctx.lineWidth = 1.3;
-    ctx.beginPath(); ctx.roundRect(p.x - w/2 - 3, p.y - h - 16, w + 6, h + 6, 6); ctx.stroke();
-    ctx.fillStyle = '#B84A39';
-    ctx.beginPath(); ctx.arc(p.x, p.y - 6, 3, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
-    G.tracingHitTargets.push({ x: p.x - w/2 - 3, y: p.y - h - 16, w: w + 6, h: h + 12, landmarkId: lm.id, label: lm.modernName });
-  }
-
-  // Wrapped 2-line cartographic note inside western lagoon (strictly clamped, ZERO left/right cutoff!)
-  const lagNote = gridToScreen(21.0, 32.0);
-  if (lagNote.x > 20 && lagNote.x < G.viewW - 20 && lagNote.y > 108 && lagNote.y < G.viewH - 96) {
-    const nx = Math.max(92, Math.min(G.viewW - 92, lagNote.x));
-    ctx.save();
-    ctx.font = `italic 700 11px ${HAND_FONT}`;
-    ctx.fillStyle = 'rgba(44, 63, 82, 0.84)';
-    ctx.textAlign = 'center';
-    ctx.fillText('昔日倒風內海', nx, lagNote.y - 6);
-    ctx.fillText('今已陸化為學甲・麻豆內陸', nx, lagNote.y + 9);
-    ctx.restore();
   }
 
   ctx.restore();

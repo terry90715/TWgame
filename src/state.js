@@ -56,6 +56,8 @@ export const dog = {
   dir: 1,
   moving: false,
   sitting: false,
+  emotion: 'normal',   // 'normal' | 'curious' | 'happy'
+  emotionTimer: 0,
   anim: new CharacterAnimator({ stepFreq: ANIM_CONFIG.stepFreqDog, breathFreq: 2.9, breathAmp: 0.015, bobAmp: 3.4, leanAmp: 0.05, squashAmp: 0.02 })
 };
 
@@ -80,6 +82,7 @@ export function defaultState() {
     unlockedGlossary: [],
     acceptedQuests: [],
     completedQuests: [],
+    ferryBriefed: false,
     deerPitFound: false,
     shipsSeen: false
   };
@@ -106,6 +109,9 @@ export const G = {
   tracingMode: false,
   tracingAlpha: 0,
   activeNpc: null,
+  pendingNpcDialogue: null,
+  briefingMode: false,
+  deliveryCtaLmId: null,
   activeDialogueLines: [],
   activeDialogueIndex: 0,
   restoreDialogueAfterGloss: false,
@@ -121,6 +127,7 @@ export const G = {
   raceBurst: 0,
   raceRivalOrig: null,
   toastAction: null,
+  toastPriority: 'normal',
   lastTime: performance.now(),
   elapsed: 0,
 };
@@ -139,6 +146,7 @@ export function loadState() {
       unlockedGlossary: G.GLOSSARY ? G.GLOSSARY.entries.map(e => e.id) : [],
       acceptedQuests: [],
       completedQuests: G.WORLD ? G.WORLD.quests.map(q => q.id) : [],
+      ferryBriefed: true,
       deerPitFound: true,
       shipsSeen: true
     };

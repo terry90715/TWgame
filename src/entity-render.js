@@ -106,7 +106,11 @@ export function drawSpriteAt(spriteKey, gx, gy, scale = 1, scaleXMult = 1, yOffs
   ctx.translate(p.x, p.y + yOffsetPx * cam.zoom);
   if (tiltRad) ctx.rotate(tiltRad);
   if (scaleXMult !== 1 || scaleYMult !== 1) ctx.scale(scaleXMult, scaleYMult);
-  if (!pose) {
+  const info = G.MANIFEST && G.MANIFEST.sprites[spriteKey];
+  if (info && info.frames > 1 && info.frameW && info.frameH) {
+    const fIdx = (pose && Number.isFinite(pose.frameIdx)) ? (pose.frameIdx % info.frames) : 0;
+    ctx.drawImage(img, fIdx * info.frameW, 0, info.frameW, info.frameH, -w * dims.ax, -h * dims.ay, w, h);
+  } else if (!pose) {
     ctx.drawImage(img, -w * dims.ax, -h * dims.ay, w, h);
   } else if (pose.deer) {
     // Deer: vertical slices — head/neck columns lift while walking and dip to

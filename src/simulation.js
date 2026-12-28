@@ -4,6 +4,13 @@ import { sampleWaterField } from './world-map.js';
 import { resolveCharacterCollisions, resolveBuildingCollision, resolveVegetationCollision } from './collisions.js';
 import { getSialongRivalNpc, finishDouzouRace } from './douzou.js';
 import { showToast, hideToast, unlockLandmark, updateQuestPill, openGlossaryNote, openNpcDialogue } from './ui-dialogue.js';
+import { emitAudioEvent } from './audio-hooks.js';
+
+const MAX_PARTICLES = 48;
+function pushCapped(arr, item) {
+  arr.push(item);
+  if (arr.length > MAX_PARTICLES) arr.splice(0, arr.length - MAX_PARTICLES);
+}
 
 // ============================================================
 // UPDATE LOOP (Unified CharacterAnimator + Spring Dog + 30s Intro + Main-Line Rewards)
@@ -15,9 +22,12 @@ export function update(dt) {
   cam.zoom += (cam.targetZoom - cam.zoom) * (1 - Math.exp(-dt * 2.6));
   cam.safeOffsetY += (cam.targetSafeOffsetY - cam.safeOffsetY) * (1 - Math.exp(-dt * 4));
 
+  // Decision A3 / Q3: After panning, let Mada start walking and recapture smoothly once Mada moves outside center ±25% W / ±22% H
   if (cam.manualPan && player.moving && G.raceState === 'idle' && !G.activeNpc) {
     const pp = gridToScreen(player.gx, player.gy);
-    if (pp.x > 60 && pp.x < G.viewW - 60 && pp.y > 150 && pp.y < G.viewH - 130) cam.manualPan = false;
+    const outHalfX = Math.abs(pp.x - G.viewW * 0.5) > G.viewW * 0.25;
+    const outHalfY = Math.abs(pp.y - G.viewH * 0.46) > G.viewH * 0.22;
+    if (outHalfX || outHalfY) cam.manualPan = false;
   }
   if (!cam.manualPan) {
     if (G.raceState !== 'idle') {
@@ -25,15 +35,11 @@ export function update(dt) {
     } else if (G.activeNpc) {
       centerCameraOn((player.gx + G.activeNpc.gx) * 0.5, (player.gy + G.activeNpc.gy) * 0.5, false);
     } else if (!player.hasMoved && introCue.active) {
-      // First-30s visual framing: keep Mada, Black Dog, waving Elder & Wanli Creek shoreline all in frame!
       centerCameraOn(44.6, 39.4, false);
     } else {
-      // Continuous follow: retarget to Mada's foot point every frame; the
-      // exponential lerp below keeps motion smooth with no dead-zone jump.
       centerCameraOn(player.gx, player.gy, false);
     }
   }
-  // Simple frame-rate-independent exponential lerp — continuous, no snap.
   {
     const k = 1 - Math.exp(-dt * 2.6);
     let cdx = (cam.targetX - cam.x) * k;
@@ -44,17 +50,15 @@ export function update(dt) {
     cam.vx = 0; cam.vy = 0;
   }
 
-  if (player.raftTransition > 0) {
-    player.raftTransition = Math.max(0, player.raftTransition - dt * 3.4);
-  }
-  if (player.dogLeap > 0) {
-    player.dogLeap = Math.max(0, player.dogLeap - dt * 1.8);
-  }
-  if (G.raceBurst > 0) {
-    G.raceBurst = Math.max(0, G.raceBurst - dt * 4.5);
+  if (player.raftTransition > 0) player.raftTransition = Math.max(0, player.raftTransition - dt * 3.4);
+  if (player.dogLeap > 0) player.dogLeap = Math.max(0, player.dogLeap - dt * 1.8);
+  if (G.raceBurst > 0) G.raceBurst = Math.max(0, G.raceBurst - dt * 4.5);
+  if (dog.emotionTimer > 0) {
+    dog.emotionTimer = Math.max(0, dog.emotionTimer - dt);
+    if (dog.emotionTimer <= 0) dog.emotion = 'normal';
   }
 
-  // Real On-Canvas Douzou Race Physics (preserved 100%, tuned slightly for natural human tap speed!)
+  // Real On-Canvas Douzou Race Physics
   if (G.raceState === 'running' || G.raceState === 'ready' || G.raceState === 'finished') {
     const rival = getSialongRivalNpc();
     if (G.raceState === 'running') {
@@ -62,7 +66,7 @@ export function update(dt) {
       G.raceRivalPhase += dt * 13.6;
       document.getElementById('race-rival').style.width = G.raceRivalProg.toFixed(0) + '%';
       if (Math.random() < dt * 7 && rival) {
-        dustPuffs.push({ gx: rival.gx - 0.25, gy: rival.gy + 0.1, r: 2.3, life: 0.6 });
+        pushCapped(dustPuffs, { gx: rival.gx - 0.25, gy: rival.gy + 0.1, r: 2.3, life: 0.6 });
       }
       if (G.raceRivalProg >= 100) finishDouzouRace(false);
     }
@@ -76,7 +80,6 @@ export function update(dt) {
     if (G.raceState === 'running') {
       player.walkFrameIdx = Math.floor(player.anim.walkPhase / 1.45) % 4;
     }
-    // Black dog excitedly sprints right alongside Mada
     const td = Math.min(1.04, Math.max(tp, tr * 0.92) + (G.raceState === 'running' ? 0.06 : 0));
     dog.gx = RACE_START.gx - 0.3 + (RACE_END.gx - RACE_START.gx) * td;
     dog.gy = RACE_START.gy + 0.95 + (RACE_END.gy - RACE_START.gy) * td;
@@ -88,7 +91,6 @@ export function update(dt) {
       rival.gy = RACE_START.gy - 1.15 + (RACE_END.gy - RACE_START.gy) * tr;
     }
   } else if (player.path.length > 0) {
-    // Normal Free-Roam Movement
     const target = player.path[0];
     const dx = target.gx - player.gx;
     const dy = target.gy - player.gy;
@@ -99,7 +101,14 @@ export function update(dt) {
       player.gy = target.gy;
       player.path.shift();
       player.moving = false;
-      if (G.activeNpc) {
+      // Q4: Open pending NPC dialogue ONLY after Mada arrives smoothly beside the NPC!
+      if (player.path.length === 0 && G.pendingNpcDialogue) {
+        const npcToOpen = G.pendingNpcDialogue;
+        G.pendingNpcDialogue = null;
+        const sdx = (npcToOpen.gx - player.gx) - (npcToOpen.gy - player.gy);
+        if (Math.abs(sdx) > 0.05) player.dir = sdx >= 0 ? 1 : -1;
+        openNpcDialogue(npcToOpen);
+      } else if (G.activeNpc) {
         const sdx = (G.activeNpc.gx - player.gx) - (G.activeNpc.gy - player.gy);
         if (Math.abs(sdx) > 0.05) player.dir = sdx >= 0 ? 1 : -1;
       }
@@ -107,15 +116,37 @@ export function update(dt) {
       player.moving = true;
       const spd = player.inWater ? player.speed * 1.15 : player.speed;
       const step = Math.min(dist, spd * dt);
-      player.gx += (dx / dist) * step;
-      player.gy += (dy / dist) * step;
-      const screenDx = (dx - dy) * (TW / 2);
-      const screenDy = (dx + dy) * (TH / 2);
-      if (Math.abs(screenDx) > 0.2) player.dir = screenDx >= 0 ? 1 : -1;
-      if (Math.hypot(screenDx, screenDy) > 0.1) player.moveAngle = Math.atan2(screenDy, screenDx);
-      player.walkFrameIdx = Math.floor(player.anim.walkPhase / 1.45) % 4;
-      player.idleTimer = 0;
-      player.idlePose = 'normal';
+      const nextGx = player.gx + (dx / dist) * step;
+      const nextGy = player.gy + (dy / dist) * step;
+
+      // Decision A2 / Q6: Before stepping into Wanli Creek from western bank on main quest, trigger 1-page Wanli Hunter card ONCE!
+      const onMainQuest = G.state.acceptedQuests.includes('quest_gourd_msg') && !G.state.completedQuests.includes('quest_gourd_msg');
+      if (onMainQuest && !G.state.ferryBriefed && !player.inWater && !G.activeNpc && !G.tracingMode) {
+        const nextW = sampleWaterField(nextGx, nextGy);
+        if (nextW >= 0.48 && nextGx > 36 && nextGy > 42 && (nextGx + nextGy) < 105) {
+          const hunter = G.WORLD && G.WORLD.npcs.find(n => n.id === 'npc_ferry_hunter');
+          if (hunter) {
+            G.state.ferryBriefed = true;
+            saveState();
+            player.path = [];
+            player.moving = false;
+            G.pendingNpcDialogue = null;
+            openNpcDialogue(hunter, { briefingMode: true });
+          }
+        }
+      }
+
+      if (player.path.length > 0) {
+        player.gx = nextGx;
+        player.gy = nextGy;
+        const screenDx = (dx - dy) * (TW / 2);
+        const screenDy = (dx + dy) * (TH / 2);
+        if (Math.abs(screenDx) > 0.2) player.dir = screenDx >= 0 ? 1 : -1;
+        if (Math.hypot(screenDx, screenDy) > 0.1) player.moveAngle = Math.atan2(screenDy, screenDx);
+        player.walkFrameIdx = Math.floor(player.anim.walkPhase / 1.45) % 4;
+        player.idleTimer = 0;
+        player.idlePose = 'normal';
+      }
     }
   } else {
     player.moving = false;
@@ -125,14 +156,19 @@ export function update(dt) {
       if (player.idlePoseTimer <= 0) {
         player.idlePose = (player.idlePose === 'normal') ? 'pet_dog' : 'normal';
         player.idlePoseTimer = player.idlePose === 'normal' ? 3.2 : 2.8;
-        if (player.idlePose === 'pet_dog') spawnInkSparkles(player.gx, player.gy);
+        if (player.idlePose === 'pet_dog') {
+          dog.emotion = 'happy';
+          dog.emotionTimer = 2.6;
+          spawnInkSparkles(player.gx, player.gy);
+          emitAudioEvent('vo_dog_bark', { reason: 'idle_pet' });
+        }
       }
     } else if (player.inWater) {
       player.idlePose = 'normal';
     }
   }
 
-  // Update Mada via Shared CharacterAnimator (idle/move/raft, <=2% breathing, 0.15s damping, footfall dust!)
+  // Update Mada via Shared CharacterAnimator (<= 1.8% breathing, 0.15s damping, footfall dust + Saguyi hook!)
   const madaState = player.inWater ? 'raft' : (player.moving ? 'move' : 'idle');
   player.anim.update(dt, {
     state: madaState,
@@ -140,7 +176,8 @@ export function update(dt) {
     burst: G.raceState === 'running' ? G.raceBurst : 0,
     onFootstep: () => {
       if (!player.inWater) {
-        dustPuffs.push({ gx: player.gx - 0.12 * player.dir, gy: player.gy + 0.06, r: 2.1, life: 0.62 });
+        pushCapped(dustPuffs, { gx: player.gx - 0.12 * player.dir, gy: player.gy + 0.06, r: 2.1, life: 0.62 });
+        emitAudioEvent('sfx_mada_step');
       }
     }
   });
@@ -156,32 +193,23 @@ export function update(dt) {
         player.dogLeap = 1.0;
         player.dogLeapGx = dog.gx;
         player.dogLeapGy = dog.gy;
-        // Hand-drawn splash droplets & ripple rings strictly on land->water entry
-        waterRipples.push({ type: 'splash', gx: player.gx, gy: player.gy, r: 7, maxR: 34, life: 1.0, angle: player.moveAngle });
-        waterRipples.push({ type: 'splash', gx: player.gx, gy: player.gy, r: 2, maxR: 22, life: 0.85, angle: player.moveAngle });
-        // Only show raft toast ONCE per land->water crossing, combining Wanli Creek water-level cue on first main-line crossing!
+        emitAudioEvent('sfx_raft_splash');
+        emitAudioEvent('vo_dog_bark', { reason: 'raft_leap' });
+        pushCapped(waterRipples, { type: 'splash', gx: player.gx, gy: player.gy, r: 7, maxR: 34, life: 1.0, angle: player.moveAngle });
+        pushCapped(waterRipples, { type: 'splash', gx: player.gx, gy: player.gy, r: 2, maxR: 22, life: 0.85, angle: player.moveAngle });
         if (!G.tracingMode) {
-          const onMainQuest = G.state.acceptedQuests.includes('quest_gourd_msg') && !G.state.completedQuests.includes('quest_gourd_msg');
-          const nearWanli = Math.hypot(player.gx - 53.5, player.gy - 50.5) < 9.5;
-          if (onMainQuest && nearWanli && !introCue.wanliWaterAlertShown) {
-            introCue.wanliWaterAlertShown = true;
-            showToast('灣裏溪獵人：「今日水勢平緩，竹筏已就位，小心暗泥順水南渡！」點獵人可問水情');
-          } else {
-            showToast('踏上台灣淺海竹筏，黑土狗跳上船頭同行');
-          }
+          showToast('踏上台灣淺海竹筏，黑土狗跳上船頭同行', null, 'normal');
         }
       } else {
-        // Stepping ashore onto dry land: immediately clear bamboo-raft Toast & land dog cleanly beside Mada!
-        hideToast();
-        dustPuffs.push({ gx: player.gx, gy: player.gy, r: 2.8, life: 0.68 });
+        hideToast('normal');
+        pushCapped(dustPuffs, { gx: player.gx, gy: player.gy, r: 2.8, life: 0.68 });
         dog.gx = player.gx - 1.25 * player.dir;
         dog.gy = player.gy + 0.85;
         dog.vx = 0; dog.vy = 0;
       }
     }
-    // Delicate V-shaped chevron water wake while paddling (clearly visible in motion & still frames!)
     if (player.inWater && player.moving && Math.random() < dt * 10.5) {
-      waterRipples.push({
+      pushCapped(waterRipples, {
         type: 'wake',
         gx: player.gx,
         gy: player.gy,
@@ -212,9 +240,12 @@ export function update(dt) {
           } else {
             introCue.phase = 'wait_turn';
             dog.moving = false;
-            dog.dir = -1; // Paper-Mario turn back toward Mada & Elder!
+            dog.dir = -1;
             dog.sitting = true;
+            dog.emotion = 'curious';
+            dog.emotionTimer = 2.4;
             spawnInkSparkles(dog.gx, dog.gy);
+            emitAudioEvent('vo_dog_bark', { reason: 'intro_turn' });
           }
         } else {
           dog.moving = false;
@@ -222,15 +253,12 @@ export function update(dt) {
           dog.sitting = true;
         }
       } else {
-        // Damped spring follow with generous separation so dog NEVER sticks to Mada's legs!
         const desiredGx = player.idlePose === 'pet_dog' ? player.gx + 0.9 * player.dir : player.gx - 1.05 * player.dir;
         const desiredGy = player.idlePose === 'pet_dog' ? player.gy + 0.35 : player.gy + 0.7;
         const ddx = desiredGx - dog.gx;
         const ddy = desiredGy - dog.gy;
         const ddist = Math.hypot(ddx, ddy);
         if (ddist > 0.14) {
-          // Critically-damped approach: speed proportional to distance, capped
-          // just above Mada's pace — no overshoot, no flying, no teleport.
           const spd = Math.min(8.8, ddist * 4.2);
           const tvx = (ddx / ddist) * spd, tvy = (ddy / ddist) * spd;
           const k = 1 - Math.exp(-dt * 6.0);
@@ -258,13 +286,14 @@ export function update(dt) {
       dog.sitting = true;
     }
   }
-  // Update Black Dog via Shared CharacterAnimator
+  // Update Black Dog via Shared CharacterAnimator (includes curious/happy emotions!)
   dog.anim.update(dt, {
     state: player.inWater ? 'raft' : (dog.moving ? 'move' : 'idle'),
     dir: dog.dir,
+    emotion: dog.emotion,
     onFootstep: () => {
       if (!player.inWater && Math.random() < 0.55) {
-        dustPuffs.push({ gx: dog.gx, gy: dog.gy + 0.04, r: 1.5, life: 0.48 });
+        pushCapped(dustPuffs, { gx: dog.gx, gy: dog.gy + 0.04, r: 1.5, life: 0.48 });
       }
     }
   });
@@ -357,17 +386,34 @@ export function update(dt) {
       if (player.hasMoved && d <= lm.radius) unlockLandmark(lm.id, true);
     }
 
-    // Main-line micro-feedback #1 (~20s): encountering the grazing Sika deer herd between Madou & Wanli Creek!
+    // Main-line micro-feedback #1 (Q5): meadow Sika deer herd alert hop + sparkles + clickable high-priority Toast (non-blocking!)
     const onMainQuest = G.state.acceptedQuests.includes('quest_gourd_msg') && !G.state.completedQuests.includes('quest_gourd_msg');
     if (onMainQuest && !introCue.deerRewardShown && !G.tracingMode && Math.hypot(player.gx - 45.8, player.gy - 43.5) < 3.6) {
       introCue.deerRewardShown = true;
+      for (const w of wildlife) {
+        if (w.type === 'deer' && Math.hypot(w.gx - player.gx, w.gy - player.gy) < 6.0) {
+          const ang = Math.atan2(w.gy - player.gy, w.gx - player.gx);
+          w.wait = 0;
+          w.tx = w.gx + Math.cos(ang) * 2.1;
+          w.ty = w.gy + Math.sin(ang) * 2.1;
+        }
+      }
+      dog.emotion = 'curious';
+      dog.emotionTimer = 2.6;
       spawnInkSparkles(45.2, 43.2);
-      showToast('遇見草原梅花鹿群！點此查看「鹽鹿貿易」→', () => openGlossaryNote('salt_deer_trade', false));
+      showToast('遇見草原梅花鹿群！點此查看「鹽鹿貿易」→', () => openGlossaryNote('salt_deer_trade', false), 'high');
     }
-    // Main-line micro-feedback #2 (~40s): reaching Wanli Creek north bank before boarding raft!
-    if (onMainQuest && !introCue.wanliBankHintShown && !player.inWater && !G.tracingMode && Math.hypot(player.gx - 51.2, player.gy - 48.2) < 3.6) {
-      introCue.wanliBankHintShown = true;
-      showToast('抵達灣裏溪北岸！可先問獵人水情，或直接點溪水撐竹筏渡溪');
+    // Main-line micro-feedback #2 (Q6 / Decision A2): arriving at Wanli Creek north bank (<= 3.2 grid) auto-opens 1-page Wanli Hunter water-level card ONCE!
+    if (onMainQuest && !G.state.ferryBriefed && !player.inWater && !G.activeNpc && !G.tracingMode && Math.hypot(player.gx - 50.8, player.gy - 47.4) <= 3.2) {
+      const hunter = G.WORLD.npcs.find(n => n.id === 'npc_ferry_hunter');
+      if (hunter) {
+        G.state.ferryBriefed = true;
+        saveState();
+        player.path = [];
+        player.moving = false;
+        G.pendingNpcDialogue = null;
+        openNpcDialogue(hunter, { briefingMode: true });
+      }
     }
 
     const locEl = document.getElementById('loc-display');
@@ -422,7 +468,7 @@ export function update(dt) {
 
 export function spawnInkSparkles(gx, gy) {
   for (let i = 0; i < 3; i++) {
-    inkSparkles.push({
+    pushCapped(inkSparkles, {
       gx: gx + (Math.random() - 0.5) * 0.45,
       gy: gy + (Math.random() - 0.5) * 0.45,
       yOff: -34 - i * 8,

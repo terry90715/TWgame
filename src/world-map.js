@@ -252,13 +252,13 @@ export function buildWorldMap() {
     { type: 'bamboo_grove', gx: 44.2, gy: 31.8, scale: 1.02 },
     { type: 'bamboo_grove', gx: 47.4, gy: 31.4, scale: 0.96 },
     { type: 'bamboo_grove', gx: 49.0, gy: 35.4, scale: 0.98 },
-    { type: 'bamboo_grove', gx: 50.4, gy: 40.6, scale: 0.96 },
+    { type: 'bamboo_grove', gx: 53.8, gy: 39.2, scale: 0.96 },
     { type: 'bamboo_grove', gx: 37.2, gy: 39.6, scale: 0.94 },
     { type: 'betel_trees',  gx: 42.4, gy: 33.4, scale: 0.96 },
     { type: 'betel_trees',  gx: 49.6, gy: 37.4, scale: 1.0 },
     { type: 'betel_trees',  gx: 40.0, gy: 43.2, scale: 0.94 },
     { type: 'betel_trees',  gx: 37.4, gy: 36.6, scale: 0.92 },
-    { type: 'betel_trees',  gx: 49.2, gy: 42.8, scale: 0.90 },
+    { type: 'betel_trees',  gx: 55.2, gy: 41.2, scale: 0.90 },
 
     // 2. 麻豆港／水堀頭（麻豆社北側內海岸：濱海林投＋竹叢）
     { type: 'coastal_tree', gx: 32.0, gy: 30.8, scale: 0.96 },
@@ -278,7 +278,7 @@ export function buildWorldMap() {
     { type: 'betel_trees',  gx: 35.6, gy: 56.0, scale: 0.90 },
 
     // 4. 灣裏溪渡口（南／西南水界兩岸內縮樹叢，絕不壓住渡口或浮於水面）
-    { type: 'coastal_tree', gx: 47.4, gy: 46.2, scale: 0.90 },
+    { type: 'coastal_tree', gx: 46.2, gy: 46.2, scale: 0.90 },
     { type: 'coastal_tree', gx: 54.4, gy: 44.8, scale: 0.88 },
     { type: 'betel_trees',  gx: 47.8, gy: 48.2, scale: 0.86 },
     { type: 'coastal_tree', gx: 59.6, gy: 52.8, scale: 0.86 },
@@ -304,7 +304,7 @@ export function buildWorldMap() {
     // 7. 沿途草原與林叢（內縮遠離水岸，補齊主線與蕭壠社外圍過渡樹叢）
     { type: 'bamboo_grove', gx: 38.8, gy: 44.2, scale: 0.94 },
     { type: 'betel_trees',  gx: 40.4, gy: 45.6, scale: 0.90 },
-    { type: 'bamboo_grove', gx: 48.2, gy: 43.4, scale: 0.92 },
+    { type: 'bamboo_grove', gx: 55.8, gy: 43.4, scale: 0.92 },
     { type: 'coastal_tree', gx: 52.0, gy: 36.2, scale: 0.92 },
     { type: 'bamboo_grove', gx: 53.4, gy: 33.8, scale: 0.96 },
     { type: 'betel_trees',  gx: 35.6, gy: 41.2, scale: 0.90 },
