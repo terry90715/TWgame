@@ -36,6 +36,10 @@
 - **去重與循環檢查**：檢查首尾影格是否重複或銜接突兀，修剪多餘重複幀以確保無縫迴圈不卡頓。
 - **統一錨點與高度尺**：所有影格必須鎖定同一**腳底中線錨點**（如 `anchorX: 0.5, anchorY: 0.88`）與一致的**人物頭身像素高度**，確保切換動作（例如步行切待機、上岸切上竹筏）時角色身高絕不縮水或上下跳動。
 - 依需求打包為精靈表（Sprite Sheet）或命名一致的獨立 PNG 序列表，並產出棋盤格背景預覽圖供人工目檢。
+- **工作室標準拆幀指令（[`pipeline/extract_greenscreen.py`](../pipeline/extract_greenscreen.py)）**：
+  ```bash
+  python3 pipeline/extract_greenscreen.py --input assets/raw/<video>.mp4 --id <id> --action move --key-color auto --frames 8 --fps 10 --display-h 58 --register
+  ```
 
 ### 步驟 5：接入清單連播（Manifest Registration & Playback）
 - 於 `assets/manifest.json` 完整登記動作資訊，建議欄位格式：
