@@ -423,25 +423,9 @@ export function drawCoastalProps() {
     ctx.restore();
   }
 
-  // Curved Bamboo Tidal Fishing Weirs (竹滬魚柵 at Maogangwei Estuary & Madou Harbor Lagoon)
-  for (const [gx, gy] of [[22.4, 11.4], [23.6, 13.8], [21.2, 15.6], [28.6, 25.4]]) {
-    const p = gridToScreen(gx, gy);
-    if (p.x < -60 || p.x > G.viewW + 60 || p.y < -60 || p.y > G.viewH + 60) continue;
-    ctx.save();
-    ctx.strokeStyle = '#1E1B18'; ctx.lineWidth = 1.35 * z;
-    for (let i = -3; i <= 3; i++) {
-      const sx = p.x + i * 7 * z;
-      const sy = p.y + Math.abs(i) * 2.2 * z;
-      ctx.beginPath(); ctx.moveTo(sx, sy + 2*z); ctx.lineTo(sx, sy - 13*z); ctx.stroke();
-    }
-    ctx.strokeStyle = 'rgba(138, 114, 78, 0.9)'; ctx.lineWidth = 1.35 * z;
-    ctx.beginPath();
-    ctx.moveTo(p.x - 21*z, p.y - 2*z); ctx.quadraticCurveTo(p.x, p.y - 11*z, p.x + 21*z, p.y - 2*z);
-    ctx.stroke();
-    ctx.restore();
-  }
+  // Note: 竹滬（弧形魚柵）細部結構依考據邊界先行隱藏，待確認 1620s 史料後再議（不動既有圖片資產）
 
-  // East Meadow Easter Egg: 覆草獵鹿窟
+  // East Meadow Easter Egg: 覆草獵鹿窟（1717《諸羅縣志》回溯記載）
   const pit = G.WORLD.easterEggs.deerPit;
   const pp = gridToScreen(pit.gx, pit.gy);
   if (pp.x > -60 && pp.x < G.viewW + 60 && pp.y > -60 && pp.y < G.viewH + 60) {

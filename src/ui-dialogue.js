@@ -341,7 +341,7 @@ export function updateQuestPill() {
 
 export function updateCountersUI() {
   const lmTotal = G.WORLD ? G.WORLD.landmarks.length : 6;
-  const glTotal = G.GLOSSARY ? G.GLOSSARY.entries.length : 17;
+  const glTotal = G.GLOSSARY ? G.GLOSSARY.entries.length : 16;
   document.getElementById('chronicle-count').textContent = `${G.state.unlockedLandmarks.length}/${lmTotal}`;
   document.getElementById('tab-postcards').textContent = `地標明信片 (${G.state.unlockedLandmarks.length}/${lmTotal})`;
   document.getElementById('tab-glossary').textContent = `田野辭典 (${G.state.unlockedGlossary.length}/${glTotal})`;

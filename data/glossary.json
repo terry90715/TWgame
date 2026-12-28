@@ -53,7 +53,7 @@
       ],
       "category": "器物與日常",
       "phase": 1,
-      "summary": "老熟葫蘆挖空加蓋，塗抹鹿油摩擦至紅亮防水；涉水傳訊時頂在頭上不浸濕。",
+      "summary": "老熟葫蘆挖空加蓋，塗抹鹿油摩擦至紅亮防水；涉水傳訊時頂在頭上免於浸濕。【後世清初文獻旁註（1722）】見載於黃叔璥《臺海使槎錄・番俗六考》與地方志回溯記載。",
       "landmarkHint": "麻豆社公廨、灣裏溪渡口",
       "illustration": {
         "status": "ready",
@@ -108,7 +108,7 @@
       ],
       "category": "信仰與習俗",
       "phase": 1,
-      "summary": "春天觀測葉片折痕節數占卜全年颱風次數的植物。",
+      "summary": "春天觀測葉片折痕節數占測全年颱風次數的植物。【後世清初文獻旁註（1722）】見載於《臺海使槎錄》等清代文獻回溯記載。",
       "landmarkHint": "麻豆社公廨",
       "illustration": {
         "status": "ready",
@@ -140,11 +140,12 @@
       "id": "saguyi",
       "term": "薩鼓宜",
       "aliases": [
-        "薩鼓宜"
+        "薩鼓宜",
+        "薩豉宜"
       ],
       "category": "器物與日常",
       "phase": 1,
-      "summary": "戴在手臂上的金屬環飾，麻達奔跑時會碰撞發出清脆鈴聲。",
+      "summary": "戴在手臂上的鐵製環飾，麻達奔跑時會碰撞發出清脆鈴聲。【後世清初文獻旁註（1722／1744）】《臺海使槎錄》與《番社采風圖》等文獻間另有「薩豉宜」等異寫，並列備查。",
       "landmarkHint": "蕭壠社",
       "illustration": {
         "status": "ready",
@@ -181,7 +182,7 @@
       ],
       "category": "器物與日常",
       "phase": 1,
-      "summary": "西拉雅傳統口嚼米酒，微酸帶甜，常摻水招待親友。",
+      "summary": "西拉雅傳統口嚼米酒，微酸帶甜，常款待親友。【後世文獻旁註】見載於明末至清初臺灣文獻（如 1603〈東番記〉、1722〈番俗六考〉）。",
       "landmarkHint": "目加溜灣社",
       "illustration": {
         "status": "ready",
@@ -230,25 +231,6 @@
       }
     },
     {
-      "id": "fishing_weir",
-      "term": "竹滬（魚柵）",
-      "aliases": [
-        "竹滬",
-        "魚柵"
-      ],
-      "category": "地理與經濟",
-      "phase": 1,
-      "summary": "在淺海或溪口插設成排竹柵，利用潮汐攔魚的設施（倒風內海漁場見載於荷蘭文獻；弧形竹滬細部工法 [待去圖書館查證]）。",
-      "landmarkHint": "茅港尾溪口、麻豆溪",
-      "illustration": {
-        "status": "ready",
-        "spriteId": "dict_bamboo_weir",
-        "src": "assets/sprites/dict_bamboo_weir.png",
-        "concept": "水面弧形竹樁",
-        "artPromptHint": "curved row of woven bamboo tidal fishing weir stakes standing in shallow lagoon water, black ink and pale blue-green wash"
-      }
-    },
-    {
       "id": "ba_rial",
       "term": "贌價／里爾",
       "aliases": [
@@ -257,9 +239,9 @@
         "出贌"
       ],
       "category": "地理與經濟",
-      "phase": 1,
-      "summary": "「贌」為承租漁場或港道經營權；「里爾」為 17 世紀東亞通用銀幣單位。",
-      "landmarkHint": "茅港尾溪口、麻豆港",
+      "phase": 2,
+      "summary": "【後世荷治中後期文獻旁註（1650 年代）】「贌」為承租漁場或港道經營權；「里爾」為 17 世紀東亞通用銀幣單位。1650 年荷蘭文獻記載麻豆社周邊三大內陸漁場總贌價高達 655 里爾（1651 年麻豆溪更漲至 800 里爾）。",
+      "landmarkHint": "茅港尾溪口明信片旁註（1650 年代荷治文獻）",
       "illustration": {
         "status": "ready",
         "spriteId": "dict_silver_coin",
@@ -319,7 +301,7 @@
       "category": "器物與日常",
       "phase": 1,
       "unlockSource": "map_easter_egg",
-      "summary": "相傳獵人在荒野挖坑覆草、夜裡學鹿鳴誘捕梅花鹿之獵法 [待去圖書館查證：原典卷頁待核]。",
+      "summary": "【後世清初文獻（1717）回溯記載】據《諸羅縣志》卷八〈風俗志〉：「荒野開窟，蒙頭以草，夜潛窟中作鹿鳴。鹿以為群也，呦呦而至，前而射殺之。」意即獵人頂草潛伏窟中、夜裡學鹿鳴誘近梅花鹿後再射殺（非挖陷阱讓鹿掉下去）。",
       "landmarkHint": "麻豆社東側草地邊緣（覆草獵鹿窟彩蛋）",
       "illustration": {
         "status": "ready",

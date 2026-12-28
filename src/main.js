@@ -190,7 +190,7 @@ document.getElementById('btn-reset-progress').addEventListener('click', () => {
   const lmCount = G.state.unlockedLandmarks.length;
   const lmTotal = G.WORLD ? G.WORLD.landmarks.length : 6;
   const glCount = G.state.unlockedGlossary.length;
-  const glTotal = G.GLOSSARY ? G.GLOSSARY.entries.length : 17;
+  const glTotal = G.GLOSSARY ? G.GLOSSARY.entries.length : 16;
   document.getElementById('confirm-reset-desc').textContent =
     `將清除目前已收集的地標明信片（${lmCount}/${lmTotal}）、田野辭典（${glCount}/${glTotal}）與主線託付進度，並回到 1620s 麻豆社開場位置。此操作無法復原。`;
   document.getElementById('confirm-reset-modal').classList.add('show');
