@@ -3,7 +3,7 @@ import { gridToScreen, centerCameraOn } from './camera.js';
 import { sampleWaterField } from './world-map.js';
 import { resolveCharacterCollisions, resolveBuildingCollision, resolveVegetationCollision } from './collisions.js';
 import { getSialongRivalNpc, finishDouzouRace } from './douzou.js';
-import { showToast, hideToast, unlockLandmark, updateQuestPill, openGlossaryNote, openNpcDialogue } from './ui-dialogue.js';
+import { showToast, hideToast, unlockLandmark, updateQuestPill, openGlossaryNote, openNpcDialogue, getNpcSpriteKey } from './ui-dialogue.js';
 import { emitAudioEvent } from './audio-hooks.js';
 
 const MAX_PARTICLES = 48;
@@ -168,12 +168,20 @@ export function update(dt) {
     }
   }
 
-  // Update Mada via Shared CharacterAnimator (<= 1.8% breathing, 0.15s damping, footfall dust + Saguyi hook!)
+  // Update Mada via Shared CharacterAnimator (15-frame Flow 2-step walk + 12-frame Flow rowing bamboo raft!)
   const madaState = player.inWater ? 'raft' : (player.moving ? 'move' : 'idle');
+  const madaSheetInfo = player.inWater
+    ? (G.MANIFEST && G.MANIFEST.sprites.mada_raft_anim)
+    : (player.moving ? (G.MANIFEST && G.MANIFEST.sprites.mada_walk_anim) : null);
+  const madaSheetSpeed = player.inWater
+    ? (player.moving ? 1.15 : 0.5)
+    : (G.raceState === 'running' ? (1.2 + G.raceBurst * 0.5) : 1.0);
   player.anim.update(dt, {
     state: madaState,
     dir: player.dir,
     burst: G.raceState === 'running' ? G.raceBurst : 0,
+    sheetInfo: madaSheetInfo,
+    sheetSpeed: madaSheetSpeed,
     onFootstep: () => {
       if (!player.inWater) {
         pushCapped(dustPuffs, { gx: player.gx - 0.12 * player.dir, gy: player.gy + 0.06, r: 2.1, life: 0.62 });
@@ -286,8 +294,10 @@ export function update(dt) {
       dog.sitting = true;
     }
   }
-  // Update Black Dog via Shared CharacterAnimator (10-frame Flow trot sheet + curious/happy emotions!)
-  const dogSheetInfo = (!player.inWater && dog.moving && G.MANIFEST && G.MANIFEST.sprites.dog_trot) ? G.MANIFEST.sprites.dog_trot : null;
+  // Update Black Dog via Shared CharacterAnimator (10-frame Flow trot sheet + 8-frame Flow sit-wag idle!)
+  const dogSheetInfo = !player.inWater
+    ? (dog.moving ? (G.MANIFEST && G.MANIFEST.sprites.dog_trot) : (G.MANIFEST && G.MANIFEST.sprites.dog_sit_anim))
+    : null;
   dog.anim.update(dt, {
     state: player.inWater ? 'raft' : (dog.moving ? 'move' : 'idle'),
     dir: dog.dir,
@@ -304,7 +314,7 @@ export function update(dt) {
   resolveCharacterCollisions(dt);
   if (!player.inWater && G.raceState === 'idle') { resolveBuildingCollision(player); resolveBuildingCollision(dog); resolveVegetationCollision(player); resolveVegetationCollision(dog); }
 
-  // Update EVERY NPC via Shared CharacterAnimator (Elder beckons/waves in first 30s!)
+  // Update EVERY NPC via Shared CharacterAnimator (5 living Flow idle sheets + Elder beckon!)
   if (G.WORLD && G.WORLD.npcs) {
     for (const npc of G.WORLD.npcs) {
       if (!npc.anim) continue;
@@ -318,7 +328,9 @@ export function update(dt) {
       } else if (npc.id === 'npc_bakaloan_ally' && G.state.acceptedQuests.includes('quest_gourd_msg') && !G.state.completedQuests.includes('quest_gourd_msg') && Math.hypot(player.gx - npc.gx, player.gy - npc.gy) < 11) {
         nState = 'wave'; // Welcomes Mada arriving across Wanli Creek!
       }
-      npc.anim.update(dt, { state: nState, dir: nDir });
+      const npcAnimKey = `${getNpcSpriteKey(npc)}_anim`;
+      const npcSheetInfo = (G.MANIFEST && G.MANIFEST.sprites[npcAnimKey]) || null;
+      npc.anim.update(dt, { state: nState, dir: nDir, sheetInfo: npcSheetInfo });
     }
   }
 

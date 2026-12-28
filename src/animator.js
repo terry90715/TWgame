@@ -43,12 +43,20 @@ export class CharacterAnimator {
     this.pose = { scaleX: this.dir, scaleY: 1, yOffsetPx: 0, tiltRad: 0, walkPhase: 0, moveBlend: 0, frameIdx: 0 };
   }
 
-  advanceSheetFrame(dt, sheetInfo) {
+  advanceSheetFrame(dt, sheetInfo, speedMult = 1) {
     if (!sheetInfo || !sheetInfo.frames || sheetInfo.frames <= 1) {
+      this.sheetSlot.key = null;
       this.sheetSlot.frameIdx = 0;
+      this.sheetSlot.timer = 0;
       return 0;
     }
-    const fps = sheetInfo.fps || 10;
+    const skey = sheetInfo.src || sheetInfo.action || 'sheet';
+    if (this.sheetSlot.key !== skey) {
+      this.sheetSlot.key = skey;
+      this.sheetSlot.frameIdx = Math.floor(this.phaseOffset * 3) % sheetInfo.frames;
+      this.sheetSlot.timer = 0;
+    }
+    const fps = (sheetInfo.fps || 10) * Math.max(0.15, speedMult);
     this.sheetSlot.timer += dt;
     const step = 1 / Math.max(1, fps);
     if (this.sheetSlot.timer >= step) {
@@ -72,7 +80,7 @@ export class CharacterAnimator {
     const emotion = opts.emotion || 'normal'; // 'normal' | 'curious' | 'happy'
 
     this.clock += dt;
-    if (opts.sheetInfo) this.advanceSheetFrame(dt, opts.sheetInfo);
+    if (opts.sheetInfo) this.advanceSheetFrame(dt, opts.sheetInfo, opts.sheetSpeed ?? 1);
 
     // 0.15s smooth exponential damping (zero instant pops!)
     const damp = 1 - Math.exp(-dt / ANIM_CONFIG.dampTau);

@@ -194,29 +194,36 @@ export function drawYSortedEntities() {
     });
   }
 
-  // 4. All NPCs driven by shared CharacterAnimator (Elder gently waves in first 30s!)
+  // 4. All NPCs driven by shared CharacterAnimator (5 living Flow idle sheets + procedural fallback!)
   for (const npc of G.WORLD.npcs) {
     const pose = npc.anim ? npc.anim.pose : { scaleX: 1, scaleY: 1, yOffsetPx: 0, tiltRad: 0 };
     list.push({
       y: footY(npc.gx, npc.gy),
       draw: () => {
         drawGroundShadow(npc.gx, npc.gy, 12, 4.5, 1 + pose.yOffsetPx * 0.014);
-        const spKey = getNpcSpriteKey(npc);
-        drawSpriteAt(spKey, npc.gx, npc.gy, 1.0, pose.scaleX, pose.yOffsetPx, pose.scaleY, pose.tiltRad, 1, pose);
+        const baseKey = getNpcSpriteKey(npc);
+        const animKey = `${baseKey}_anim`;
+        const useAnim = !!(sprites[animKey] && G.MANIFEST && G.MANIFEST.sprites[animKey] && G.MANIFEST.sprites[animKey].frames > 1);
+        const spKey = useAnim ? animKey : baseKey;
+        const nY = useAnim ? (pose.waveBlend > 0.05 ? pose.yOffsetPx * 0.45 : 0) : pose.yOffsetPx;
+        const nSy = useAnim ? 1 : pose.scaleY;
+        const nTilt = useAnim ? (pose.waveBlend > 0.05 ? pose.tiltRad * 0.45 : 0) : pose.tiltRad;
+        drawSpriteAt(spKey, npc.gx, npc.gy, 1.0, pose.scaleX, nY, nSy, nTilt, 1, pose);
       }
     });
   }
 
-  // 5. Companion Black Dog (real 10-frame Flow trot sheet while moving; strictly foot Y-sorted!)
+  // 5. Companion Black Dog (real 10-frame Flow trot sheet while moving + 8-frame Flow sit-wag idle!)
   if (!player.inWater) {
     const dp = dog.anim.pose;
     const useTrotSheet = dp.moveBlend > 0.22 && sprites.dog_trot;
-    const dogKey = useTrotSheet ? 'dog_trot' : 'dog';
+    const useSitSheet = !useTrotSheet && sprites.dog_sit_anim;
+    const dogKey = useTrotSheet ? 'dog_trot' : (useSitSheet ? 'dog_sit_anim' : 'dog');
     const dogInfo = G.MANIFEST && G.MANIFEST.sprites[dogKey];
     const dogScaleX = (dogInfo && dogInfo.facing === 'left') ? -dp.scaleX : dp.scaleX;
-    const dogYOff = useTrotSheet ? dp.yOffsetPx * 0.2 : dp.yOffsetPx;
-    const dogScaleY = useTrotSheet ? 1 : dp.scaleY;
-    const dogTilt = useTrotSheet ? dp.tiltRad * 0.28 : dp.tiltRad;
+    const dogYOff = useTrotSheet ? dp.yOffsetPx * 0.2 : (useSitSheet ? dp.yOffsetPx : dp.yOffsetPx);
+    const dogScaleY = (useTrotSheet || useSitSheet) ? 1 : dp.scaleY;
+    const dogTilt = useTrotSheet ? dp.tiltRad * 0.28 : (useSitSheet ? dp.tiltRad * 0.65 : dp.tiltRad);
     list.push({
       y: footY(dog.gx, dog.gy),
       draw: () => {
@@ -236,20 +243,27 @@ export function drawYSortedEntities() {
     });
   }
 
-  // 6. Protagonist Mada driven by shared CharacterAnimator
+  // 6. Protagonist Mada (real 15-frame Flow 2-step walk + 12-frame Flow rowing bamboo raft!)
   list.push({
     y: footY(player.gx, player.gy) + 0.4,
     draw: () => {
       const mp = player.anim.pose;
       const transFade = player.raftTransition > 0 ? (0.58 + 0.42 * (1 - player.raftTransition)) : 1;
       if (player.inWater) {
-        const raftBob = mp.yOffsetPx - player.raftTransition * 3.0;
-        drawSpriteAt('mada_raft', player.gx, player.gy, 1.0, -mp.scaleX, raftBob, mp.scaleY, mp.tiltRad, transFade, mp);
+        const useRaftSheet = !!sprites.mada_raft_anim;
+        const raftKey = useRaftSheet ? 'mada_raft_anim' : 'mada_raft';
+        const raftBob = (useRaftSheet ? mp.yOffsetPx * 0.45 : mp.yOffsetPx) - player.raftTransition * 3.0;
+        const raftSy = useRaftSheet ? 1 : mp.scaleY;
+        const raftTilt = useRaftSheet ? mp.tiltRad * 0.45 : mp.tiltRad;
+        drawSpriteAt(raftKey, player.gx, player.gy, 1.0, -mp.scaleX, raftBob, raftSy, raftTilt, transFade, mp);
       } else {
         drawGroundShadow(player.gx, player.gy, 13, 4.8, 1 + mp.yOffsetPx * 0.014);
-        const fIdx = player.walkFrameIdx + 1;
-        const poseKey = (mp.moveBlend > 0.18 && sprites[`hunter_walk_${fIdx}`]) ? `hunter_walk_${fIdx}` : 'hunter';
-        drawSpriteAt(poseKey, player.gx, player.gy, 1.0, mp.scaleX, mp.yOffsetPx, mp.scaleY, mp.tiltRad, transFade, mp);
+        const useWalkSheet = mp.moveBlend > 0.16 && sprites.mada_walk_anim;
+        const poseKey = useWalkSheet ? 'mada_walk_anim' : 'hunter';
+        const mY = useWalkSheet ? mp.yOffsetPx * 0.12 : mp.yOffsetPx;
+        const mSy = useWalkSheet ? 1 : mp.scaleY;
+        const mTilt = useWalkSheet ? mp.tiltRad * 0.2 : mp.tiltRad;
+        drawSpriteAt(poseKey, player.gx, player.gy, 1.0, mp.scaleX, mY, mSy, mTilt, transFade, mp);
       }
     }
   });
