@@ -88,18 +88,18 @@ def extract_raw_frames(
         eff_end = 0.0
     eff_dur = max(0.05, eff_end - eff_start) if eff_end > eff_start else 0.0
 
-    # Sample slightly denser so dedup_loop can cleanly trim duplicate closing frame
-    sample_fps = max(1.0, (target_frames + 1) / eff_dur) if eff_dur > 0 else min(src_fps, 12.0)
-
     with tempfile.TemporaryDirectory(prefix="twgame_gs_") as tmpdir:
         out_pat = str(Path(tmpdir) / "frame_%04d.png")
-        cmd = ["ffmpeg", "-y", "-v", "error"]
-        if eff_start > 0:
-            cmd += ["-ss", f"{eff_start:.3f}"]
-        cmd += ["-i", str(input_path)]
-        if eff_dur > 0 and (end_sec > 0 or trim_end > 0):
-            cmd += ["-t", f"{eff_dur:.3f}"]
-        cmd += ["-vf", f"fps={sample_fps:.4f}", out_pat]
+        cmd = ["ffmpeg", "-y", "-v", "error", "-i", str(input_path)]
+        vf_parts = []
+        if eff_start > 0 or (eff_end > 0 and (end_sec > 0 or trim_end > 0)):
+            if eff_end > eff_start:
+                vf_parts.append(f"trim=start={eff_start:.4f}:end={eff_end:.4f},setpts=PTS-STARTPTS")
+            else:
+                vf_parts.append(f"trim=start={eff_start:.4f},setpts=PTS-STARTPTS")
+        if vf_parts:
+            cmd += ["-vf", ",".join(vf_parts)]
+        cmd += ["-vsync", "0", out_pat]
         subprocess.run(cmd, check=True)
 
         extracted = sorted(Path(tmpdir).glob("frame_*.png"))
@@ -326,7 +326,7 @@ def _remove_tiny_specks(arr: np.ndarray, min_area: int = 25) -> np.ndarray:
 def deduplicate_and_select_frames(
     frames: list[Image.Image], target_count: int, dedup_loop: bool = True
 ) -> list[Image.Image]:
-    """Drop duplicate closing loop frame if nearly identical to frame 0, then pick target_count evenly."""
+    """Drop duplicate closing loop frame if nearly identical to frame 0, then pick target_count with exact periodic spacing."""
     if len(frames) <= 1:
         return frames
     pool = list(frames)
@@ -336,9 +336,14 @@ def deduplicate_and_select_frames(
         mae = float(np.mean(np.abs(a0 - al)))
         if mae < 6.5:
             pool = pool[:-1]
-    if len(pool) > target_count:
-        idxs = np.linspace(0, len(pool) - 1, target_count, endpoint=False if dedup_loop else True)
-        pool = [pool[int(round(i)) % len(pool)] for i in idxs]
+    n = len(pool)
+    if n > target_count:
+        if dedup_loop:
+            # Periodic spacing over [0, n) so the wrap step (last -> 0) matches every internal step!
+            idxs = [int(round(i * n / target_count)) % n for i in range(target_count)]
+        else:
+            idxs = [int(round(i * n / target_count)) % n for i in range(target_count)]
+        pool = [pool[idx] for idx in idxs]
     return pool
 
 
@@ -350,16 +355,20 @@ def align_and_pack_frames(
     pad_x_ratio: float = 0.12,
     pad_y: int = 10,
     flip_x: bool = False,
+    align_mode: str = "locked",
 ) -> tuple[list[Image.Image], Image.Image, dict]:
     """
-    Align every frame using a FULL-SEQUENCE UNION BOUNDING BOX + 12% horizontal safe margin
-    (so swinging arms & bamboo spear tips NEVER clip!) and consistent Retina cell height (~256px).
+    Align every frame using a FULL-SEQUENCE UNION BOUNDING BOX + 12% horizontal safe margin.
+    - align_mode='locked' (DEFAULT for locked-camera Flow/Seedance videos): crops EVERY frame
+      with the exact same global union box so torso & head have ZERO horizontal/vertical jitter!
+    - align_mode='per-frame': re-centers each frame by its own foot median (only for drifting cameras).
     """
     work_frames = [im.transpose(Image.Transpose.FLIP_LEFT_RIGHT) for im in keyed_frames] if flip_x else keyed_frames
 
     measurements = []
     union_x0, union_y0 = 10**9, 10**9
     union_x1, union_y1 = -1, -1
+    all_foot_xs = []
     for im in work_frames:
         arr = np.array(im)
         mask = arr[:, :, 3] >= 40
@@ -374,23 +383,26 @@ def align_and_pack_frames(
         foot_band_y = y1 - max(4, int(char_h * 0.14))
         foot_xs = xs[ys >= foot_band_y]
         foot_cx = float(np.median(foot_xs)) if len(foot_xs) > 0 else (x0 + x1) * 0.5
+        if len(foot_xs) > 0:
+            all_foot_xs.append(foot_cx)
         measurements.append((x0, y0, x1, y1, char_h, foot_cx))
 
-    # Scale from union height so every frame (including raised spear tips) fits cleanly inside Retina cell!
+    union_w = max(1, union_x1 - union_x0 + 1)
     union_h = max(1, union_y1 - union_y0 + 1)
     usable_h = max(48, int(round(target_height * anchor_y)) - pad_y)
     scale = usable_h / union_h
 
-    # Full-sequence union horizontal reach relative to each frame's foot center + 12% safe margin!
-    max_left = 0.0
-    max_right = 0.0
-    max_above = 0.0
-    for (x0, y0, x1, y1, _ch, foot_cx) in measurements:
-        max_left = max(max_left, (foot_cx - min(x0, union_x0)) * scale)
-        max_right = max(max_right, (max(x1, union_x1) - foot_cx) * scale)
-        max_above = max(max_above, (y1 - min(y0, union_y0)) * scale)
+    if align_mode == "locked":
+        global_foot_cx = float(np.median(all_foot_xs)) if all_foot_xs else (union_x0 + union_x1) * 0.5
+        max_left = (global_foot_cx - union_x0) * scale
+        max_right = (union_x1 - global_foot_cx) * scale
+        max_above = union_h * scale
+    else:
+        max_left = max((fcx - min(x0, union_x0)) * scale for (x0, _, _, _, _, fcx) in measurements)
+        max_right = max((max(x1, union_x1) - fcx) * scale for (_, _, x1, _, _, fcx) in measurements)
+        max_above = max((y1 - min(y0, union_y0)) * scale for (_, y0, _, y1, _, _) in measurements)
 
-    union_w_scaled = (union_x1 - union_x0 + 1) * scale
+    union_w_scaled = union_w * scale
     safe_pad_x = max(10, int(np.ceil(union_w_scaled * pad_x_ratio)))
     half_w = int(np.ceil(max(max_left, max_right))) + safe_pad_x
     cell_w = max(48, half_w * 2)
@@ -404,22 +416,36 @@ def align_and_pack_frames(
     foot_target_y = int(round(cell_h * anchor_y))
 
     aligned = []
-    for im, (x0, y0, x1, y1, _ch, foot_cx) in zip(work_frames, measurements):
-        crop = im.crop((x0, y0, x1 + 1, y1 + 1))
-        nw = max(1, int(round(crop.width * scale)))
-        nh = max(1, int(round(crop.height * scale)))
-        resized = crop.resize((nw, nh), Image.Resampling.LANCZOS)
-
-        rarr = np.array(resized)
-        rarr[:, :, 3] = np.where(rarr[:, :, 3] < 16, 0, rarr[:, :, 3])
-        resized = Image.fromarray(rarr, "RGBA")
-
-        cell = Image.new("RGBA", (cell_w, cell_h), (0, 0, 0, 0))
-        local_foot_x = int(round((foot_cx - x0) * scale))
+    if align_mode == "locked":
+        nw = max(1, int(round(union_w * scale)))
+        nh = max(1, int(round(union_h * scale)))
+        local_foot_x = int(round((global_foot_cx - union_x0) * scale))
         paste_x = foot_target_x - local_foot_x
         paste_y = foot_target_y - nh
-        cell.alpha_composite(resized, (paste_x, paste_y))
-        aligned.append(cell)
+        for im in work_frames:
+            crop = im.crop((union_x0, union_y0, union_x1 + 1, union_y1 + 1))
+            resized = crop.resize((nw, nh), Image.Resampling.LANCZOS)
+            rarr = np.array(resized)
+            rarr[:, :, 3] = np.where(rarr[:, :, 3] < 16, 0, rarr[:, :, 3])
+            resized = Image.fromarray(rarr, "RGBA")
+            cell = Image.new("RGBA", (cell_w, cell_h), (0, 0, 0, 0))
+            cell.alpha_composite(resized, (paste_x, paste_y))
+            aligned.append(cell)
+    else:
+        for im, (x0, y0, x1, y1, _ch, foot_cx) in zip(work_frames, measurements):
+            crop = im.crop((x0, y0, x1 + 1, y1 + 1))
+            nw = max(1, int(round(crop.width * scale)))
+            nh = max(1, int(round(crop.height * scale)))
+            resized = crop.resize((nw, nh), Image.Resampling.LANCZOS)
+            rarr = np.array(resized)
+            rarr[:, :, 3] = np.where(rarr[:, :, 3] < 16, 0, rarr[:, :, 3])
+            resized = Image.fromarray(rarr, "RGBA")
+            cell = Image.new("RGBA", (cell_w, cell_h), (0, 0, 0, 0))
+            local_foot_x = int(round((foot_cx - x0) * scale))
+            paste_x = foot_target_x - local_foot_x
+            paste_y = foot_target_y - nh
+            cell.alpha_composite(resized, (paste_x, paste_y))
+            aligned.append(cell)
 
     sheet = Image.new("RGBA", (cell_w * len(aligned), cell_h), (0, 0, 0, 0))
     for i, cell in enumerate(aligned):
@@ -453,16 +479,19 @@ def save_inspection_preview(
     anchor_x: float,
     anchor_y: float,
 ) -> None:
-    """Save a checkerboard strip + 2x/3x zoomed edge-inspection panel (checkerboard + vellum)."""
+    """Save a checkerboard strip (wrapped at 8 cols/row) + 2x/3x zoomed edge-inspection panel."""
     n = len(aligned)
     cw, ch = aligned[0].size
     pad = 14
     header_h = 30
-    strip_w = max(560, n * (cw + pad) + pad)
+    cols = min(n, 8)
+    rows = (n + cols - 1) // cols
+    row_h = ch + 26
+    strip_w = max(560, cols * (cw + pad) + pad)
     zoom = 2 if ch >= 220 else 3
     zoom_w, zoom_h = cw * zoom, ch * zoom
     total_w = max(strip_w, zoom_w * 3 + pad * 4)
-    total_h = header_h + ch + 34 + header_h + zoom_h + pad * 2
+    total_h = header_h + rows * row_h + 14 + header_h + zoom_h + pad * 2
 
     canvas = Image.new("RGB", (total_w, total_h), (245, 239, 224))
     draw = ImageDraw.Draw(canvas)
@@ -473,8 +502,9 @@ def save_inspection_preview(
     )
 
     for i, frame in enumerate(aligned):
-        x = pad + i * (cw + pad)
-        y = header_h
+        r, c = divmod(i, cols)
+        x = pad + c * (cw + pad)
+        y = header_h + r * row_h
         chk = make_checkerboard(cw, ch, sq=10).convert("RGBA")
         chk.alpha_composite(frame)
         canvas.paste(chk.convert("RGB"), (x, y))
@@ -485,7 +515,7 @@ def save_inspection_preview(
         draw.line([(ax, ay - 8), (ax, ay + 8)], fill=(200, 45, 35), width=2)
         draw.text((x + 4, y + ch + 4), f"#{i + 1}", fill=(60, 52, 44))
 
-    z_top = header_h + ch + 34
+    z_top = header_h + rows * row_h + 14
     draw.text(
         (pad, z_top + 6),
         f"{zoom}x Edge & Despill Inspection (Verify crisp #1E1B18 pen ink, zero green/blue/magenta fringe):",
@@ -514,7 +544,7 @@ def save_inspection_preview(
 def save_loop_gif(
     aligned: list[Image.Image],
     out_path: Path,
-    fps: int = 10,
+    fps: int = 12,
     scale: int = 1,
     anchor_x: float = 0.5,
     anchor_y: float = 0.92,
@@ -534,7 +564,7 @@ def save_loop_gif(
         bg.alpha_composite(scaled, (24, 24))
         gif_frames.append(bg.convert("P", palette=Image.Palette.ADAPTIVE, colors=255))
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    duration_ms = max(40, int(round(1000.0 / max(1, fps))))
+    duration_ms = max(40, int(round(1000.0 / max(1, fps) / 10.0)) * 10)
     gif_frames[0].save(
         out_path,
         save_all=True,
@@ -580,8 +610,8 @@ def main() -> None:
     parser.add_argument("--id", required=True, help="輸出動畫素材 ID（例如 mada_walk、dog_trot）")
     parser.add_argument("--action", default="move", choices=["idle", "move", "wave", "raft"], help="動畫狀態分類")
     parser.add_argument("--key-color", default="auto", help="背景色鍵：auto / green / blue / magenta / #RRGGBB")
-    parser.add_argument("--frames", type=int, default=8, help="目標輸出影格數（預設 8）")
-    parser.add_argument("--fps", type=int, default=10, help="目標播放影格率（預設 10）")
+    parser.add_argument("--frames", type=int, default=16, help="目標輸出影格數（預設 16，滑順手繪動態）")
+    parser.add_argument("--fps", type=int, default=12, help="目標播放影格率（預設 12）")
     parser.add_argument("--loop", action="store_true", default=True, help="是否循環播放（預設 True）")
     parser.add_argument("--no-dedup", action="store_true", help="停用自動去除重複尾幀")
     parser.add_argument("--start-sec", type=float, default=0.0, help="指定擷取起始秒數（精準只切單一左右步循環）")
@@ -593,6 +623,7 @@ def main() -> None:
     parser.add_argument("--despill", type=float, default=0.88, help="去溢色強度 0~1（預設 0.88，防洋紅邊與灰矛頭變色）")
     parser.add_argument("--max-height", type=int, default=256, help="統一角色影格 Retina 畫素高度（預設 256）")
     parser.add_argument("--pad-ratio", type=float, default=0.12, help="聯合框左右安全留白比例（預設 0.12，防切竹矛尖）")
+    parser.add_argument("--align-mode", default="locked", choices=["locked", "per-frame"], help="對齊模式：locked 鎖定鏡頭零晃動（預設）、per-frame 逐幀重對腳底")
     parser.add_argument("--anchor-x", type=float, default=0.5, help="腳底水平錨點（預設 0.5）")
     parser.add_argument("--anchor-y", type=float, default=0.92, help="腳底垂直錨點（預設 0.92）")
     parser.add_argument("--display-h", type=int, default=58, help="manifest 顯示高度 displayH（預設 58）")
@@ -613,25 +644,27 @@ def main() -> None:
     raw_frames = extract_raw_frames(inp, args.frames, args.start_sec, args.end_sec, args.trim_start, args.trim_end)
     key_mode, bg_rgb = detect_key_mode(np.array(raw_frames[0], dtype=np.float32), args.key_color)
     seg_msg = f" [{args.start_sec:.2f}s..{args.end_sec:.2f}s]" if args.end_sec > 0 or args.start_sec > 0 else ""
-    print(f"[1/4] 抽出 {len(raw_frames)} 幀{seg_msg} | 偵測色鍵={key_mode} | 邊緣中位數 RGB={bg_rgb.astype(int).tolist()}")
+    print(f"[1/4] 抽出 {len(raw_frames)} 幀原生畫面{seg_msg} | 偵測色鍵={key_mode} | 邊緣中位數 RGB={bg_rgb.astype(int).tolist()}")
 
+    # Select target_count evenly BEFORE expensive chroma-keying (faster + exact uniform loop phase!)
+    selected_raw = deduplicate_and_select_frames(raw_frames, args.frames, dedup_loop=not args.no_dedup)
     keyed = [
         chroma_key_and_despill(fr, key_mode, bg_rgb, args.key_low, args.key_high, args.despill)
-        for fr in raw_frames
+        for fr in selected_raw
     ]
-    selected = deduplicate_and_select_frames(keyed, args.frames, dedup_loop=not args.no_dedup)
-    print(f"[2/4] 去背＋去溢色完成（despill={args.despill}），精選 {len(selected)} 幀循環序列")
+    print(f"[2/4] 去背＋去溢色完成（despill={args.despill}），精選 {len(keyed)} 幀均勻循環序列")
 
     aligned, sheet, metrics = align_and_pack_frames(
-        selected,
+        keyed,
         target_height=args.max_height,
         anchor_x=args.anchor_x,
         anchor_y=args.anchor_y,
         pad_x_ratio=args.pad_ratio,
         flip_x=args.flip_x,
+        align_mode=args.align_mode,
     )
     eff_facing = ("right" if args.facing == "left" else "left") if args.flip_x else args.facing
-    print(f"[3/4] 聯合框＋腳底錨點對齊完成：單格 {metrics['frameW']}x{metrics['frameH']}（facing={eff_facing}），精靈表 {sheet.width}x{sheet.height}")
+    print(f"[3/4] {args.align_mode} 聯合框對齊完成：單格 {metrics['frameW']}x{metrics['frameH']}（facing={eff_facing}），精靈表 {sheet.width}x{sheet.height}")
 
     out_sheet = Path(args.out_sheet) if args.out_sheet else (SPRITES_DIR / f"{args.id}_sheet.png")
     out_sheet.parent.mkdir(parents=True, exist_ok=True)

@@ -286,11 +286,13 @@ export function update(dt) {
       dog.sitting = true;
     }
   }
-  // Update Black Dog via Shared CharacterAnimator (includes curious/happy emotions!)
+  // Update Black Dog via Shared CharacterAnimator (10-frame Flow trot sheet + curious/happy emotions!)
+  const dogSheetInfo = (!player.inWater && dog.moving && G.MANIFEST && G.MANIFEST.sprites.dog_trot) ? G.MANIFEST.sprites.dog_trot : null;
   dog.anim.update(dt, {
     state: player.inWater ? 'raft' : (dog.moving ? 'move' : 'idle'),
     dir: dog.dir,
     emotion: dog.emotion,
+    sheetInfo: dogSheetInfo,
     onFootstep: () => {
       if (!player.inWater && Math.random() < 0.55) {
         pushCapped(dustPuffs, { gx: dog.gx, gy: dog.gy + 0.04, r: 1.5, life: 0.48 });

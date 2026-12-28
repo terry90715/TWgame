@@ -207,16 +207,21 @@ export function drawYSortedEntities() {
     });
   }
 
-  // 5. Companion Black Dog (strictly foot Y-sorted — NEVER floats over tree canopies!)
+  // 5. Companion Black Dog (real 10-frame Flow trot sheet while moving; strictly foot Y-sorted!)
   if (!player.inWater) {
     const dp = dog.anim.pose;
-    const dogRunIdx = Math.floor(dp.walkPhase / 1.35) % 4 + 1;
-    const dogKey = 'dog'; // single stable base sprite; motion from animator bounce/tilt, no frame jump-cuts
+    const useTrotSheet = dp.moveBlend > 0.22 && sprites.dog_trot;
+    const dogKey = useTrotSheet ? 'dog_trot' : 'dog';
+    const dogInfo = G.MANIFEST && G.MANIFEST.sprites[dogKey];
+    const dogScaleX = (dogInfo && dogInfo.facing === 'left') ? -dp.scaleX : dp.scaleX;
+    const dogYOff = useTrotSheet ? dp.yOffsetPx * 0.2 : dp.yOffsetPx;
+    const dogScaleY = useTrotSheet ? 1 : dp.scaleY;
+    const dogTilt = useTrotSheet ? dp.tiltRad * 0.28 : dp.tiltRad;
     list.push({
       y: footY(dog.gx, dog.gy),
       draw: () => {
-        drawGroundShadow(dog.gx, dog.gy, 10, 3.8, 1 + dp.yOffsetPx * 0.016);
-        drawSpriteAt(dogKey, dog.gx, dog.gy, 1.0, dp.scaleX, dp.yOffsetPx, dp.scaleY, dp.tiltRad, 1, dp);
+        drawGroundShadow(dog.gx, dog.gy, useTrotSheet ? 12 : 10, 3.8, 1 + dogYOff * 0.016);
+        drawSpriteAt(dogKey, dog.gx, dog.gy, 1.0, dogScaleX, dogYOff, dogScaleY, dogTilt, 1, dp);
       }
     });
   } else if (player.dogLeap > 0.05) {

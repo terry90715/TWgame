@@ -103,6 +103,20 @@
       "displayW": 22,
       "facing": "left"
     },
+    "dog_trot": {
+      "src": "assets/sprites/dog_trot_sheet.png",
+      "action": "move",
+      "facing": "left",
+      "frames": 10,
+      "fps": 14,
+      "loop": true,
+      "frameW": 218,
+      "frameH": 160,
+      "anchorX": 0.5,
+      "anchorY": 0.92,
+      "displayH": 34,
+      "displayW": 46
+    },
     "dog_run_1": {
       "src": "assets/sprites/dog_run_1.png",
       "anchorX": 0.5,

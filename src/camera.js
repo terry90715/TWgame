@@ -50,13 +50,15 @@ export function getSpriteDims(spriteKey, scale = 1) {
   const info = G.MANIFEST && G.MANIFEST.sprites[spriteKey];
   const img = sprites[spriteKey];
   if (!info || !img || !img.naturalWidth) return null;
+  const srcW = (info.frames > 1 && info.frameW) ? info.frameW : img.naturalWidth;
+  const srcH = (info.frames > 1 && info.frameH) ? info.frameH : img.naturalHeight;
   let w, h;
   if (info.displayH) {
     h = info.displayH * scale;
-    w = h * (img.naturalWidth / img.naturalHeight);
+    w = h * (srcW / srcH);
   } else {
     w = (info.displayW || 44) * scale;
-    h = w * (img.naturalHeight / img.naturalWidth);
+    h = w * (srcH / srcW);
   }
   return {
     w, h,
