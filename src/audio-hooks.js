@@ -89,44 +89,44 @@ function initAudioGraph() {
 
     noiseBuf = createNoiseBuffer(actx);
 
-    // 1. Coastal Bamboo Breeze (mid-band 580-920 Hz so clearly audible on phone speakers!)
+    // 1. Subtle Coastal Bamboo Breeze (whisper-soft backdrop behind music & SFX)
     const windSrc = actx.createBufferSource();
     windSrc.buffer = noiseBuf;
     windSrc.loop = true;
     const windFilter = actx.createBiquadFilter();
     windFilter.type = 'bandpass';
-    windFilter.frequency.value = 680;
-    windFilter.Q.value = 1.25;
+    windFilter.frequency.value = 500;
+    windFilter.Q.value = 1.4;
     const windLfo = actx.createOscillator();
     const windLfoGain = actx.createGain();
-    windLfo.frequency.value = 0.16;
-    windLfoGain.gain.value = 180;
+    windLfo.frequency.value = 0.14;
+    windLfoGain.gain.value = 110;
     windLfo.connect(windLfoGain);
     windLfoGain.connect(windFilter.frequency);
     windGain = actx.createGain();
-    windGain.gain.value = 0.11;
+    windGain.gain.value = 0.026;
     windSrc.connect(windFilter);
     windFilter.connect(windGain);
     windGain.connect(masterGain);
     windSrc.start();
     windLfo.start();
 
-    // 2. Spatial Wanli Creek / Daofeng Lagoon Babbling Water (1100-1850 Hz speaker sweet-spot)
+    // 2. Spatial Wanli Creek / Daofeng Lagoon Lapping Water
     const waterSrc = actx.createBufferSource();
     waterSrc.buffer = noiseBuf;
     waterSrc.loop = true;
     const waterFilter = actx.createBiquadFilter();
     waterFilter.type = 'bandpass';
-    waterFilter.frequency.value = 1350;
-    waterFilter.Q.value = 1.6;
+    waterFilter.frequency.value = 1200;
+    waterFilter.Q.value = 1.7;
     const waterLfo = actx.createOscillator();
     const waterLfoGain = actx.createGain();
-    waterLfo.frequency.value = 0.36;
-    waterLfoGain.gain.value = 340;
+    waterLfo.frequency.value = 0.34;
+    waterLfoGain.gain.value = 260;
     waterLfo.connect(waterLfoGain);
     waterLfoGain.connect(waterFilter.frequency);
     waterGain = actx.createGain();
-    waterGain.gain.value = 0.025;
+    waterGain.gain.value = 0.008;
     waterSrc.connect(waterFilter);
     waterFilter.connect(waterGain);
     waterGain.connect(masterGain);
@@ -214,8 +214,8 @@ export function updateAudioEnvironment(waterProximity = 0, inWater = false) {
   AUDIO_STATE.waterMix = targetMix;
   if (!actx || !waterGain || !windGain || AUDIO_STATE.muted) return;
   const now = actx.currentTime;
-  waterGain.gain.setTargetAtTime(0.022 + targetMix * 0.14, now, 0.25);
-  windGain.gain.setTargetAtTime(0.11 - targetMix * 0.025 + (inWater ? 0.03 : 0), now, 0.25);
+  waterGain.gain.setTargetAtTime(0.006 + targetMix * 0.056, now, 0.25);
+  windGain.gain.setTargetAtTime(0.026 - targetMix * 0.008 + (inWater ? 0.008 : 0), now, 0.25);
 }
 
 function playNoiseBurst(dur, freqStart, freqEnd, q, peakGain) {
