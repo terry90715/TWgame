@@ -295,7 +295,7 @@ if (soundBtn) {
     setAudioMuted(nextMuted);
     if (!nextMuted) {
       unlockAudioOnFirstGesture();
-      emitAudioEvent('sfx_ui_tap', { target: 'sound_on' });
+      emitAudioEvent('sfx_gloss_unlock', { target: 'sound_on' });
     }
     syncSoundButtonUI();
     showToast(nextMuted ? '已靜音（隨時可點右上角重開）' : '已開啟 1620s 竹林海風與互動音效');
